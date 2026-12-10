@@ -5,7 +5,8 @@ import { $, el, h } from '../lib/dom.js';
 import { DAY, hh, pounds } from '../lib/format.js';
 import { fmt } from '../lib/dates.js';
 import { photo } from '../lib/photos.js';
-import { cost, price } from '../lib/price.js';
+import { cost } from '../lib/price.js';
+import { dayClock } from '../lib/clock.js';
 import '../components/site-header.js';
 import '../components/site-footer.js';
 
@@ -13,17 +14,55 @@ const HOME = 2, DAY_SHOWN = '2015-01-09', FEATURED = 'Dishwasher';
 const YEAR = 365;
 const json = f => fetch(`data/${f}`).then(r => r.json());
 
-/** The hero's card: the home's five most expensive appliances, as on the Appliances page. */
-function bill(data) {
-  const apps = [...data.appliances].sort((x, y) => y.kwh_day - x.kwh_day);
-  const top = apps[0].kwh_day;
-  $('bill-rows').replaceChildren(...apps.slice(0, 5).map(a => h('li', {},
-    photo(a.name, 40),
-    h('span', { class: 'bill-name' }, a.name,
-      h('span', { class: 'bill-bar', 'aria-hidden': 'true' }, h('i', { class: a.background ? 'bg' : '', style: `width:${Math.max(3, a.kwh_day / top * 100)}%` }))),
-    h('b', {}, pounds(cost(a.kwh_day * YEAR))))));
-  const total = apps.reduce((t, a) => t + a.kwh_day * YEAR, 0);
-  $('bill-total').textContent = `All ${apps.length} plugs: ${pounds(cost(total))} a year at ${price()}p per kWh`;
+// The hero's game: three real pairs where the answer is not the obvious one. Which side wins is
+// worked out from the data at the visitor's price, never written down here.
+const ROUNDS = [[2, 'Fridge-freezer', 'Dishwasher'], [9, 'Kettle', 'Electric heater'], [19, 'Microwave', 'Bread maker']];
+const slug = name => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+const yearCost = a => cost(a.kwh_day * YEAR);
+const lower = a => a.name.toLowerCase();
+
+/** One line on why it cost what it did: always on, or so many uses at so much each. */
+function why(a) {
+  if (a.background || !a.runs_week) return `always on · ${pounds(cost(a.kwh_day))} a day`;
+  const uses = a.runs_week < 10 ? a.runs_week.toFixed(1) : Math.round(a.runs_week);
+  return `${uses} uses a week · ${pounds(cost(a.wh_per_run[1] / 1000))} a use`;
+}
+
+function guess(homes) {
+  let round = 0, right = 0;
+  const show = () => {
+    const [home, ...names] = ROUNDS[round], data = homes[home];
+    const pair = names.map(n => data.appliances.find(a => a.name === n));
+    $('guess-home').textContent = `Home ${home}`;
+    $('guess-round').textContent = `${round + 1} of ${ROUNDS.length}`;
+    $('guess-verdict').textContent = '';
+    $('guess-next').replaceChildren();
+    $('guess-pair').replaceChildren(...pair.map(a => {
+      const b = h('button', { type: 'button', class: 'guess-pick' }, photo(a.name, 96), h('b', {}, a.name));
+      b.addEventListener('click', () => reveal(home, data, pair, a));
+      return b;
+    }));
+  };
+  const reveal = (home, data, pair, picked) => {
+    const [win, lose] = yearCost(pair[0]) >= yearCost(pair[1]) ? pair : [pair[1], pair[0]];
+    if (picked === win) right++;
+    $('guess-pair').replaceChildren(...pair.map(a => h('div', { class: `guess-pick shown ${a === win ? 'win' : ''}` },
+      dayClock(a, data.peak, pounds(yearCost(a))),
+      h('small', { class: 'guess-tag' }, a === picked ? 'Your pick' : '\u00a0'),
+      h('b', {}, a.name),
+      h('span', { class: 'guess-why' }, why(a)))));
+    const times = yearCost(win) / yearCost(lose);
+    $('guess-verdict').replaceChildren(h('b', {}, picked === win ? 'Right. ' : 'Not this time. '),
+      `The ${lower(win)} cost ${times < 10 ? times.toFixed(1) : Math.round(times)} times as much as the ${lower(lose)}.`);
+    const last = round === ROUNDS.length - 1;
+    const next = h('button', { type: 'button', class: 'button' }, last ? 'Play again' : 'Next pair ›');
+    next.addEventListener('click', () => { if (last) { round = 0; right = 0; } else round++; show(); });
+    if (last) $('guess-verdict').append(h('span', { class: 'guess-score' }, ` You got ${right} of ${ROUNDS.length}.`));
+    $('guess-next').replaceChildren(next,
+      h('a', { class: 'go', href: `appliances.html?home=${home}&appliance=${slug(win.name)}` }, `Open the ${lower(win)} ›`));
+    next.focus({ preventScroll: true });
+  };
+  show();
 }
 
 /** One appliance's week as a weekday × hour grid, darker for more energy. */
@@ -83,11 +122,12 @@ function dayBars(s, peak) {
 const minutes = m => (m >= 60 ? `${Math.floor(m / 60)} h ${Math.round(m % 60)} min` : `${Math.round(m)} min`);
 
 async function main() {
-  const [apps, kinds, day, sup] = await Promise.all([
+  const [apps, kinds, day, sup, apps9, apps19] = await Promise.all([
     json(`appliances_${HOME}.json`), json('appliance_types.json'), json(`day_${HOME}_${DAY_SHOWN}.json`), json('supplier.json'),
+    json('appliances_9.json'), json('appliances_19.json'),
   ]);
 
-  bill(apps);
+  guess({ 2: apps, 9: apps9, 19: apps19 });
 
   const dish = apps.appliances.find(a => a.name === FEATURED);
   $('art-week').replaceChildren(miniWeek(dish.week));

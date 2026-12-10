@@ -13,21 +13,25 @@
   <main class="landing">
     <!-- What it is, and the product itself beside it -->
     <section class="hero">
-      <div class="hero-text">
+      <div class="hero-title">
         <p class="eyebrow">Real readings from 20 UK homes, 2013–2015</p>
-        <h1>What does each appliance in a home really cost?</h1>
-        <p class="lede">Twenty homes were measured plug by plug, every 8 seconds, for up to two years. See what each appliance cost to run, when it was on, and how it compared with the same appliance in other homes.</p>
+        <h1>Do you know what your appliances really cost?</h1>
+      </div>
+      <section class="guess panel" aria-labelledby="guess-q">
+        <p class="guess-head"><span id="guess-home"></span><span id="guess-round"></span></p>
+        <h2 id="guess-q">Which cost more to run for a year?</h2>
+        <div id="guess-pair" class="guess-pair"></div>
+        <p id="guess-verdict" class="guess-verdict" aria-live="polite"></p>
+        <div id="guess-next" class="guess-next"></div>
+      </section>
+      <div class="hero-more">
+        <p class="lede">Guess, then see the answer from real UK homes, measured plug by plug every 8 seconds for up to two years. Every appliance has its own page: what it cost, when it ran, and how it compared with the same appliance in other homes.</p>
         <div class="cta">
           <a class="button big" href="appliances.html">Explore the appliances</a>
           <a class="button big quiet" href="replay.html">Replay a real day</a>
         </div>
         <p class="small-print">No sign-up, nothing to install. Nothing on these pages is simulated.</p>
       </div>
-      <a class="bill panel" href="appliances.html?home=2" aria-labelledby="bill-title">
-        <p class="bill-head"><b id="bill-title">Home 2's appliances</b><span>a year</span></p>
-        <ol id="bill-rows" class="bill-rows"></ol>
-        <p class="bill-foot"><span id="bill-total"></span><span class="go">See all ›</span></p>
-      </a>
     </section>
 
     <!-- The three ways in -->

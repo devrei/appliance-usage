@@ -6,7 +6,7 @@ import { showTip, hideTip } from '../lib/tooltip.js';
 import { kwh } from '../lib/format.js';
 import { toDate, iso, addDays, fmt } from '../lib/dates.js';
 import { homeButtons } from '../lib/homes.js';
-import { niceMax } from '../lib/chart.js';
+import { niceMax, widthOf, onWidthChange, NARROW } from '../lib/chart.js';
 import '../components/app-header.js';
 import '../components/app-footer.js';
 
@@ -72,11 +72,13 @@ function renderTiles(p, before) {
 }
 
 function drawDays(p) {
-  const W = 900, L = 56, R = 8, H = 250, top = 12, bottom = H - 40;
+  const W = widthOf($('days-chart')), narrow = W < NARROW;
+  const L = narrow ? 44 : 56, R = 8, H = narrow ? 200 : 250, top = 12, bottom = H - 40;
   const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `Energy used each day of the ${periodName()}` });
   const max = niceMax(Math.max(1, ...p.recorded.map(d => d.rec[2])));
   const y = v => bottom - v / max * (bottom - top);
-  const slot = (W - L - R) / p.days.length, bw = Math.min(56, slot - (p.days.length > 7 ? 4 : 16));
+  const slot = (W - L - R) / p.days.length;
+  const bw = Math.min(56, slot - (p.days.length > 7 ? Math.min(4, slot * 0.3) : Math.min(16, slot * 0.4)));
   for (const t of [0, max / 2, max]) {
     el('line', { class: 'grid', x1: L, x2: W - R, y1: y(t), y2: y(t) }, svg);
     el('text', { x: L - 8, y: y(t) + 4, 'text-anchor': 'end' }, svg).textContent = t ? `${+t.toFixed(1)} kWh` : '0';
@@ -118,18 +120,28 @@ function drawApps(p) {
   const rest = Math.max(0, p.total - named.reduce((t, a) => t + a.kwh, 0));
   const rows = [...named.sort((a, b) => b.kwh - a.kwh), { name: 'Everything else', kwh: rest, rest: true }];
   if (!p.recorded.length) { $('apps-chart').replaceChildren(h('p', { class: 'hint' }, 'No readings in this period.')); return; }
-  const W = 900, RH = 30, top = 4, HL = 150, HR = 250, H = top + rows.length * RH + 4;
+  const W = widthOf($('apps-chart')), narrow = W < NARROW;
+  // Wide: name | bar | numbers on one line. Narrow: name and numbers, the bar under them, then the runs.
+  const RH = narrow ? 52 : 30, top = 4, HL = narrow ? 0 : 150, HR = narrow ? 0 : 250, H = top + rows.length * RH + 4;
   const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Energy used by each appliance in the period' });
   const max = Math.max(...rows.map(r => r.kwh));
   const x = v => HL + v / max * (W - HL - HR);
   rows.forEach((r, i) => {
     const yy = top + i * RH;
-    el('text', { class: 'lane-name', x: 0, y: yy + 19 }, svg).textContent = r.name;
-    el('rect', { class: r.rest ? 'bar bg' : r.background ? 'bar bg' : 'bar', x: HL, y: yy + 7, width: Math.max(2, x(r.kwh) - HL), height: RH - 14, rx: 3 }, svg);
     const pc = p.total ? r.kwh / p.total * 100 : 0;
     const share = p.total ? ` · ${pc < 1 ? 'under 1' : Math.round(pc)}%` : '';
-    const runs = r.rest ? '' : r.background ? ' · runs by itself' : r.runs ? ` · ran ${r.runs}× · about ${Math.round(r.kwh * 1000 / r.runs)} Wh a run` : ' · no runs found, standby-level power only';
-    el('text', { class: 'lane-name', x: x(r.kwh) + 8, y: yy + 19 }, svg).textContent = `${kwh(r.kwh)}${share}${runs}`;
+    const runs = r.rest ? '' : r.background ? 'runs by itself' : r.runs ? `ran ${r.runs}× · about ${Math.round(r.kwh * 1000 / r.runs)} Wh a run` : 'no runs found, standby-level power only';
+    const cls = r.rest || r.background ? 'bar bg' : 'bar';
+    if (narrow) {
+      el('text', { class: 'lane-name', x: 0, y: yy + 14 }, svg).textContent = r.name;
+      el('text', { class: 'lane-name', x: W, y: yy + 14, 'text-anchor': 'end' }, svg).textContent = `${kwh(r.kwh)}${share}`;
+      el('rect', { class: cls, x: 0, y: yy + 21, width: Math.max(2, x(r.kwh)), height: 10, rx: 3 }, svg);
+      if (runs) el('text', { class: 'lane-now', x: 0, y: yy + 45 }, svg).textContent = runs;
+      return;
+    }
+    el('text', { class: 'lane-name', x: 0, y: yy + 19 }, svg).textContent = r.name;
+    el('rect', { class: cls, x: HL, y: yy + 7, width: Math.max(2, x(r.kwh) - HL), height: RH - 14, rx: 3 }, svg);
+    el('text', { class: 'lane-name', x: x(r.kwh) + 8, y: yy + 19 }, svg).textContent = `${kwh(r.kwh)}${share}${runs ? ` · ${runs}` : ''}`;
   });
   $('apps-chart').replaceChildren(svg);
 }
@@ -152,6 +164,7 @@ function render() {
   revealChecked($('homes'));
   history.replaceState(null, '', `?home=${S.home}&period=${S.period}&start=${S.start}`);
   renderTiles(p, before);
+  S.shown = p;
   drawDays(p);
   drawApps(p);
 }
@@ -178,6 +191,8 @@ async function main() {
     if (e.key === 'ArrowLeft' && !$('prev').disabled) $('prev').click();
     else if (e.key === 'ArrowRight' && !$('next').disabled) $('next').click();
   });
+
+  onWidthChange([$('days-chart'), $('apps-chart')], () => { if (S.shown) { drawDays(S.shown); drawApps(S.shown); } });
 
   // ?home=2&period=month&start=2015-01-01 opens a given period.
   const q = new URLSearchParams(location.search);

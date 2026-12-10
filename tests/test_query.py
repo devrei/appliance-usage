@@ -64,6 +64,37 @@ class AnswersTest(unittest.TestCase):
             with self.assertRaises(QueryError):
                 call()
 
+    def test_appliance_costs_match_the_appliances_page(self):
+        c = query.appliance_costs(2)
+        self.assertEqual(c["price_p"], 33)
+        self.assertEqual(c["appliances"][0]["name"], "Dishwasher")
+        self.assertAlmostEqual(c["appliances"][0]["cost_year_gbp"], 166.7, places=1)  # the page shows £167
+        fridge = next(a for a in c["appliances"] if a["name"] == "Fridge-freezer")
+        self.assertIsNone(fridge["uses_week"])
+        self.assertIsNone(fridge["idle_w"])
+
+    def test_appliance_costs_follow_the_price(self):
+        at33, at25 = query.appliance_costs(2), query.appliance_costs(2, 25)
+        self.assertAlmostEqual(at25["monitored_cost_year_gbp"], at33["monitored_cost_year_gbp"] * 25 / 33, delta=0.05)
+        for bad in (0, 500, True, "33"):
+            with self.assertRaises(QueryError):
+                query.appliance_costs(2, bad)
+
+    def test_appliance_timing_counts_every_use_once(self):
+        t = query.appliance_timing(2, "dish")
+        self.assertEqual(t["appliance"], "Dishwasher")
+        self.assertAlmostEqual(sum(t["uses_starting"].values()), 1, delta=0.02)
+        self.assertEqual(len(t["average_day_wh_by_hour"]), 24)
+        self.assertIsNone(query.appliance_timing(2, "fridge")["uses_starting"])
+
+    def test_compare_appliance_ranks_this_home(self):
+        c = query.compare_appliance(2, "dishwasher")
+        self.assertEqual((c["homes_with_one"], c["rank_from_highest"]), (15, 3))
+        self.assertEqual(c["homes"][2]["home"], 2)
+        self.assertIn("nothing to compare", query.compare_appliance(19, "bread")["note"])
+        with self.assertRaises(QueryError):
+            query.compare_appliance(5, "kettle")
+
     def test_all_homes(self):
         self.assertEqual(len(query.all_homes_by_hour("winter")["hours"]), 24)
         self.assertEqual(len(query.compare_homes()["homes"]), 20)

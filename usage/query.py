@@ -216,6 +216,96 @@ def appliance_usage(home, appliance, first, last):
     }
 
 
+# ---------- appliances (the Appliances page's data) ----------
+
+DEFAULT_P = 33
+PRICE_SOURCE = "Ofgem's average price-cap unit rate from 1 January 2027 (Great Britain, Direct Debit), rounded"
+YEAR = 365
+PEAK = (16, 19)
+
+
+def _price(price_p):
+    if price_p is None:
+        return DEFAULT_P
+    if isinstance(price_p, bool) or not isinstance(price_p, (int, float)) or not 0 < price_p < 500:
+        raise QueryError("price_p must be a price in pence per kWh, more than 0 and under 500")
+    return price_p
+
+
+def _gbp(kwh, p):
+    return round(kwh * p / 100, 2)
+
+
+def _appliances(home, appliance=None):
+    """A replay home's appliance summaries, and the one asked for (by the same name rules as the other tools)."""
+    _report(home)  # refuses a home without day-by-day data, naming the ones with it
+    data = _json(f"appliances_{home}.json")
+    return data, (data["appliances"][_appliance(home, appliance)] if appliance is not None else None)
+
+
+def appliance_costs(home, price_p=None):
+    """Every appliance of a replay home, most expensive first, at a price in pence per kWh."""
+    p = _price(price_p)
+    data, _ = _appliances(home)
+    rows = []
+    for a in sorted(data["appliances"], key=lambda a: -a["kwh_day"]):
+        year = a["kwh_day"] * YEAR
+        use = None if a["background"] or not a["wh_per_run"] else a["wh_per_run"][1] / 1000
+        idle = None if a["background"] else a["idle_w"]
+        rows.append({
+            "name": a["name"], "always_on": a["background"], "kwh_year": round(year, 1), "cost_year_gbp": _gbp(year, p),
+            "uses_week": None if a["background"] else a["runs_week"],
+            "kwh_per_use": None if use is None else round(use, 3), "cost_per_use_gbp": None if use is None else _gbp(use, p),
+            "idle_w": idle, "idle_cost_year_gbp": None if idle is None else _gbp(idle * 24 * YEAR / 1000, p),
+            "evening_peak_share": a["peak_share"],
+        })
+    total = sum(a["kwh_day"] for a in data["appliances"]) * YEAR
+    return {
+        "home": home, "price_p": p, "price_note": PRICE_SOURCE if price_p is None else "price given",
+        "monitored_kwh_year": round(total, 1), "monitored_cost_year_gbp": _gbp(total, p), "appliances": rows,
+        "rule": f"averages over {data['complete_days']} complete days, {data['first']} to {data['last']}; "
+                "costs leave out the standing charge; always-on appliances have no uses or idle draw",
+    }
+
+
+def appliance_timing(home, appliance):
+    """When one appliance of a replay home uses energy, and when its uses start."""
+    data, a = _appliances(home, appliance)
+    by_hour = [sum((row[h] or 0) for row in a["week"]) / 7 for h in range(24)]
+    starts = sum(a["starts"])
+    share = lambda lo, hi: round(sum(a["starts"][lo:hi]) / starts, 2)
+    peak_year = a["kwh_day"] * (a["peak_share"] or 0) * YEAR
+    return {
+        "home": home, "appliance": a["name"], "always_on": a["background"],
+        "average_day_wh_by_hour": [round(x, 1) for x in by_hour],
+        "busiest_hours": [{"hour": f"{h:02d}:00-{(h + 1) % 24:02d}:00", "wh": round(by_hour[h], 1)}
+                          for h in sorted(range(24), key=lambda h: -by_hour[h])[:3]],
+        "kwh_by_weekday": {d: round(sum(v or 0 for v in row) / 1000, 3) for d, row in zip(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], a["week"])},
+        "uses_starting": None if a["background"] or not starts else {
+            "before 16:00": share(0, PEAK[0]), "16:00-19:00": share(*PEAK), "from 19:00": share(PEAK[1], 24)},
+        "per_use_kwh": None if a["background"] or not a["wh_per_run"] else
+            dict(zip(["most_from", "typical", "most_to"], [round(x / 1000, 3) for x in a["wh_per_run"]])),
+        "evening_peak": {"hours": "16:00-19:00", "share": a["peak_share"], "kwh_year": round(peak_year, 1)},
+    }
+
+
+def compare_appliance(home, appliance):
+    """One appliance of a replay home against the same kind in every home that had one monitored."""
+    _, a = _appliances(home, appliance)
+    types = _json("appliance_types.json")
+    rows = sorted(types["kinds"].get(a["kind"], []) if a["kind"] else [], key=lambda r: -r["kwh_day"])
+    mine = next((r for r in rows if r["home"] == home and r["name"] == a["name"]), None)
+    if mine is None or len(rows) < 2:
+        return {"home": home, "appliance": a["name"], "kind": a["kind"],
+                "note": "no other home had this kind of appliance monitored, so there is nothing to compare it with"}
+    v = sorted(r["kwh_day"] for r in rows)
+    n = len(v)
+    middle = v[n // 2] if n % 2 else (v[n // 2 - 1] + v[n // 2]) / 2
+    return {"home": home, "appliance": a["name"], "kind": a["kind"], "homes_with_one": n,
+            "this_home_kwh_day": mine["kwh_day"], "middle_home_kwh_day": round(middle, 3),
+            "rank_from_highest": rows.index(mine) + 1, "homes": rows, "rule": types["rule"]}
+
+
 def _season(season):
     sup = _json("supplier.json")
     if season not in sup["seasons"]:

@@ -4,6 +4,7 @@
 
 Writes data/hourly/house_<n>.csv.gz: one row per hour with how many seconds
 of readings it holds and the energy (Wh) of the whole house and each plug.
+Frozen readings (every channel stuck for 10 minutes or more) count as missing.
 Standard library only; homes are processed in parallel.
 """
 
@@ -15,6 +16,8 @@ import gzip
 import re
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
+
+from .days import frozen_free
 
 MAX_GAP = 120  # seconds; a longer gap between readings counts as missing data
 CHANNELS = 10  # Aggregate + Appliance1..9
@@ -53,7 +56,7 @@ def read_refit(path):
 
 def process(path: Path, out_dir: Path) -> tuple[int, str, str, float, float]:
     house = int(re.search(r"House(\d+)", path.name).group(1))
-    hours = hourly(read_refit(path))
+    hours = hourly(frozen_free(read_refit(path)))
     out = out_dir / f"house_{house}.csv.gz"
     with gzip.open(out, "wt", newline="") as f:
         w = csv.writer(f)

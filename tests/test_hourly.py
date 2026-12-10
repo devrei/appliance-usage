@@ -1,5 +1,6 @@
 import unittest
 
+from usage.days import frozen_free
 from usage.hourly import hourly
 
 
@@ -30,6 +31,12 @@ class HourlyTest(unittest.TestCase):
     def test_issue_flags_are_counted(self):
         rows = [reading("2014-01-01 00:00:00", 0, 500, issue=1), reading("2014-01-01 00:00:08", 8, 500)]
         self.assertEqual(hourly(rows)["2014-01-01 00"][1], 1)
+
+    def test_frozen_stretch_counts_as_missing(self):
+        # 30 minutes stuck at exactly 2163 W on every channel: no energy, no recorded seconds.
+        stuck = [reading(f"2014-01-01 10:{m:02d}:00", 1_000_000 + m * 60, 2163, kettle=2163) for m in range(31)]
+        cell = hourly(frozen_free(stuck + [reading("2014-01-01 10:31:00", 1_000_000 + 31 * 60, 300)]))
+        self.assertEqual(cell, {})
 
 
 if __name__ == "__main__":

@@ -60,6 +60,8 @@ function prepare(s) {
   for (let k = 1; k < s.t.length; k++) s.cum.push(s.cum[k - 1] + (s.w[k - 1] ?? 0) * (s.t[k] - s.t[k - 1]) / 3600);
 }
 function energyTo(s, pos) {
+  // The day's total comes from every 8-second reading, not the reduced series.
+  if (pos >= DAY && s.totalWh != null) return s.totalWh;
   const k = indexAt(s.t, pos);
   if (k < 0) return 0;
   return s.cum[k] + (s.w[k] ?? 0) * (Math.min(pos, DAY) - s.t[k]) / 3600;
@@ -360,6 +362,7 @@ async function loadDay(home, date) {
   // A new home or day opens on the whole day; Play replays it from midnight.
   setPlaying(false); S.pos = DAY;
   d.whole.max = Math.max(...d.whole.w.filter(w => w != null));
+  d.whole.totalWh = d.whole.kwh * 1000;
   S.home = home; S.day = day.date; S.data = d; S.historyKey = '';
   $('date').textContent = `${longDate(day.date)} · Home ${home}`;
   for (const b of $('homes').children) b.setAttribute('aria-checked', String(+b.dataset.home === home));

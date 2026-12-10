@@ -15,8 +15,9 @@ from datetime import date, timedelta
 from functools import lru_cache
 from pathlib import Path
 
+from .rules import FULL
+
 DATA = Path(__file__).resolve().parents[1] / "web" / "data"
-FULL = 0.9
 
 
 class QueryError(ValueError):

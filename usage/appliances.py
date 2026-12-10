@@ -29,8 +29,8 @@ from pathlib import Path
 from .days import MAX_GAP, drop_frozen, events, is_background, read_days
 from .homes import APPLIANCES, REPLAY_HOMES
 from .hourly_files import daily_totals
+from .rules import FULL
 
-FULL = 0.9  # share of a day that must be recorded for it to count
 PEAK = (16, 19)  # the evening peak, as on the supplier page
 MIN_DAYS = 30  # complete days a home needs before its appliance joins the comparison
 WEEK_DAYS = 4  # complete days a week needs before it gets a point

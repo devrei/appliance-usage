@@ -104,8 +104,8 @@ function renderDetail(a) {
   const later = SHIFTABLE.includes(a.kind) ? ` A ${a.kind.toLowerCase()} can usually start later: on a tariff that charges more at these hours, that is where it would save.` : '';
   $('peak-note').textContent = `${pct(share)} of its energy is used between ${hh(S.data.peak[0])} and ${hh(S.data.peak[1])}, when the grid is busiest.${later}`;
   $('week-hint').textContent = a.background
-    ? 'Average energy in each hour of each weekday. Darker means more; an even colour means it runs all day by itself.'
-    : 'Average energy in each hour of each weekday. Darker means more.';
+    ? 'Average energy in each hour of each weekday. The stronger the colour, the more energy; an even colour means it runs all day by itself.'
+    : 'Average energy in each hour of each weekday. The stronger the colour, the more energy.';
   drawWeek(a);
   drawWeeks(a);
   drawCompare(a);

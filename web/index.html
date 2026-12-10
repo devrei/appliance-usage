@@ -8,24 +8,15 @@
   <link rel="stylesheet" href="css/pages/landing.css">
 </head>
 <body>
-  <header class="top">
-    <div>
-      <h1>Appliance Usage</h1>
-    </div>
-    <nav class="role-switch" aria-label="View as">
-      <span>View as</span>
-      <a href="replay.html">Homeowner</a>
-      <a href="supplier.html">Energy supplier</a>
-    </nav>
-  </header>
+  <site-header></site-header>
 
   <main class="landing">
     <section class="hero">
-      <h2>See how real homes use electricity, appliance by appliance.</h2>
+      <h1>See how real homes use electricity, appliance by appliance.</h1>
       <p>Built on power readings taken every 8 seconds in 20 UK homes between 2013 and 2015. Every reading, time and date on these pages is from the recordings; nothing is simulated.</p>
     </section>
 
-    <section class="choices" aria-label="Choose a view">
+    <section class="choices" id="views" aria-label="Choose a view">
       <a class="choice panel" href="replay.html">
         <div class="choice-art" id="art-home" aria-hidden="true"></div>
         <div>
@@ -49,7 +40,7 @@
     </section>
 
     <section class="about">
-      <div>
+      <div id="data">
         <h3>The data</h3>
         <p>REFIT Electrical Load Measurements from the University of Strathclyde: each home's whole-house meter plus nine plugs with monitors, in the Loughborough area. The homes are anonymous.</p>
       </div>
@@ -57,18 +48,14 @@
         <h3>No accounts</h3>
         <p>There is nothing to sign up for. Pick a view; the pages run in your browser from small files, with no tracking and no outside calls.</p>
       </div>
-      <div>
+      <div id="built">
         <h3>How it is built</h3>
         <p>Python (standard library only) turns millions of readings into small JSON files. The pages are plain HTML, CSS and JavaScript with hand-drawn SVG charts.</p>
       </div>
     </section>
   </main>
 
-  <footer class="credit">
-    Data: <a href="https://doi.org/10.15129/9ab14b0e-19ac-4279-938f-27f643078cec">REFIT Electrical Load Measurements (cleaned)</a>,
-    University of Strathclyde, by Murray, Stankovic and Stankovic, licensed
-    <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
-  </footer>
+  <site-footer></site-footer>
 
   <script type="module" src="js/pages/landing.js"></script>
 </body>

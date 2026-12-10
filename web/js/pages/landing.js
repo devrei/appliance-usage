@@ -3,6 +3,8 @@
 import { $, el } from '../lib/dom.js';
 import { DAY, hh } from '../lib/format.js';
 import { fmt } from '../lib/dates.js';
+import '../components/site-header.js';
+import '../components/site-footer.js';
 
 // A small dial of one real day: one ring per appliance, arcs where it was on.
 function miniDial(d) {

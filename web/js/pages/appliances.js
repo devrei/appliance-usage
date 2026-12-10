@@ -145,7 +145,7 @@ function story(a) {
 
 /** Its average day as a 24-hour clock: a bar out from the centre for each hour, peak time marked, the yearly cost inside. */
 function drawClock(a) {
-  const SIZE = 264, C = SIZE / 2, R0 = 60, R1 = 108;
+  const SIZE = 320, C = SIZE / 2, R0 = 60, R1 = 108;
   const shape = dayShape(a), max = Math.max(...shape) || 1;
   const svg = el('svg', { viewBox: `0 0 ${SIZE} ${SIZE}`, role: 'img', 'aria-label': `The ${a.name.toLowerCase()}'s average day by hour` });
   const at = (hr, r) => { const t = hr / 24 * 2 * Math.PI - Math.PI / 2; return [C + r * Math.cos(t), C + r * Math.sin(t)]; };
@@ -160,8 +160,9 @@ function drawClock(a) {
     bar.addEventListener('mouseleave', hideTip);
   });
   for (const hr of [0, 6, 12, 18]) {
-    const [x, y] = at(hr, R1 + 16);
-    el('text', { x, y: y + 4, 'text-anchor': 'middle' }, svg).textContent = hh(hr);
+    // Sideways labels sit outside the peak arc, reading away from the ring.
+    const [x, y] = at(hr, R1 + (hr % 12 ? 18 : 22));
+    el('text', { x, y: y + 4, 'text-anchor': hr === 6 ? 'start' : hr === 18 ? 'end' : 'middle' }, svg).textContent = hh(hr);
   }
   el('text', { class: 'clock-money', x: C, y: C + 6, 'text-anchor': 'middle' }, svg).textContent = pounds(cost(kwhYear(a)));
   el('text', { class: 'clock-unit', x: C, y: C + 26, 'text-anchor': 'middle' }, svg).textContent = 'a year';

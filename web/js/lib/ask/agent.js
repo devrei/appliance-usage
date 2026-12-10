@@ -11,6 +11,7 @@ export function describePlace({ page, home, appliance, date, period, start }) {
   if (!home) return 'The visitor has not picked a home yet.';
   if (page === 'appliances') return appliance ? `The visitor is looking at home ${home}'s ${appliance.replace(/-/g, ' ')}.` : `The visitor is looking at home ${home}'s appliances, ranked by yearly cost.`;
   if (page === 'replay') return `The visitor is replaying home ${home}${date ? ` on ${date}` : ''}.`;
+  if (page === 'overview') return `The visitor is looking at an overview of home ${home}: its average day, yearly cost, rank among 20 homes, and its biggest costs.`;
   if (page === 'report') return `The visitor is looking at home ${home}${start ? `, the ${period === 'month' ? 'month' : 'week'} starting ${start}` : ''}.`;
   return `The visitor is looking at home ${home}.`;
 }

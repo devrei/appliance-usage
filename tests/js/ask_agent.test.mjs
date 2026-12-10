@@ -45,4 +45,5 @@ test('the prompt says where the visitor is and what price applies', () => {
   assert.match(p, /washing machine/);
   assert.match(p, /28.5p per kWh/);
   assert.equal(describePlace({ page: 'report', home: 9, period: 'month', start: '2014-01-01' }), 'The visitor is looking at home 9, the month starting 2014-01-01.');
+  assert.match(describePlace({ page: 'overview', home: 19 }), /overview of home 19/);
 });

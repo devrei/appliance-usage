@@ -47,6 +47,7 @@ function suggestions(p) {
   if (p.page === 'appliances' && thing) return [`Could the ${thing} run at a cheaper time?`, `Does this ${thing} use more than in other homes?`, 'What does one use cost?'];
   if (p.page === 'appliances') return ['Which appliance costs the most, and when does it run?', 'What do appliances left on standby cost here?', 'How would these costs change at 25p per kWh?'];
   if (p.page === 'replay') return ['What used the most energy on this day?', 'When was each appliance used?', "How does this day compare with the home's usual day?"];
+  if (p.page === 'overview') return ['Where could this home save the most?', 'Why did this home use more in winter?', 'How does this home compare with the others?'];
   if (p.page === 'report') return ['Which day in this period used the most, and on what?', 'How did this period compare with the one before?', 'Which appliance changed the most?'];
   return [];
 }

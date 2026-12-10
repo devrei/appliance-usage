@@ -7,6 +7,8 @@ import { kwh } from '../lib/format.js';
 import { toDate, iso, addDays, fmt } from '../lib/dates.js';
 import { homeButtons } from '../lib/homes.js';
 import { niceMax } from '../lib/chart.js';
+import '../components/app-header.js';
+import '../components/app-footer.js';
 
 const FULL = 0.9; // a day with at least this share recorded counts as complete
 

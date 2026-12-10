@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Appliance Usage · appliances</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/pages/appliances.css">
+</head>
+<body>
+  <app-header page="appliances"><p>Every monitored appliance in a real home: what it uses, what that costs, when it runs and how it compares with other homes.</p></app-header>
+
+  <div class="pickers">
+    <div id="homes" class="seg" role="radiogroup" aria-label="Home"></div>
+    <label class="price-input">Electricity price
+      <input id="price" type="number" min="1" max="499" step="0.01" inputmode="decimal" aria-describedby="price-note">
+      <span>p per kWh</span>
+    </label>
+  </div>
+
+  <main class="stack page">
+    <!-- All appliances -->
+    <div id="list-view" class="stack">
+      <section class="panel">
+        <div class="now">
+          <div class="tile"><small>Monitored appliances cost</small><b id="t-total">–</b><small id="t-total-note"></small></div>
+          <div class="tile"><small>Biggest cost</small><b id="t-top">–</b><small id="t-top-note"></small></div>
+          <div class="tile"><small>Idle draw, while not in use</small><b id="t-idle">–</b><small id="t-idle-note"></small></div>
+          <div class="tile"><small>Used in the evening peak</small><b id="t-peak">–</b><small id="t-peak-note"></small></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h3 class="panel-title" id="list-title">Appliances</h3>
+        <p class="hint">Sorted by what each costs in a year. The strip shows when in the day it uses energy, from midnight to midnight. Open one to see more.</p>
+        <ul id="apps" class="app-list"></ul>
+      </section>
+    </div>
+
+    <!-- One appliance -->
+    <div id="detail-view" class="stack" hidden>
+      <a id="back" class="back" href="appliances.html">‹ All appliances</a>
+      <section class="panel">
+        <div class="app-head">
+          <span id="d-photo"></span>
+          <div><h2 id="d-name">–</h2><p class="sub" id="d-sub"></p></div>
+        </div>
+        <div class="now">
+          <div class="tile"><small>Costs a year</small><b id="d-cost">–</b><small id="d-cost-note"></small></div>
+          <div class="tile"><small>Average day</small><b id="d-day">–</b><small id="d-day-note"></small></div>
+          <div class="tile"><small id="d-uses-label">Uses a week</small><b id="d-uses">–</b><small id="d-uses-note"></small></div>
+          <div class="tile"><small>Idle draw</small><b id="d-idle">–</b><small id="d-idle-note"></small></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h3 class="panel-title">When it runs</h3>
+        <p class="hint" id="week-hint">Average energy in each hour of each weekday. Darker means more.</p>
+        <div id="week-chart"></div>
+        <div class="ramp" aria-hidden="true"><span>less</span><i></i><span>more</span></div>
+        <p class="hint" id="peak-note"></p>
+      </section>
+
+      <section class="panel">
+        <h3 class="panel-title">Week by week</h3>
+        <p class="hint">Its average day in each week of the recording. Weeks with fewer than four fully recorded days are left out.</p>
+        <div id="weeks-chart"></div>
+      </section>
+
+      <section class="panel">
+        <h3 class="panel-title">Compared with other homes</h3>
+        <p class="hint" id="compare-note"></p>
+        <div id="compare-chart"></div>
+      </section>
+    </div>
+
+    <p class="hint" id="price-note"></p>
+  </main>
+
+  <app-footer>
+    Costs apply today's electricity price to use recorded in 2013–2015, and leave out the standing charge.
+  </app-footer>
+
+  <script type="module" src="js/pages/appliances.js"></script>
+</body>
+</html>

@@ -24,21 +24,22 @@ export function widthOf(node, fallback = 900) {
   return w ? Math.max(280, w) : fallback;
 }
 
-/** Calls redraw() when any of these containers changes width (height changes are ignored), at most once a frame. */
+/**
+ * Calls redraw() when any of these containers changes width. Height changes are ignored, so a redraw that
+ * makes a chart taller does not set off another. Watches the containers themselves (a panel opening beside
+ * a chart) and the window (a phone turned on its side); both run the same check, so one change redraws once.
+ */
 export function onWidthChange(nodes, redraw) {
-  const seen = new Map();
-  let queued = false;
-  const ro = new ResizeObserver(entries => {
+  const seen = new Map(nodes.map(n => [n, Math.floor(n.clientWidth)]));
+  const check = () => {
     let changed = false;
-    for (const e of entries) {
-      const w = Math.floor(e.contentRect.width);
-      if (seen.has(e.target) && seen.get(e.target) !== w) changed = true;
-      seen.set(e.target, w);
+    for (const n of nodes) {
+      const w = Math.floor(n.clientWidth);
+      if (seen.get(n) !== w) { seen.set(n, w); changed = true; }
     }
-    if (changed && !queued) {
-      queued = true;
-      requestAnimationFrame(() => { queued = false; redraw(); });
-    }
-  });
+    if (changed) redraw();
+  };
+  const ro = new ResizeObserver(check);
   for (const n of nodes) ro.observe(n);
+  addEventListener('resize', check);
 }

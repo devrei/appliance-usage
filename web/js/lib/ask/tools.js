@@ -40,7 +40,7 @@ export const TOOLS = [
   },
   {
     name: 'appliance_timing',
-    description: 'When one appliance uses energy: its average day hour by hour, its busiest hours, energy by weekday, the hours its uses usually start, the energy and cost of a typical use, and how much falls in the 16:00-19:00 evening peak.',
+    description: 'When one appliance uses energy: its average day hour by hour, its busiest hours, energy by weekday, the three commonest start hours and the share of all uses starting before, during and after the evening peak, the energy and cost of a typical use, and how much falls in the 16:00-19:00 evening peak.',
     parameters: { type: 'object', properties: { home: HOME, appliance: APPLIANCE }, required: ['home', 'appliance'] },
   },
   {
@@ -153,6 +153,12 @@ async function applianceTiming(args, env) {
     kwh_by_weekday: Object.fromEntries(a.week.map((row, i) => [WEEKDAYS[i], r3(row.reduce((t, v) => t + (v ?? 0), 0) / 1000)])),
     usual_start_hours: a.background || !starts ? null
       : a.starts.map((n, hr) => ({ hour: hh(hr), share_of_uses: r2(n / starts) })).sort((x, y) => y.share_of_uses - x.share_of_uses).slice(0, 3),
+    // Every use counted once, so the model need not guess about the hours left out above.
+    uses_starting: a.background || !starts ? null : {
+      'before 16:00': r2(a.starts.slice(0, 16).reduce((t, n) => t + n, 0) / starts),
+      '16:00-19:00': r2(a.starts.slice(16, 19).reduce((t, n) => t + n, 0) / starts),
+      'from 19:00': r2(a.starts.slice(19).reduce((t, n) => t + n, 0) / starts),
+    },
     per_use_kwh: a.background || !a.wh_per_run ? null : { typical: r3(a.wh_per_run[1] / 1000), most_from: r3(a.wh_per_run[0] / 1000), most_to: r3(a.wh_per_run[2] / 1000) },
     evening_peak: { hours: '16:00-19:00', share: a.peak_share, kwh_year: r1(peakYear), cost_year_gbp: pounds(peakYear, env.price) },
     price_p: env.price,

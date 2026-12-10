@@ -51,6 +51,9 @@ test('timing adds up to the average day', async () => {
   const day = t.average_day_wh_by_hour.reduce((s, x) => s + x, 0) / 1000;
   assert.ok(Math.abs(day - 1.384) < 0.1, `average day ${day}`);
   assert.equal(t.usual_start_hours.length, 3);
+  const shares = Object.values(t.uses_starting);
+  assert.ok(Math.abs(shares.reduce((s, x) => s + x, 0) - 1) < 0.02);
+  assert.ok(t.uses_starting['before 16:00'] > 0.3, 'the dishwasher often ran in the morning');
 });
 
 test('comparison ranks this home among homes with the same kind', async () => {

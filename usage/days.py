@@ -211,7 +211,7 @@ def main(argv=None):
             print(f"house {home}: no complete week found"); continue
         written = []
         for day, rows in read_days(Path(a.raw) / f"CLEAN_House{home}.csv.gz", week):
-            payload = day_payload(home, day, rows)
+            payload = day_payload(home, day, drop_frozen(rows))
             f = out / f"day_{home}_{day}.json"
             f.write_text(json.dumps(payload, separators=(",", ":")))
             used = [x["name"] for x in payload["appliances"] if x["events"] and not x["background"]]

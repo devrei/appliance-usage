@@ -352,6 +352,7 @@ async function loadDay(home, date) {
   d.whole.totalWh = d.whole.kwh * 1000;
   S.home = home; S.day = day.date; S.data = d; S.historyKey = '';
   $('date').textContent = `${longDate(day.date)} · Home ${home}`;
+  document.title = `Home ${home} on ${longDate(day.date)} · Appliance Usage`;
   for (const b of $('homes').children) b.setAttribute('aria-checked', String(+b.dataset.home === home));
   $('days').replaceChildren(...info.days.map(x => h('button', {
     role: 'radio', 'aria-checked': String(x.date === day.date),

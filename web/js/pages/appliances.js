@@ -268,7 +268,7 @@ function render() {
   $('list-view').hidden = !!a;
   $('detail-view').hidden = !a;
   $('back').href = `?home=${S.home}`;
-  document.title = a ? `Appliance Usage · ${a.name}, home ${S.home}` : 'Appliance Usage · appliances';
+  document.title = a ? `${a.name} in home ${S.home} · Appliance Usage` : `Home ${S.home}'s appliances and what they cost · Appliance Usage`;
   if (a) renderDetail(a); else renderList();
   const p = price();
   $('price-note').textContent = p === DEFAULT_P

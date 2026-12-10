@@ -211,6 +211,7 @@ async function loadHome(home) {
   ]);
   S.home = home;
   history.replaceState(null, '', `?home=${home}`);
+  document.title = `Home ${home} at a glance · Appliance Usage`;
   render();
 }
 

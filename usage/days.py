@@ -31,6 +31,9 @@ BACKGROUND = ("fridge", "freezer", "vivarium", "pond pump", "router", "network",
 # Appliances whose programme pauses between phases (filling, heating, spinning):
 # gaps shorter than this inside one run are joined into one event.
 LONG_RUNS = ("washing", "washer", "dryer", "dishwasher", "bread maker")
+# A programme on one of those uses far more than this; a shorter run is the door, a pump or the
+# end-of-programme fan (a dishwasher in home 2 shows a 1-2 Wh blip about 25 minutes after each cycle).
+MIN_PROGRAMME_WH = 50
 
 
 def is_background(name):
@@ -168,10 +171,11 @@ def events(rows, c, name):
         prev = (t, unix, w)
     if cur:
         runs.append(cur)
-    # Drop blips shorter than two readings' worth of time.
+    # Drop blips shorter than two readings' worth of time, and on programme appliances anything too small to be a programme.
+    programme = any(k in name.lower() for k in LONG_RUNS)
     return [
         {"start": r["start"], "end": r["end"], "wh": round(r["wh"], 1), "peak": r["peak"]}
-        for r in runs if r["end"] - r["start"] >= 16 or r["wh"] >= 1
+        for r in runs if (r["end"] - r["start"] >= 16 or r["wh"] >= 1) and (not programme or r["wh"] >= MIN_PROGRAMME_WH)
     ]
 
 

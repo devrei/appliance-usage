@@ -26,9 +26,10 @@ from concurrent.futures import ProcessPoolExecutor
 from datetime import date, timedelta
 from pathlib import Path
 
-from .days import MAX_GAP, drop_frozen, is_background, read_days, uses_by_day
+from .days import is_background, uses_by_day
 from .homes import APPLIANCES, REPLAY_HOMES
 from .hourly_files import daily_totals
+from .readings import MAX_GAP, drop_frozen, read_days
 from .rules import FULL
 
 PEAK = (16, 19)  # the evening peak, as on the supplier page

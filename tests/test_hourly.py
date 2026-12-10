@@ -1,6 +1,6 @@
 import unittest
 
-from usage.days import frozen_free
+from usage.readings import frozen_free
 from usage.hourly import hourly
 
 

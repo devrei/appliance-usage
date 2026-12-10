@@ -12,8 +12,6 @@ the on/off events found in each appliance. web/data/homes.json lists them all.
 from __future__ import annotations
 
 import argparse
-import csv
-import gzip
 import json
 from datetime import date, timedelta
 from itertools import chain
@@ -21,8 +19,8 @@ from pathlib import Path
 
 from .homes import APPLIANCES, REPLAY_HOMES
 from .hourly_files import daily_totals
+from .readings import MAX_GAP, drop_frozen, read_days
 
-MAX_GAP = 120  # s; longer gaps are missing data
 STEP_W = 5  # W; smaller changes are not worth sending to the page
 
 # Appliances that switch themselves on and off all day. They get a lane on the
@@ -71,58 +69,6 @@ def best_week(daily, names, min_coverage=0.97):
 
 
 # ---------- one day ----------
-
-def read_days(path, wanted):
-    """Yield (day, [(seconds since midnight, unix, [10 powers])]) for the wanted days (None: every day)."""
-    wanted = None if wanted is None else set(wanted)
-    cur, rows = None, []
-    with gzip.open(path, "rt", newline="") as f:
-        r = csv.reader(f)
-        next(r)
-        for row in r:
-            day = row[0][:10]
-            if wanted is not None and day not in wanted:
-                if cur:
-                    yield cur, rows
-                    cur, rows = None, []
-                continue
-            if day != cur:
-                if cur:
-                    yield cur, rows
-                cur, rows = day, []
-            hh, mm, ss = row[0][11:19].split(":")
-            rows.append((int(hh) * 3600 + int(mm) * 60 + int(ss), int(row[1]), [round(float(x)) for x in row[2:12]]))
-    if cur:
-        yield cur, rows
-
-
-FROZEN = 600  # s; every channel repeating the exact same watts this long is a stuck recording
-
-
-def frozen_free(rows, min_seconds=FROZEN):
-    """Yield rows without the stretches where every channel repeats exactly for min_seconds or more.
-
-    A real meter never holds a reading to the watt for long; the cleaned data does
-    when the recording froze. Only the first reading of such a stretch is kept, so
-    the stretch reads as missing data (a gap) everywhere downstream. Rows are
-    (anything, unix seconds, [powers], ...); works on a stream, holding one stretch at a time.
-    """
-    run = []
-    for r in rows:
-        if run and r[2] == run[0][2] and r[1] - run[-1][1] <= MAX_GAP:
-            run.append(r)
-            continue
-        if run:
-            yield from (run if run[-1][1] - run[0][1] < min_seconds else run[:1])
-        run = [r]
-    if run:
-        yield from (run if run[-1][1] - run[0][1] < min_seconds else run[:1])
-
-
-def drop_frozen(rows, min_seconds=FROZEN):
-    """frozen_free as a list."""
-    return list(frozen_free(rows, min_seconds))
-
 
 def changes(rows, c):
     """Readings of channel c where the power moved by STEP_W or more; None marks a gap."""

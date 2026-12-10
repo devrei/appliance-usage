@@ -17,7 +17,7 @@ import re
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
-from .days import frozen_free
+from .readings import frozen_free
 
 MAX_GAP = 120  # seconds; a longer gap between readings counts as missing data
 CHANNELS = 10  # Aggregate + Appliance1..9

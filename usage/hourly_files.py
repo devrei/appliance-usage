@@ -2,8 +2,7 @@
 
 Each row is one hour: how many seconds of readings it holds, then the energy (Wh)
 of the whole home and of each of its 9 plugs. Kept apart from usage.hourly, which
-writes these files, because usage.days needs the readers and usage.hourly already
-imports from usage.days.
+writes these files, so a reader does not load the writer.
 """
 
 from __future__ import annotations

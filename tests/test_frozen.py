@@ -1,6 +1,6 @@
 import unittest
 
-from usage.days import drop_frozen, frozen_free
+from usage.readings import drop_frozen, frozen_free
 
 
 def row(t, w):

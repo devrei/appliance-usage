@@ -26,7 +26,7 @@ from concurrent.futures import ProcessPoolExecutor
 from datetime import date, timedelta
 from pathlib import Path
 
-from .days import MAX_GAP, drop_frozen, events, is_background, read_days
+from .days import MAX_GAP, drop_frozen, is_background, read_days, uses_by_day
 from .homes import APPLIANCES, REPLAY_HOMES
 from .hourly_files import daily_totals
 from .rules import FULL
@@ -109,8 +109,8 @@ def from_readings(path, names):
     idle = [[] for _ in range(k)]
     peak = [0.0] * k
     total = [0.0] * k
-    for day, rows in read_days(path, None):
-        rows = drop_frozen(rows)
+    clean = ((day, drop_frozen(rows)) for day, rows in read_days(path, None))
+    for day, rows, uses in uses_by_day(clean, [(c, n) for c, n in names if not is_background(n)]):
         secs = sum(b[1] - a[1] for a, b in zip(rows, rows[1:]) if 0 < b[1] - a[1] <= MAX_GAP)
         if secs < FULL * 86400:
             continue
@@ -131,7 +131,7 @@ def from_readings(path, names):
             powers = sorted(r[2][c] for r in rows)
             idle[i].append(powers[len(powers) // 10])  # the same standby level the run finder uses
             if not is_background(n):
-                for ev in events(rows, c, n):
+                for ev in uses[c]:
                     starts[i][min(23, ev["start"] // 3600)] += 1
                     run_wh[i].append(ev["wh"])
     out = []

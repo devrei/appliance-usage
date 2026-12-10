@@ -11,6 +11,30 @@ Nothing is simulated: every reading, time and date comes from the recordings.
 
 Everything runs offline unless you connect an AI to ask questions (below). The Python side uses only the standard library; the page is plain HTML, CSS and JavaScript with no libraries.
 
+## How it works
+
+```mermaid
+flowchart LR
+    REFIT["REFIT recordings"] --> Pipeline["Python data preparation"]
+    Pipeline --> Data["Derived JSON files"]
+
+    subgraph Browser
+        Home["Homeowner views"] <--> Agent["Optional question assistant"]
+        Supplier["Supplier view"]
+        Agent <--> Tools["Browser data tools"]
+    end
+
+    Data --> Home
+    Data --> Supplier
+    Tools --> Data
+    Agent <--> Model["Chosen AI provider or local Ollama"]
+    Client["MCP client"] <--> MCP["Local MCP server"]
+    MCP --> Data
+```
+
+The derived JSON files are committed, so viewing the site or using the MCP
+server does not require the raw REFIT recordings.
+
 ## Run it
 
 ```sh

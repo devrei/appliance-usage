@@ -50,3 +50,24 @@ APPLIANCES = {
 
 # The homes the replay keeps at full detail.
 REPLAY_HOMES = [2, 19, 9]
+
+# Appliance groups for the supplier view, in the order they stack on its chart.
+# Washing can usually wait for a cheaper hour; the others mostly cannot.
+CATEGORIES = [
+    ("cold", "Fridges and freezers", ("fridge", "freezer")),
+    ("screens", "Screens and computers", ("tv", "computer", "console", "hi-fi", "router", "network")),
+    ("cooking", "Small cooking", ("kettle", "toaster", "microwave", "blender", "mixer", "bread maker")),
+    ("washing", "Washing and drying", ("wash", "dryer")),
+    ("heating", "Heaters and fans", ("heater", "fan", "dehumidifier")),
+    ("other", "Other plugs", ("vivarium", "pond pump")),
+]
+SHIFTABLE = "washing"
+
+
+def category(name):
+    """The CATEGORIES key for an appliance name, or None if it fits no group."""
+    low = name.lower()
+    for key, _, words in CATEGORIES:
+        if any(w in low for w in words):
+            return key
+    return None

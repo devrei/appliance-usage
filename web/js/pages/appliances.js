@@ -12,6 +12,7 @@ import { niceMax, widthOf, onWidthChange, NARROW } from '../lib/chart.js';
 import { homeButtons, markHome } from '../lib/homes.js';
 import { dayClock } from '../lib/chart-clock.js';
 import { placeAmongHomes } from '../lib/chart-spectrum.js';
+import { rankedBars } from '../lib/chart-bars.js';
 import { MIN_HOMES, SHIFTABLE } from '../lib/rules.js';
 import { median } from '../lib/stats.js';
 import { photo } from '../lib/photos.js';
@@ -226,34 +227,18 @@ function drawCompare(a) {
   const words = ratio > 1.25 ? `more than the middle home's ${perDay(mid)}` : ratio < 0.8 ? `less than the middle home's ${perDay(mid)}` : `close to the middle home's ${perDay(mid)}`;
   $('compare-note').textContent = `${rows.length} homes had a ${a.kind.toLowerCase()} measured. Home ${S.home}'s ${a.kind.toLowerCase()} uses ${perDay(mine.kwh_day)} a day, ${words}; it is ${rank === 1 ? 'the highest' : rank === rows.length ? 'the lowest' : `number ${rank} from the top`}.`;
 
-  const W = widthOf($('compare-chart')), narrow = W < NARROW, R = 8;
-  const RH = narrow ? 40 : 26, top = 22, HL = narrow ? 0 : 150, HR = narrow ? R : 120, HH = top + rows.length * RH + 24;
-  const svg = el('svg', { viewBox: `0 0 ${W} ${HH}`, role: 'img', 'aria-label': `Energy a day of the ${a.kind.toLowerCase()} in each home` });
-  const max = niceMax(rows[0].kwh_day);
-  const x = v => HL + v / max * (W - HL - HR);
-  for (const t of [0, max / 2, max]) {
-    el('line', { class: 'grid', x1: x(t), x2: x(t), y1: top, y2: HH - 20 }, svg);
-    el('text', { x: x(t), y: HH - 4, 'text-anchor': t === 0 && narrow ? 'start' : t === max && narrow ? 'end' : 'middle' }, svg).textContent = t ? perDay(t) : '0';
-  }
-  el('line', { class: 'median', x1: x(mid), x2: x(mid), y1: top - 4, y2: HH - 20 }, svg);
-  el('text', { x: x(mid), y: top - 8, 'text-anchor': 'middle' }, svg).textContent = `middle home ${perDay(mid)}`;
-  rows.forEach((r, i) => {
-    const y = top + i * RH, me = r === mine;
-    const label = r.plugs > 1 ? `Home ${r.home} · ${r.plugs} plugs` : r.name === a.kind ? `Home ${r.home}` : `Home ${r.home} · ${r.name}`;
-    const g = el('g', { class: me ? 'compare-row me' : 'compare-row' }, svg);
-    el('text', { class: 'lane-name halo', x: 0, y: y + 17 }, g).textContent = me ? `${label} (this home)` : label;
-    if (narrow) {
-      el('rect', { class: me ? 'bar' : 'bar bg', x: 0, y: y + 24, width: Math.max(2, x(r.kwh_day)), height: 10, rx: 3 }, g);
-      el('text', { class: 'lane-name halo', x: W, y: y + 17, 'text-anchor': 'end' }, g).textContent = `${perDay(r.kwh_day)} a day`;
-    } else {
-      el('rect', { class: me ? 'bar' : 'bar bg', x: HL, y: y + 6, width: Math.max(2, x(r.kwh_day) - HL), height: RH - 12, rx: 3 }, g);
-      el('text', { class: 'lane-name halo', x: x(r.kwh_day) + 8, y: y + 17 }, g).textContent = perDay(r.kwh_day);
-    }
-    const hit = el('rect', { x: 0, y, width: W, height: RH, fill: 'transparent' }, g);
-    hit.addEventListener('mousemove', e => showTip(e, `<b>Home ${r.home}</b> · ${r.name}<br>${perDay(r.kwh_day)} a day · ${pounds(cost(kwhYear(r)))} a year<br><span class="tip-muted">${r.days} fully recorded days</span>`));
-    hit.addEventListener('mouseleave', hideTip);
-  });
-  $('compare-chart').replaceChildren(svg);
+  const label = r => r.plugs > 1 ? `Home ${r.home} · ${r.plugs} plugs` : r.name === a.kind ? `Home ${r.home}` : `Home ${r.home} · ${r.name}`;
+  $('compare-chart').replaceChildren(rankedBars(widthOf($('compare-chart')), rows, {
+    ariaLabel: `Energy a day of the ${a.kind.toLowerCase()} in each home`, nameWidth: 150, valueWidth: 120,
+    value: r => r.kwh_day,
+    label: r => r === mine ? `${label(r)} (this home)` : label(r),
+    valueText: (r, narrow) => narrow ? `${perDay(r.kwh_day)} a day` : perDay(r.kwh_day),
+    tickText: t => t ? perDay(t) : '0',
+    middleText: m => `middle home ${perDay(m)}`,
+    rowClass: r => r === mine ? 'compare-row me' : 'compare-row',
+    barClass: r => r === mine ? 'bar' : 'bar bg',
+    tip: r => `<b>Home ${r.home}</b> · ${r.name}<br>${perDay(r.kwh_day)} a day · ${pounds(cost(kwhYear(r)))} a year<br><span class="tip-muted">${r.days} fully recorded days</span>`,
+  }));
 }
 
 // ---------- page ----------

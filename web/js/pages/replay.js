@@ -4,7 +4,7 @@
 import { $, el, h, revealChecked } from '../lib/dom.js';
 import { loadData } from '../lib/data.js';
 import { showTip, hideTip } from '../lib/tooltip.js';
-import { DAY, hm, watts, energyWh as kwh, mins } from '../lib/format.js';
+import { DAY, hm, watts, energyWh, mins } from '../lib/format.js';
 import { longDate, shortDate } from '../lib/dates.js';
 import { homeButtons } from '../lib/homes.js';
 import { photo } from '../lib/photos.js';
@@ -131,7 +131,7 @@ function drawLanes(d) {
       const bar = el('rect', { class: `bar${a.background ? ' bg' : ''}`, x, y: y0 + barY, width: wdt, height: barH, rx: 2 }, svg);
       bar.addEventListener('mousemove', e => {
         if (ev.start > S.pos) { hideTip(); return; }
-        showTip(e, `<b>${a.name}</b><br>${hm(ev.start)}–${hm(ev.end)} · ${mins(ev.end - ev.start)}<br>${kwh(ev.wh)} · up to ${watts(ev.peak)}`);
+        showTip(e, `<b>${a.name}</b><br>${hm(ev.start)}–${hm(ev.end)} · ${mins(ev.end - ev.start)}<br>${energyWh(ev.wh)} · up to ${watts(ev.peak)}`);
       });
       bar.addEventListener('mouseleave', hideTip);
       bar.addEventListener('click', () => seek(ev.start));
@@ -205,7 +205,7 @@ function updateDial(pos) {
   v.clock.textContent = all ? 'All day' : hm(pos);
   v.label.textContent = all ? 'highest reading' : 'using now';
   v.now.textContent = watts(all ? d.whole.max : valueAt(d.whole, pos));
-  v.today.textContent = `${kwh(energyTo(d.whole, pos))} ${all ? 'in total' : 'so far'}`;
+  v.today.textContent = `${energyWh(energyTo(d.whole, pos))} ${all ? 'in total' : 'so far'}`;
   v.hand.setAttribute('visibility', all ? 'hidden' : 'visible');
   const [hx, hy] = polar(pos, R0 + 12), [ix, iy] = polar(pos, +v.hand.dataset.inner);
   v.hand.setAttribute('x1', ix); v.hand.setAttribute('y1', iy);
@@ -218,7 +218,7 @@ function updateDial(pos) {
     const row = v.rows[i];
     row.li.classList.toggle('on', on);
     row.state.textContent = on ? `on · ${watts(valueAt(a, pos))}` : used ? (a.background ? `${used} cycles` : `used ${used}×`) : 'not used yet';
-    row.e.textContent = kwh(energyTo(a, pos));
+    row.e.textContent = energyWh(energyTo(a, pos));
   });
 
   // Arcs only change shape once a minute.
@@ -230,7 +230,7 @@ function updateDial(pos) {
     for (const ev of a.events) {
       if (ev.start > pos) continue;
       const p = el('path', { class: `arc${a.background ? ' bg' : ''}`, d: arcPath(ev.start, Math.min(ev.end, pos), v.radii[i]), 'stroke-width': v.sw });
-      p.addEventListener('mousemove', e => showTip(e, `<b>${a.name}</b><br>${hm(ev.start)}–${hm(Math.min(ev.end, pos))} · ${mins(Math.min(ev.end, pos) - ev.start)}<br>${ev.end > pos ? 'on now' : `${kwh(ev.wh)} · up to ${watts(ev.peak)}`}`));
+      p.addEventListener('mousemove', e => showTip(e, `<b>${a.name}</b><br>${hm(ev.start)}–${hm(Math.min(ev.end, pos))} · ${mins(Math.min(ev.end, pos) - ev.start)}<br>${ev.end > pos ? 'on now' : `${energyWh(ev.wh)} · up to ${watts(ev.peak)}`}`));
       p.addEventListener('mouseleave', hideTip);
       p.addEventListener('click', () => seek(ev.start));
       paths.push(p);
@@ -284,7 +284,7 @@ function render() {
   $('now-label').textContent = all ? 'Highest reading' : 'Using now';
   $('now-w').textContent = watts(all ? d.whole.max : valueAt(d.whole, pos));
   $('today-label').textContent = all ? 'Used that day' : 'Used today so far';
-  $('today-kwh').textContent = kwh(energyTo(d.whole, pos));
+  $('today-kwh').textContent = energyWh(energyTo(d.whole, pos));
   $('top-label').textContent = all ? 'Biggest user' : 'Biggest user so far';
   let top = null, topWh = 0;
   d.appliances.forEach((a, r) => {
@@ -294,7 +294,7 @@ function render() {
     const e = energyTo(a, pos);
     if (e > topWh) { top = a; topWh = e; }
   });
-  $('top-user').textContent = top ? `${top.name} · ${kwh(topWh)}` : '–';
+  $('top-user').textContent = top ? `${top.name} · ${energyWh(topWh)}` : '–';
   if (S.mode === 'dial') updateDial(pos);
   renderHistory();
 }
@@ -317,7 +317,7 @@ function renderHistory() {
       h('span', { class: 'what' }, a.name),
       on ? h('span', { class: 'badge' }, 'on now') : h('span', {}, ''),
       h('span', { class: 'meta' }, on ? `on for ${mins(pos - ev.start)} so far · up to ${watts(ev.peak)}`
-        : `${mins(ev.end - ev.start)} · ${kwh(ev.wh)} · up to ${watts(ev.peak)}`)))));
+        : `${mins(ev.end - ev.start)} · ${energyWh(ev.wh)} · up to ${watts(ev.peak)}`)))));
   if (!started.length) $('history').replaceChildren(h('li', { class: 'hint' }, 'Nothing switched on yet.'));
 }
 
@@ -357,7 +357,7 @@ async function loadDay(home, date) {
   $('days').replaceChildren(...info.days.map(x => h('button', {
     role: 'radio', 'aria-checked': String(x.date === day.date),
     onclick: () => { loadDay(home, x.date); },
-  }, shortDate(x.date), h('small', {}, kwh(x.kwh * 1000)))));
+  }, shortDate(x.date), h('small', {}, energyWh(x.kwh * 1000)))));
   revealChecked($('homes')); revealChecked($('days'));
   buildViews(d);
   buildMarks(d);

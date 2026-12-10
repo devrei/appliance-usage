@@ -172,4 +172,4 @@ async function main() {
   onWidthChange([$('profile'), $('homes-chart')], () => { const s = S.data.seasons[S.season]; drawProfile(s); drawHomes(s); });
 }
 
-main();
+main().catch(err => { $('profile').replaceChildren(h('p', { class: 'hint' }, `Could not load the data: ${err.message}`)); });

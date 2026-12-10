@@ -8,8 +8,8 @@ import { showTip, hideTip } from '../lib/tooltip.js';
 import { pounds } from '../lib/format.js';
 import { photo } from '../lib/photos.js';
 import { cost } from '../lib/price.js';
-import { dayClock } from '../lib/clock.js';
-import { placeAmongHomes } from '../lib/spectrum.js';
+import { dayClock } from '../lib/chart-clock.js';
+import { placeAmongHomes } from '../lib/chart-spectrum.js';
 import '../components/site-header.js';
 import '../components/site-footer.js';
 

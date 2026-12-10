@@ -8,7 +8,7 @@ import { DAY, hh, mins, pounds } from '../lib/format.js';
 import { fmt } from '../lib/dates.js';
 import { photo } from '../lib/photos.js';
 import { cost } from '../lib/price.js';
-import { dayClock } from '../lib/clock.js';
+import { dayClock } from '../lib/chart-clock.js';
 import '../components/site-header.js';
 import '../components/site-footer.js';
 

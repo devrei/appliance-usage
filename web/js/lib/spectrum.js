@@ -14,14 +14,14 @@ export const MIN_HOMES = 3;
  */
 export function placeAmongHomes(kinds, home, a) {
   const rows = a.kind ? kinds.kinds[a.kind] ?? [] : [];
-  const mine = rows.find(r => r.home === home && r.name === a.name);
+  const mine = rows.find(r => r.home === home);
   if (!mine || rows.length < MIN_HOMES) return [];
   const lo = Math.min(...rows.map(r => r.kwh_day)), hi = Math.max(...rows.map(r => r.kwh_day));
   const pos = v => (hi > lo ? (v - lo) / (hi - lo) : 0.5) * 100;
   return [
     h('p', { class: 'spectrum-label' }, `Among ${rows.length} homes with a ${a.kind.toLowerCase()}`),
     h('div', { class: 'spectrum-line' },
-      ...rows.filter(r => r !== mine).map(r => h('i', { style: `left:${pos(r.kwh_day)}%`, title: `Home ${r.home}: ${perDay(r.kwh_day)} a day` })),
+      ...rows.filter(r => r !== mine).map(r => h('i', { style: `left:${pos(r.kwh_day)}%`, title: `Home ${r.home}${r.plugs > 1 ? ` · ${r.plugs} plugs` : ''}: ${perDay(r.kwh_day)} a day` })),
       h('b', { style: `left:${pos(mine.kwh_day)}%` })),
     h('p', { class: 'spectrum-ends' }, h('span', {}, `uses least · ${perDay(lo)} a day`), h('span', {}, `uses most · ${perDay(hi)} a day`)),
   ];

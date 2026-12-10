@@ -216,7 +216,7 @@ function drawWeeks(a) {
 /** The same kind of appliance in every home that has one, this home's highlighted. */
 function drawCompare(a) {
   const rows = [...(S.kinds.kinds[a.kind] ?? [])].sort((x, y) => y.kwh_day - x.kwh_day);
-  const mine = rows.find(r => r.home === S.home && r.name === a.name);
+  const mine = rows.find(r => r.home === S.home);
   if (!a.kind || rows.length < 2 || !mine) {
     $('compare-note').textContent = 'None of the other homes had one of these measured, so there is nothing to compare it with.';
     $('compare-chart').replaceChildren();
@@ -242,7 +242,7 @@ function drawCompare(a) {
   el('text', { x: x(mid), y: top - 8, 'text-anchor': 'middle' }, svg).textContent = `middle home ${perDay(mid)}`;
   rows.forEach((r, i) => {
     const y = top + i * RH, me = r === mine;
-    const label = r.name === a.kind ? `Home ${r.home}` : `Home ${r.home} · ${r.name}`;
+    const label = r.plugs > 1 ? `Home ${r.home} · ${r.plugs} plugs` : r.name === a.kind ? `Home ${r.home}` : `Home ${r.home} · ${r.name}`;
     const g = el('g', { class: me ? 'compare-row me' : 'compare-row' }, svg);
     el('text', { class: 'lane-name halo', x: 0, y: y + 17 }, g).textContent = me ? `${label} (this home)` : label;
     if (narrow) {

@@ -173,7 +173,7 @@ async function compareAppliance(args, env) {
   const a = findAppliance(args.appliance, data.appliances);
   const types = await env.load('appliance_types.json');
   const rows = [...(a.kind ? types.kinds[a.kind] ?? [] : [])].sort((x, y) => y.kwh_day - x.kwh_day);
-  const mine = rows.find(r => r.home === h.home && r.name === a.name);
+  const mine = rows.find(r => r.home === h.home);
   if (!mine || rows.length < 2) return { home: h.home, appliance: a.name, kind: a.kind, note: 'No other REFIT home had this kind of appliance monitored, so there is nothing to compare it with.' };
   const v = rows.map(r => r.kwh_day).sort((x, y) => x - y), n = v.length;
   const middle = n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2;

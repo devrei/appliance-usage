@@ -1,6 +1,6 @@
 import unittest
 
-from usage.appliances import from_report, kind, quartiles
+from usage.appliances import from_report, kind, one_row_per_kind, quartiles
 
 
 class KindTest(unittest.TestCase):
@@ -18,6 +18,16 @@ class KindTest(unittest.TestCase):
 
     def test_unknown_names_have_no_kind(self):
         self.assertIsNone(kind("Pond pump"))
+
+
+class OneRowPerKindTest(unittest.TestCase):
+    def test_two_plugs_of_one_kind_are_one_home(self):
+        names = [(1, "Freezer 1"), (2, "Freezer 2"), (3, "Kettle")]
+        rows = one_row_per_kind(7, names, {1: 1.081, 2: 0.032, 3: 0.2}, 300)
+        self.assertEqual(set(rows), {"Freezer", "Kettle"})
+        self.assertEqual(rows["Freezer"], {"home": 7, "name": "Freezer 1 + Freezer 2", "plugs": 2, "kwh_day": 1.113, "days": 300})
+        self.assertEqual(rows["Kettle"]["plugs"], 1)
+        self.assertEqual(rows["Kettle"]["name"], "Kettle")
 
 
 class QuartilesTest(unittest.TestCase):

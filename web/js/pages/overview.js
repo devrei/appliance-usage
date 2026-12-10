@@ -87,7 +87,7 @@ function insights() {
 
   const far = apps.filter(a => a.kind).map(a => {
     const rows = S.kinds.kinds[a.kind] ?? [];
-    const mine = rows.find(r => r.home === S.home && r.name === a.name);
+    const mine = rows.find(r => r.home === S.home);
     return rows.length >= 3 && mine ? { a, mine: mine.kwh_day, mid: median(rows.map(r => r.kwh_day)), n: rows.length } : null;
   }).filter(Boolean).sort((x, y) => y.mine / y.mid - x.mine / x.mid)[0];
   out.push(far && far.mine / far.mid >= FAR_ABOVE

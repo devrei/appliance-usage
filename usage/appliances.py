@@ -173,6 +173,20 @@ def home_kwh_day(path, names):
     return {c: sum(wh[c] for wh in full) / len(full) / 1000 for c, _ in names}, len(full)
 
 
+def one_row_per_kind(home, names, per_plug, days):
+    """A home's plugs grouped by kind, so a home with two freezers is one home with 'plugs': 2."""
+    rows = {}
+    for c, n in names:
+        r = rows.setdefault(kind(n), {"home": home, "names": [], "plugs": 0, "kwh_day": 0.0, "days": days})
+        r["names"].append(n)
+        r["plugs"] += 1
+        r["kwh_day"] += per_plug[c]
+    for r in rows.values():
+        r["name"] = " + ".join(r.pop("names"))
+        r["kwh_day"] = round(r["kwh_day"], 3)
+    return rows
+
+
 def build_kinds(hourly, data):
     kinds = defaultdict(list)
     for path in sorted(Path(hourly).glob("house_*.csv.gz"), key=lambda p: int(re.search(r"\d+", p.name).group())):
@@ -181,9 +195,10 @@ def build_kinds(hourly, data):
         per_plug, days = home_kwh_day(path, names)
         if days < MIN_DAYS:
             continue
-        for c, n in names:
-            kinds[kind(n)].append({"home": home, "name": n, "kwh_day": round(per_plug[c], 3), "days": days})
-    payload = {"rule": f"homes with at least {MIN_DAYS} complete days; complete = at least {int(FULL * 100)}% recorded",
+        for k, row in one_row_per_kind(home, names, per_plug, days).items():
+            kinds[k].append(row)
+    payload = {"rule": f"homes with at least {MIN_DAYS} complete days; complete = at least {int(FULL * 100)}% recorded; "
+                       "a home with two of a kind counts once, their energy added",
                "kinds": {k: sorted(v, key=lambda x: x["kwh_day"]) for k, v in kinds.items()}}
     f = Path(data) / "appliance_types.json"
     f.write_text(json.dumps(payload, separators=(",", ":")))

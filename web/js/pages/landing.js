@@ -131,7 +131,7 @@ async function main() {
   const dish = apps.appliances.find(a => a.name === FEATURED);
   $('art-week').replaceChildren(miniWeek(dish.week));
   const rows = [...kinds.kinds[dish.kind]].sort((x, y) => y.kwh_day - x.kwh_day);
-  const rank = rows.findIndex(r => r.home === HOME && r.name === dish.name) + 1;
+  const rank = rows.findIndex(r => r.home === HOME) + 1;
   const place = ['the highest', 'the second highest', 'the third highest'][rank - 1] ?? `number ${rank}`;
   $('fact-week').textContent = `It cost ${pounds(cost(kwhYear(dish)))} a year, ${place} of the ${rows.length} homes that had a dishwasher monitored.`;
 

@@ -301,7 +301,7 @@ def compare_appliance(home, appliance):
     _, a = _appliances(home, appliance)
     types = _json("appliance_types.json")
     rows = sorted(types["kinds"].get(a["kind"], []) if a["kind"] else [], key=lambda r: -r["kwh_day"])
-    mine = next((r for r in rows if r["home"] == home and r["name"] == a["name"]), None)
+    mine = next((r for r in rows if r["home"] == home), None)
     if mine is None or len(rows) < 2:
         return {"home": home, "appliance": a["name"], "kind": a["kind"],
                 "note": "no other home had this kind of appliance monitored, so there is nothing to compare it with"}

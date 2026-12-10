@@ -3,12 +3,13 @@
 
 import { $, h } from '../lib/dom.js';
 import { loadData } from '../lib/data.js';
-import { applianceHref, kwhYear, perDay } from '../lib/appliance.js';
+import { applianceHref, kwhYear } from '../lib/appliance.js';
 import { showTip, hideTip } from '../lib/tooltip.js';
 import { pounds } from '../lib/format.js';
 import { photo } from '../lib/photos.js';
 import { cost } from '../lib/price.js';
 import { dayClock } from '../lib/clock.js';
+import { placeAmongHomes } from '../lib/spectrum.js';
 import '../components/site-header.js';
 import '../components/site-footer.js';
 
@@ -107,15 +108,7 @@ async function realExamples() {
     h('a', { class: 'app-chip', href: applianceHref(2, a.name), ...(a === kettle ? { 'aria-current': 'page' } : {}) }, photo(a.name, 28), a.name)));
   $('spec-photos').replaceChildren(...[96, 48, 28].map(s => h('span', { class: `photo-size s${s}` }, photo('Kettle', s), h('small', {}, `${s}px`))));
   $('spec-clock').replaceChildren(dayClock(kettle, pounds(cost(kwhYear(kettle)))));
-  const rows = kinds.kinds[kettle.kind], mine = rows.find(r => r.home === 2 && r.name === kettle.name);
-  const lo = Math.min(...rows.map(r => r.kwh_day)), hi = Math.max(...rows.map(r => r.kwh_day));
-  const pos = v => (v - lo) / (hi - lo) * 100;
-  $('spec-spectrum').replaceChildren(
-    h('p', { class: 'spectrum-label' }, `Among ${rows.length} homes with a kettle`),
-    h('div', { class: 'spectrum-line' },
-      ...rows.filter(r => r !== mine).map(r => h('i', { style: `left:${pos(r.kwh_day)}%`, title: `Home ${r.home}: ${perDay(r.kwh_day)} a day` })),
-      h('b', { style: `left:${pos(mine.kwh_day)}%` })),
-    h('p', { class: 'spectrum-ends' }, h('span', {}, `uses least · ${perDay(lo)} a day`), h('span', {}, `uses most · ${perDay(hi)} a day`)));
+  $('spec-spectrum').replaceChildren(...placeAmongHomes(kinds, 2, kettle));
 }
 
 function wireExamples() {

@@ -11,6 +11,7 @@ import { fmt } from '../lib/dates.js';
 import { niceMax, widthOf, onWidthChange, NARROW } from '../lib/chart.js';
 import { homeButtons } from '../lib/homes.js';
 import { dayClock, dayShape } from '../lib/clock.js';
+import { placeAmongHomes } from '../lib/spectrum.js';
 import { photo } from '../lib/photos.js';
 import { price, setPrice, cost, DEFAULT_P, DEFAULT_SOURCE } from '../lib/price.js';
 import '../components/app-header.js';
@@ -146,19 +147,9 @@ function drawClock(a) {
   $('d-clock').replaceChildren(dayClock(a, pounds(cost(kwhYear(a)))));
 }
 
-/** Where this home sits among the homes with the same kind of appliance: one dot per home on a line. */
+/** Where this home sits among the homes with the same kind of appliance. */
 function drawSpectrum(a) {
-  const rows = a.kind ? S.kinds.kinds[a.kind] ?? [] : [];
-  const mine = rows.find(r => r.home === S.home && r.name === a.name);
-  if (!mine || rows.length < 3) { $('d-spectrum').replaceChildren(); return; }
-  const lo = Math.min(...rows.map(r => r.kwh_day)), hi = Math.max(...rows.map(r => r.kwh_day));
-  const pos = v => (hi > lo ? (v - lo) / (hi - lo) : 0.5) * 100;
-  $('d-spectrum').replaceChildren(
-    h('p', { class: 'spectrum-label' }, `Among ${rows.length} homes with a ${a.kind.toLowerCase()}`),
-    h('div', { class: 'spectrum-line' },
-      ...rows.filter(r => r !== mine).map(r => h('i', { style: `left:${pos(r.kwh_day)}%`, title: `Home ${r.home}: ${perDay(r.kwh_day)} a day` })),
-      h('b', { style: `left:${pos(mine.kwh_day)}%` })),
-    h('p', { class: 'spectrum-ends' }, h('span', {}, `uses least · ${perDay(lo)} a day`), h('span', {}, `uses most · ${perDay(hi)} a day`)));
+  $('d-spectrum').replaceChildren(...placeAmongHomes(S.kinds, S.home, a));
 }
 
 /** Weekday × hour heatmap: one hue, more energy is darker. */

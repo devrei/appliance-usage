@@ -9,6 +9,7 @@ import { longDate, shortDate } from '../lib/dates.js';
 import { homeButtons, markHome } from '../lib/homes.js';
 import { photo } from '../lib/photos.js';
 import { dialArc, niceMax, onDial, svgX, widthOf, onWidthChange, NARROW } from '../lib/chart.js';
+import { energyTo, prepare, valueAt } from '../lib/series.js';
 import '../components/app-header.js';
 import '../components/app-footer.js';
 
@@ -20,30 +21,6 @@ const S = {
   historyKey: '',
   view: null, // handles to the drawn charts for quick per-frame updates
 };
-
-
-// Series are change points: t (seconds since midnight) and w (watts, null = no reading).
-function indexAt(t, pos) {
-  let lo = 0, hi = t.length - 1;
-  if (pos < t[0]) return -1;
-  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (t[m] <= pos) lo = m; else hi = m - 1; }
-  return lo;
-}
-const valueAt = (s, pos) => { const k = indexAt(s.t, pos); return k < 0 ? null : s.w[k]; };
-
-// Cumulative energy (Wh) at each change point, for "used so far".
-function prepare(s) {
-  s.cum = [0];
-  for (let k = 1; k < s.t.length; k++) s.cum.push(s.cum[k - 1] + (s.w[k - 1] ?? 0) * (s.t[k] - s.t[k - 1]) / 3600);
-}
-function energyTo(s, pos) {
-  // The day's total comes from every 8-second reading, not the reduced series.
-  if (pos >= DAY && s.totalWh != null) return s.totalWh;
-  const k = indexAt(s.t, pos);
-  if (k < 0) return 0;
-  return s.cum[k] + (s.w[k] ?? 0) * (Math.min(pos, DAY) - s.t[k]) / 3600;
-}
-
 
 // ---------- drawing (once per day) ----------
 

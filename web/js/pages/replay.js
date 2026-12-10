@@ -1,8 +1,11 @@
 // Appliance Usage: replays one real day of one real home (REFIT data).
 // Plain SVG and DOM, no libraries; reads data/homes.json and data/day_<home>_<date>.json.
 
-const NS = 'http://www.w3.org/2000/svg';
-const DAY = 86400;
+import { $, el, h } from '../lib/dom.js';
+import { showTip, hideTip } from '../lib/tooltip.js';
+import { DAY, hm, watts, energyWh as kwh, mins } from '../lib/format.js';
+import { longDate, shortDate } from '../lib/dates.js';
+import { niceMax, svgX } from '../lib/chart.js';
 
 // What stands out in each home, taken only from its list of monitored appliances.
 const HOME_NOTES = {
@@ -35,30 +38,6 @@ const S = {
   view: null, // handles to the drawn charts for quick per-frame updates
 };
 
-// ---------- helpers ----------
-
-function el(tag, attrs = {}, parent) {
-  const n = document.createElementNS(NS, tag);
-  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
-  if (parent) parent.appendChild(n);
-  return n;
-}
-function h(tag, attrs = {}, ...kids) {
-  const n = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) {
-    if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
-    else n.setAttribute(k, v);
-  }
-  for (const k of kids) if (k != null) n.append(k);
-  return n;
-}
-const $ = id => document.getElementById(id);
-const hm = s => `${String(Math.floor(s / 3600) % 24).padStart(2, '0')}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}`;
-const watts = w => w == null ? 'no reading' : w >= 1000 ? `${(w / 1000).toFixed(2)} kW` : `${Math.round(w)} W`;
-const kwh = wh => wh >= 1000 ? `${(wh / 1000).toFixed(1)} kWh` : `${Math.round(wh)} Wh`;
-const mins = s => s < 90 ? '1 min' : s < 3600 ? `${Math.round(s / 60)} min` : `${Math.floor(s / 3600)} h ${String(Math.round(s % 3600 / 60)).padStart(2, '0')} min`;
-const longDate = d => new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-const shortDate = d => new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
 
 // Series are change points: t (seconds since midnight) and w (watts, null = no reading).
 function indexAt(t, pos) {
@@ -82,22 +61,6 @@ function energyTo(s, pos) {
   return s.cum[k] + (s.w[k] ?? 0) * (Math.min(pos, DAY) - s.t[k]) / 3600;
 }
 
-const tip = $('tooltip');
-function showTip(evt, html) {
-  tip.innerHTML = html; tip.hidden = false;
-  const w = tip.offsetWidth;
-  tip.style.left = `${Math.min(innerWidth - w - 8, Math.max(8, evt.clientX - w / 2))}px`;
-  tip.style.top = `${evt.clientY - tip.offsetHeight - 14}px`;
-}
-function hideTip() { tip.hidden = true; }
-function svgX(svg, evt) {
-  const p = svg.createSVGPoint(); p.x = evt.clientX; p.y = evt.clientY;
-  return p.matrixTransform(svg.getScreenCTM().inverse()).x;
-}
-function niceMax(v) {
-  const mag = 10 ** Math.floor(Math.log10(v || 1));
-  return [1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].map(m => m * mag).find(m => m >= v);
-}
 
 // ---------- drawing (once per day) ----------
 

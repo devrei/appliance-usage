@@ -1,28 +1,78 @@
-/* Landing page, mobile first: hero, the two ways in, and three short notes. */
-.landing { padding: 0 var(--gutter) var(--space-6); max-width: var(--content-max); }
+/* Landing page, mobile first: the hero with a live card, three ways to explore, the supplier band, three notes. */
+.landing { padding: 0 var(--gutter) var(--space-10); max-width: var(--content-max); }
+.landing h2 { font-size: var(--text-xl); line-height: var(--leading-tight); margin: 0 0 var(--space-5); }
+.landing .eyebrow { margin: 0 0 var(--space-2); color: var(--series-1); font-size: var(--text-xs); font-weight: var(--weight-strong); text-transform: uppercase; letter-spacing: 0.06em; }
+.go { font-weight: var(--weight-strong); color: var(--ink); text-decoration: none; }
+a.go:hover, a:hover .go { text-decoration: underline; }
 
-.hero h1 { font-size: var(--text-2xl); line-height: var(--leading-tight); font-weight: var(--weight-strong); margin: var(--space-4) 0 var(--space-3); max-width: 32ch; }
-.hero p { color: var(--ink-2); font-size: var(--text-md); max-width: 64ch; margin: 0 0 var(--space-6); }
-@media (min-width: 600px) { .hero h1 { font-size: var(--text-3xl); margin-top: var(--space-6); } .hero p { margin-bottom: var(--space-8); } }
+/* ---------- hero ---------- */
+.hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); padding: var(--space-6) 0 var(--space-10); }
+.hero h1 { font-size: clamp(30px, 6vw, 48px); line-height: 1.1; letter-spacing: -0.02em; font-weight: 700; margin: 0 0 var(--space-4); max-width: 16ch; }
+.lede { font-size: var(--text-md); color: var(--ink-2); margin: 0 0 var(--space-6); max-width: 52ch; }
+.cta { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.button.big { min-height: 48px; padding: 0 var(--space-5); font-size: var(--text-md); border-radius: var(--radius-pill); }
+.button.quiet { background: var(--surface); color: var(--ink); border: 1px solid var(--border); }
+.button.quiet:hover { opacity: 1; border-color: var(--focus); }
+.small-print { margin: var(--space-4) 0 0; font-size: var(--text-xs); color: var(--ink-2); }
+@media (max-width: 599px) { .cta .button { flex: 1 1 100%; justify-content: center; } }
+@media (min-width: 900px) {
+  .hero { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: var(--space-10); align-items: center; padding: var(--space-10) 0 64px; }
+}
 
-/* The two ways in: stacked cards, side by side from md. */
-.choices { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
-@media (min-width: 900px) { .choices { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); } }
-.choice { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-items: center; color: inherit; text-decoration: none; padding: var(--space-4); transition: border-color 0.15s, box-shadow 0.15s; }
-@media (min-width: 600px) { .choice { grid-template-columns: 160px minmax(0, 1fr); gap: var(--space-5); padding: var(--space-5); } }
-.choice:hover { border-color: var(--focus); box-shadow: var(--shadow-md); }
-.choice:focus-visible { outline-offset: 3px; }
-.choice small { color: var(--ink-2); font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.04em; }
-.choice h3 { font-size: 19px; margin: var(--space-1) 0 6px; }
-.choice p { margin: 0 0 10px; color: var(--ink-2); }
-.choice .facts { font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
-.choice .go { font-weight: var(--weight-strong); color: var(--ink); }
-.choice:hover .go { text-decoration: underline; }
-.choice-art svg { width: 120px; }
-@media (min-width: 600px) { .choice-art svg { width: 160px; } }
+/* The live card: the home's five biggest appliance costs. */
+.bill { display: block; padding: var(--space-5); color: inherit; text-decoration: none; box-shadow: var(--shadow-md); transition: border-color 0.15s, transform 0.15s; }
+.bill:hover { border-color: var(--focus); transform: translateY(-2px); }
+@media (prefers-reduced-motion: reduce) { .bill, .bill:hover { transition: none; transform: none; } }
+.bill-head, .bill-foot { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); margin: 0; }
+.bill-head span, .bill-foot span:first-child { color: var(--ink-2); font-size: var(--text-xs); }
+.bill-rows { list-style: none; margin: var(--space-3) 0; padding: 0; }
+.bill-rows li { display: grid; grid-template-columns: 40px minmax(0, 1fr) 4em; gap: var(--space-3); align-items: center; padding: var(--space-2) 0; }
+.bill-rows li + li { border-top: 1px solid var(--grid); }
+.bill-rows .photo { width: 40px; height: 40px; border-radius: var(--radius-md); background: var(--page); object-fit: cover; }
+.bill-name { display: flex; flex-direction: column; gap: 6px; font-size: var(--text-sm); min-width: 0; }
+.bill-bar { display: block; height: 6px; background: var(--grid); border-radius: var(--radius-pill); overflow: hidden; }
+.bill-bar i { display: block; height: 100%; background: var(--series-1); border-radius: inherit; }
+.bill-bar i.bg { background: var(--context); }
+.bill-rows b { font-size: var(--text-md); font-variant-numeric: tabular-nums; text-align: right; }
+.bill-foot { padding-top: var(--space-3); border-top: 1px solid var(--border); flex-wrap: wrap; }
 
-/* Three notes: stacked, in a row from md. */
-.about { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); margin-top: var(--space-8); }
+/* ---------- three ways to explore ---------- */
+.explore { padding-bottom: var(--space-10); }
+.feature { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); align-items: center; margin-bottom: var(--space-10); }
+.feature h3 { font-size: var(--text-lg); margin: 0 0 var(--space-2); }
+.feature-text p { color: var(--ink-2); margin: 0 0 var(--space-3); max-width: 52ch; }
+.feature-text .fact { color: var(--ink); font-weight: var(--weight-strong); }
+.feature-art { margin: 0; padding: var(--space-5); display: flex; flex-direction: column; align-items: center; gap: var(--space-3); }
+.feature-art figcaption, .supplier-art figcaption { font-size: var(--text-xs); color: var(--ink-2); text-align: center; max-width: 44ch; }
+#art-week { width: 100%; max-width: 420px; }
+#art-day { width: 100%; max-width: 240px; }
+/* Phones: heading first, then its picture. From md: side by side, the picture swapping sides each row. */
+.feature-art { order: 2; }
+@media (min-width: 900px) {
+  .feature { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; margin-bottom: 56px; }
+  .feature .feature-art { order: 0; }
+  .feature.flip .feature-art { order: 2; }
+}
+
+/* Example questions, drawn as the chips the drawer offers. */
+.ask-art { align-items: stretch; }
+.ask-art .q { margin: 0; padding: var(--space-3) var(--space-4); background: var(--page); border: 1px solid var(--border); border-radius: var(--radius-md); font-size: var(--text-sm); }
+.ask-art .q::before { content: "✦ "; color: var(--series-1); }
+
+/* ---------- supplier band ---------- */
+.supplier-band { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); padding: var(--space-6); margin-bottom: var(--space-10); align-items: center; }
+.supplier-text p { color: var(--ink-2); margin: 0 0 var(--space-4); }
+.supplier-band h2 { margin-bottom: var(--space-2); }
+.numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: var(--space-4); margin: 0 0 var(--space-5); }
+.numbers dt { font-size: var(--text-xs); color: var(--ink-2); }
+.numbers dd { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-strong); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.numbers dd small { display: block; font-size: var(--text-xs); font-weight: normal; color: var(--ink-2); white-space: normal; }
+.supplier-art { margin: 0; display: flex; flex-direction: column; gap: var(--space-2); align-items: center; }
+#art-supplier { width: 100%; }
+@media (min-width: 900px) { .supplier-band { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: var(--space-10); padding: var(--space-8); } }
+
+/* ---------- three notes ---------- */
+.about { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); padding-top: var(--space-8); border-top: 1px solid var(--border); }
 @media (min-width: 900px) { .about { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); } }
 .about h3 { margin-top: 0; }
-.about p { color: var(--ink-2); margin: 0; }
+.about p { color: var(--ink-2); margin: 0; font-size: var(--text-sm); }

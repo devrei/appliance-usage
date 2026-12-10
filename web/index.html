@@ -11,42 +11,94 @@
   <site-header></site-header>
 
   <main class="landing">
+    <!-- What it is, and the product itself beside it -->
     <section class="hero">
-      <h1>See how real homes use electricity, appliance by appliance.</h1>
-      <p>Built on power readings taken every 8 seconds in 20 UK homes between 2013 and 2015. Every reading, time and date on these pages is from the recordings; nothing is simulated.</p>
+      <div class="hero-text">
+        <p class="eyebrow">Real readings from 20 UK homes, 2013–2015</p>
+        <h1>What does each appliance in a home really cost?</h1>
+        <p class="lede">Twenty homes were measured plug by plug, every 8 seconds, for up to two years. See what each appliance cost to run, when it was on, and how it compared with the same appliance in other homes.</p>
+        <div class="cta">
+          <a class="button big" href="appliances.html">Explore the appliances</a>
+          <a class="button big quiet" href="replay.html">Replay a real day</a>
+        </div>
+        <p class="small-print">No sign-up, nothing to install. Nothing on these pages is simulated.</p>
+      </div>
+      <a class="bill panel" href="appliances.html?home=2" aria-labelledby="bill-title">
+        <p class="bill-head"><b id="bill-title">Home 2's appliances</b><span>a year</span></p>
+        <ol id="bill-rows" class="bill-rows"></ol>
+        <p class="bill-foot"><span id="bill-total"></span><span class="go">See all ›</span></p>
+      </a>
     </section>
 
-    <section class="choices" id="views" aria-label="Choose a view">
-      <a class="choice panel" href="appliances.html">
-        <div class="choice-art" id="art-home" aria-hidden="true"></div>
-        <div>
-          <small>For homeowners</small>
-          <h3>See what each appliance costs</h3>
-          <p>Every appliance in a real home, ranked by what it costs in a year at your electricity price: when it runs, what a use costs, what it draws while idle, and how it compares with the same appliance in other homes. Then replay a whole day on a 24-hour dial, or look back over weeks and months.</p>
-          <p class="facts" id="facts-home"></p>
-          <span class="go">See the appliances ›</span>
+    <!-- The three ways in -->
+    <section class="explore" id="views" aria-labelledby="explore-title">
+      <h2 id="explore-title">Three ways to explore a home</h2>
+
+      <article class="feature">
+        <figure class="feature-art panel">
+          <div id="art-week" aria-hidden="true"></div>
+          <figcaption>Home 2's dishwasher by weekday and hour: the stronger the colour, the more energy.</figcaption>
+        </figure>
+        <div class="feature-text">
+          <h3>See when each appliance runs</h3>
+          <p>Every appliance has its own page: when in the week it ran, what one use cost, what it drew while sitting idle, and how it compared with the same appliance in other homes.</p>
+          <p class="fact" id="fact-week"></p>
+          <a class="go" href="appliances.html?home=2&amp;appliance=dishwasher">Open the dishwasher ›</a>
         </div>
-      </a>
-      <a class="choice panel" href="supplier.html">
-        <div class="choice-art" id="art-supplier" aria-hidden="true"></div>
-        <div>
-          <small>For energy suppliers</small>
-          <h3>See when 20 homes use power</h3>
-          <p>The average home hour by hour, what makes up the evening peak, and how much washing and drying could run at a cheaper time.</p>
-          <p class="facts" id="facts-supplier"></p>
-          <span class="go">Open the supplier view ›</span>
+      </article>
+
+      <article class="feature flip">
+        <figure class="feature-art panel">
+          <div id="art-day" aria-hidden="true"></div>
+          <figcaption id="cap-day">One ring per appliance; the arcs are when each was on.</figcaption>
+        </figure>
+        <div class="feature-text">
+          <h3>Replay a real day</h3>
+          <p>Pick a home and one of its days and see it whole on a 24-hour dial, or play it back like a video with a live clock. Then look back over its weeks and months.</p>
+          <p class="fact" id="fact-day"></p>
+          <a class="go" href="replay.html?home=2&amp;day=2015-01-09">Replay that day ›</a>
         </div>
-      </a>
+      </article>
+
+      <article class="feature">
+        <figure class="feature-art panel ask-art">
+          <p class="q">Could the dishwasher run at a cheaper time?</p>
+          <p class="q">Which appliances cost money on standby?</p>
+          <p class="q">How did this month compare with the last?</p>
+          <figcaption>Questions you can ask on every homeowner page.</figcaption>
+        </figure>
+        <div class="feature-text">
+          <h3>Ask in plain words</h3>
+          <p>Connect an AI of your own, with your own key or a model running on your computer, and ask about any home. It answers from the recordings and shows every lookup it made.</p>
+          <p class="fact">Nothing is sent anywhere until you connect one and ask.</p>
+          <a class="go" href="appliances.html">Try it on the appliances ›</a>
+        </div>
+      </article>
+    </section>
+
+    <!-- The supplier view -->
+    <section class="supplier-band panel" aria-labelledby="supplier-title">
+      <div class="supplier-text">
+        <p class="eyebrow">For energy suppliers</p>
+        <h2 id="supplier-title">When do 20 homes use power?</h2>
+        <p>The average home hour by hour, what makes up the evening peak, and how much washing and drying could run at a cheaper time.</p>
+        <dl class="numbers" id="supplier-numbers"></dl>
+        <a class="go" href="supplier.html">Open the supplier view ›</a>
+      </div>
+      <figure class="supplier-art">
+        <div id="art-supplier" aria-hidden="true"></div>
+        <figcaption>The average home's power through the day; the evening peak, 16:00–19:00, in colour.</figcaption>
+      </figure>
     </section>
 
     <section class="about">
       <div id="data">
         <h3>The data</h3>
-        <p>REFIT Electrical Load Measurements from the University of Strathclyde: each home's whole-house meter plus nine plugs with monitors, in the Loughborough area. The homes are anonymous.</p>
+        <p>REFIT Electrical Load Measurements from the University of Strathclyde: each home's meter plus nine plugs with monitors, around Loughborough. The homes are anonymous.</p>
       </div>
       <div>
         <h3>No accounts</h3>
-        <p>There is nothing to sign up for. Pick a view; the pages run in your browser from small files, with no tracking and no outside calls. The homeowner pages can also answer questions, through an AI you connect yourself: your own key, or a model on your own computer.</p>
+        <p>Nothing to sign up for and no tracking. The pages run in your browser from small files; the only outside call is to an AI you choose to connect.</p>
       </div>
       <div id="built">
         <h3>How it is built</h3>

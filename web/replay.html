@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="css/pages/replay.css">
 </head>
 <body>
-  <app-header page="replay"><p>A real day in a real home, replayed: what was switched on, when, and how much power it used.</p></app-header>
+  <app-header page="replay"><p>One real day in a real home: what was switched on, when, and how much power it used.</p></app-header>
 
   <div class="pickers">
     <div id="homes" class="seg" role="radiogroup" aria-label="Home"></div>
@@ -40,7 +40,7 @@
             <div id="played" class="played"></div>
           </div>
           <div class="hours" aria-hidden="true"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
-          <p class="keys">The whole day shows first; Play replays it from midnight<span class="keyboard-only"> · Space play/pause · ← → 15 minutes</span> · choose a history entry to jump to it</p>
+          <p class="keys">Press Play to watch the day from midnight<span class="keyboard-only"> · Space play/pause · ← → 15 minutes</span> · pick an entry in the history to jump to it</p>
         </div>
       </section>
 
@@ -57,11 +57,11 @@
           <div class="dial-grid">
             <div id="dial" class="dial"></div>
             <div id="ring-list" hidden>
-              <h3>Rings, outside in</h3>
+              <h3>Rings, from the outside in</h3>
               <ol id="rings" class="rings"></ol>
             </div>
           </div>
-          <p class="hint dial-hint">The day is a clock face with midnight at the top. Each ring is one appliance (hover a ring to see which); its arcs show when it was on. Grey rings switch themselves on and off, like a fridge’s cooling cycles, so they stay out of the history.</p>
+          <p class="hint dial-hint">The day is a clock face with midnight at the top. Each ring is one appliance (point at a ring to see which), and its coloured arcs show when it was on. Grey rings are appliances that switch themselves on and off, like a fridge, so they are left out of the history.</p>
         </div>
 
         <div id="lanes-view" hidden>
@@ -71,7 +71,7 @@
             <div class="tile"><small id="top-label">Biggest user so far</small><b id="top-user">–</b></div>
           </div>
           <h3>Appliances</h3>
-          <p class="hint">Bars show when each appliance was on. Grey rows switch themselves on and off, like a fridge’s cooling cycles, so they stay out of the history.</p>
+          <p class="hint">Bars show when each appliance was on. Grey rows are appliances that switch themselves on and off, like a fridge, so they are left out of the history.</p>
           <div id="lanes"></div>
         </div>
 
@@ -82,7 +82,7 @@
 
     <aside class="panel history-panel">
       <h3>History</h3>
-      <p class="hint">Newest first.</p>
+      <p class="hint">What was switched on, newest first.</p>
       <ol id="history" class="history"></ol>
     </aside>
   </div>

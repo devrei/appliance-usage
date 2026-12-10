@@ -12,7 +12,7 @@ class SiteFooter extends HTMLElement {
     this.replaceChildren(h('footer', { class: 'site-footer' },
       h('div', {},
         brand(),
-        h('p', {}, 'Real readings from 20 UK homes, 2013–2015. No accounts, no tracking, no outside calls.')),
+        h('p', {}, 'Real readings from 20 UK homes, 2013–2015. No accounts, no tracking, no outside calls unless you connect your own AI.')),
       ...VIEWS.map(v => h('nav', { 'aria-label': v.label },
         h('b', {}, v.label),
         ...v.pages.map(p => h('a', { href: p.href }, p.label)))),

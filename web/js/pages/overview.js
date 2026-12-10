@@ -10,13 +10,12 @@ import { hh, kwh, pct, pounds } from '../lib/format.js';
 import { fmt } from '../lib/dates.js';
 import { niceMax, widthOf, onWidthChange, NARROW } from '../lib/chart.js';
 import { homeButtons } from '../lib/homes.js';
-import { FULL, MIN_HOMES } from '../lib/rules.js';
+import { FULL, MIN_FULL_DAYS, MIN_HOMES } from '../lib/rules.js';
 import { photo } from '../lib/photos.js';
 import { price, setPrice, cost, DEFAULT_P, DEFAULT_SOURCE } from '../lib/price.js';
 import '../components/app-header.js';
 import '../components/app-footer.js';
 
-const MONTH_DAYS = 10; // days recorded in full a month needs before it gets a bar
 const STANDBY_WORTH = 1; // £ a year below which standby is not worth a mention
 const FAR_ABOVE = 1.5; // times the middle home's use that counts as far above
 const SHIFTABLE = ['Washing machine', 'Washer-dryer', 'Tumble dryer', 'Dishwasher'];
@@ -142,7 +141,7 @@ function months() {
   const out = [];
   for (let y = +first.slice(0, 4), m = +first.slice(5, 7); `${y}-${String(m).padStart(2, '0')}` <= last.slice(0, 7); m === 12 ? (y++, m = 1) : m++) {
     const key = `${y}-${String(m).padStart(2, '0')}`, v = by.get(key) ?? [];
-    out.push({ month: key, n: v.length, avg: v.length >= MONTH_DAYS ? v.reduce((t, x) => t + x, 0) / v.length : null });
+    out.push({ month: key, n: v.length, avg: v.length >= MIN_FULL_DAYS.month ? v.reduce((t, x) => t + x, 0) / v.length : null });
   }
   return out;
 }
@@ -181,7 +180,7 @@ function drawMonths() {
   el('line', { class: 'axis', x1: L, x2: W - R, y1: bottom, y2: bottom }, svg);
   $('months-chart').replaceChildren(svg);
   const name = m => fmt(`${m.month}-01`, { month: 'long', year: 'numeric' });
-  const gaps = ms.some(m => m.avg == null) ? ` Gaps are months with fewer than ${MONTH_DAYS} days recorded in full.` : '';
+  const gaps = ms.some(m => m.avg == null) ? ` Gaps are months with fewer than ${MIN_FULL_DAYS.month} days recorded in full.` : '';
   $('months-hint').textContent = `The average day in each month; click one to see it day by day. Highest: ${name(hi)}, ${kwh(hi.avg)} a day. Lowest: ${name(lo)}, ${kwh(lo.avg)} a day.${gaps}`;
 }
 

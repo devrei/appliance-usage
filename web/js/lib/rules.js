@@ -6,3 +6,6 @@ export const FULL = 0.9;
 
 /** Fewer homes than this with a kind of appliance and comparing across homes says nothing. */
 export const MIN_HOMES = 3;
+
+/** Complete days a week or a month needs before it gets an average, a bar or a comparison. */
+export const MIN_FULL_DAYS = { week: 4, month: 10 };

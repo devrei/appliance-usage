@@ -19,8 +19,6 @@ Only complete days (at least 90% recorded) count; frozen readings are missing da
 from __future__ import annotations
 
 import argparse
-import csv
-import gzip
 import json
 import re
 from collections import defaultdict
@@ -30,6 +28,7 @@ from pathlib import Path
 
 from .days import MAX_GAP, drop_frozen, events, is_background, read_days
 from .homes import APPLIANCES, REPLAY_HOMES
+from .hourly_files import daily_totals
 
 FULL = 0.9  # share of a day that must be recorded for it to count
 PEAK = (16, 19)  # the evening peak, as on the supplier page
@@ -167,18 +166,11 @@ def build_home(home, raw, data):
 
 def home_kwh_day(path, names):
     """{plug: average kWh on complete days} and the number of complete days, from an hourly file."""
-    secs = defaultdict(float)
-    wh = defaultdict(lambda: [0.0] * 10)
-    with gzip.open(path, "rt", newline="") as f:
-        for row in csv.DictReader(f):
-            day = row["hour"][:10]
-            secs[day] += float(row["seconds"])
-            for c, _ in names:
-                wh[day][c] += float(row[f"appliance{c}_wh"])
-    full = [d for d in secs if secs[d] >= FULL * 86400]
+    totals = daily_totals(path)
+    full = [wh for secs, wh in totals.values() if secs >= FULL * 86400]
     if not full:
         return {}, 0
-    return {c: sum(wh[d][c] for d in full) / len(full) / 1000 for c, _ in names}, len(full)
+    return {c: sum(wh[c] for wh in full) / len(full) / 1000 for c, _ in names}, len(full)
 
 
 def build_kinds(hourly, data):

@@ -15,11 +15,11 @@ import argparse
 import csv
 import gzip
 import json
-from collections import defaultdict
 from datetime import date, timedelta
 from pathlib import Path
 
 from .homes import APPLIANCES, REPLAY_HOMES
+from .hourly_files import daily_totals
 
 MAX_GAP = 120  # s; longer gaps are missing data
 STEP_W = 5  # W; smaller changes are not worth sending to the page
@@ -47,16 +47,8 @@ def join_gap(name):
 # ---------- choosing the week ----------
 
 def daily_from_hourly(path):
-    """{date: (coverage 0–1, {appliance index: Wh})} from an hourly summary file."""
-    secs = defaultdict(float)
-    wh = defaultdict(lambda: defaultdict(float))
-    with gzip.open(path, "rt", newline="") as f:
-        for row in csv.DictReader(f):
-            day = row["hour"][:10]
-            secs[day] += float(row["seconds"])
-            for i in range(1, 10):
-                wh[day][i] += float(row[f"appliance{i}_wh"])
-    return {d: (secs[d] / 86400, wh[d]) for d in secs}
+    """{date: (coverage 0–1, [Wh by channel, 1..9 the plugs])} from an hourly summary file."""
+    return {d: (secs / 86400, wh) for d, (secs, wh) in daily_totals(path).items()}
 
 
 def best_week(daily, names, min_coverage=0.97):

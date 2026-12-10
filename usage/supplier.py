@@ -12,25 +12,16 @@ was recorded. Only complete hours (at least 54 minutes of readings) are used.
 from __future__ import annotations
 
 import argparse
-import csv
-import gzip
 import json
 from pathlib import Path
 
 from .homes import APPLIANCES, CATEGORIES, SHIFTABLE, category
+from .hourly_files import read_hourly
 
 MIN_SECONDS = 3240  # an hour with less than this is left out as incomplete
 PEAK = range(16, 19)  # 16:00-19:00, the evening "red band" used by many UK network operators
 SEASONS = {"all": None, "winter": {12, 1, 2}, "summer": {6, 7, 8}}
 GROUPS = [key for key, _, _ in CATEGORIES] + ["unmonitored"]
-
-
-def read_hourly(path):
-    """Yield (hour "YYYY-MM-DD HH", seconds, whole-home Wh, [Wh of plug 1..9])."""
-    with gzip.open(path, "rt", newline="") as f:
-        for row in csv.DictReader(f):
-            yield (row["hour"], float(row["seconds"]), float(row["aggregate_wh"]),
-                   [float(row[f"appliance{i}_wh"]) for i in range(1, 10)])
 
 
 def home_profile(rows, names, months=None):

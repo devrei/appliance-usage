@@ -37,6 +37,15 @@ class HandleTest(unittest.TestCase):
         self.assertEqual(json.loads(r["content"][0]["text"])["kwh"], 15.547)
         self.assertEqual(r["structuredContent"]["kwh"], 15.547)
 
+    def test_appliance_tools(self):
+        r = call("tools/call", {"name": "appliance_costs", "arguments": {"home": 2, "price_p": 24.5}})["result"]
+        self.assertEqual(r["structuredContent"]["price_p"], 24.5)
+        r = call("tools/call", {"name": "compare_appliance", "arguments": {"home": 2, "appliance": "dish"}})["result"]
+        self.assertEqual(r["structuredContent"]["rank_from_highest"], 3)
+        r = call("tools/call", {"name": "appliance_timing", "arguments": {"home": 9, "appliance": "teapot"}})["result"]
+        self.assertTrue(r["isError"])
+        self.assertEqual(call("tools/call", {"name": "appliance_costs", "arguments": {"home": 2, "price_p": "33"}})["error"]["code"], -32602)
+
     def test_data_problems_are_tool_errors_the_model_can_read(self):
         r = call("tools/call", {"name": "get_day", "arguments": {"home": 5, "date": "2015-01-07"}})["result"]
         self.assertTrue(r["isError"])

@@ -80,6 +80,25 @@ TOOLS = [
           "All 20 homes side by side: average kWh per day, share used in the evening peak, days recorded and "
           "monitored appliances.",
           {"season": SEASON}, [], lambda a: query.compare_homes(a.get("season", "all"))),
+    _tool("appliance_costs", "Appliance costs",
+          "Every appliance of home 2, 9 or 19, most expensive first: kWh and cost a year, uses a week, kWh and cost "
+          "per use, idle draw while not in use and its yearly cost, and the share used in the evening peak "
+          "(16:00-19:00). Costs leave out the standing charge.",
+          {"home": HOME, "price_p": {"type": "number", "description": f"Price in pence per kWh. Leave out for {query.DEFAULT_P}p, "
+                                     f"{query.PRICE_SOURCE}; say so when you use it."}},
+          ["home"], lambda a: query.appliance_costs(a["home"], a.get("price_p"))),
+    _tool("appliance_timing", "When an appliance runs",
+          "When one appliance of home 2, 9 or 19 uses energy: its average day hour by hour, busiest hours, kWh by "
+          "weekday, the share of its uses starting before, during and after the evening peak, the energy of a typical "
+          "use, and how much falls in the evening peak.",
+          {"home": HOME, "appliance": APPLIANCE}, ["home", "appliance"],
+          lambda a: query.appliance_timing(a["home"], a["appliance"])),
+    _tool("compare_appliance", "Compare an appliance with other homes",
+          "One appliance of home 2, 9 or 19 against the same kind (kettle, dishwasher, fridge-freezer...) in every "
+          "REFIT home that had one monitored for at least 30 complete days: each home's kWh a day, the middle home "
+          "and this home's rank.",
+          {"home": HOME, "appliance": APPLIANCE}, ["home", "appliance"],
+          lambda a: query.compare_appliance(a["home"], a["appliance"])),
 ]
 BY_NAME = {t["name"]: t for t in TOOLS}
 
@@ -103,7 +122,8 @@ def _check_arguments(tool, args):
         raise RpcError(-32602, f"missing arguments for {tool['name']}: {missing}")
     for k, v in args.items():
         spec = schema["properties"][k]
-        ok = {"integer": isinstance(v, int) and not isinstance(v, bool), "string": isinstance(v, str)}[spec["type"]]
+        ok = {"integer": isinstance(v, int) and not isinstance(v, bool), "string": isinstance(v, str),
+              "number": isinstance(v, (int, float)) and not isinstance(v, bool)}[spec["type"]]
         if not ok or ("enum" in spec and v not in spec["enum"]):
             raise RpcError(-32602, f"{k} must be {spec.get('enum') or spec['type']}, got {v!r}")
 

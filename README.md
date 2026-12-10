@@ -4,7 +4,7 @@ A real day in a real home, replayed: what was switched on, when, and how much po
 
 A landing page explains the app and leads to two views of the same real data:
 
-- **Homeowner** (`replay.html`): pick one of three homes and one of seven real days. The day opens whole: a 24-hour dial (or a lane per appliance), the whole home's power, and a history of everything switched on, with pictures of the appliances. Play replays it like a video, from 1 minute to 1 hour per second, with a live clock. The **weeks and months** report (`report.html`) looks back over each home's 15 to 20 recorded months: energy per day, the average day compared with the period before, and what each appliance used and how many times it ran.
+- **Homeowner** (`replay.html`): pick one of three homes and one of seven real days. The day opens whole: a 24-hour dial (or a lane per appliance), the whole home's power, and a history of everything switched on, with pictures of the appliances. Play replays it like a video, from 1 minute to 1 hour per second, with a live clock. The **weeks and months** report (`report.html`) looks back over each home's 15 to 20 recorded months: energy per day, the average day compared with the period before, and what each appliance used and how many times it ran. The **appliances** page (`appliances.html`) ranks every monitored appliance by what it costs in a year at an electricity price you can change (33p per kWh until you do, about Ofgem's 2027 cap rate). Each opens its own page: uses a week and energy per use, idle draw, a weekday-by-hour heatmap of when it runs, its average day week by week, and how it compares with the same kind of appliance in the other REFIT homes.
 - **Energy supplier** (`supplier.html`): all 20 homes together. When the average home uses electricity hour by hour (all year, winter or summer), which appliance groups make up the evening peak (16:00–19:00), how much of that peak is washing and drying that could run at another time, and how each home compares.
 
 Nothing is simulated: every reading, time and date comes from the recordings.
@@ -26,7 +26,10 @@ python3 -m usage.supplier
 # 4. Summarise every recorded day of the replay homes for the report (needs data/raw/CLEAN_House{2,19,9}.csv.gz)
 python3 -m usage.report
 
-# 5. View
+# 5. Per-appliance pages and the comparison across homes (needs steps 1 and 4)
+python3 -m usage.appliances
+
+# 6. View
 python3 -m http.server --directory web 8000   # then open http://localhost:8000
 
 # Tests

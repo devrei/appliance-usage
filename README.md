@@ -85,6 +85,9 @@ The model can only act through seven tools (`web/js/lib/ask/tools.js`) that read
 | `appliance_usage` | One appliance between two dates: kWh, runs, Wh per run, busiest days |
 | `all_homes_by_hour` | The average home's power by hour across all 20 homes, by appliance group |
 | `compare_homes` | All 20 homes side by side, with each one's share in the evening peak |
+| `appliance_costs` | A home's appliances ranked by cost a year at a price you give (33p per kWh if you don't): uses, cost per use, idle draw |
+| `appliance_timing` | When one appliance runs: its average day by hour, by weekday, and how many uses start before, in and after the evening peak |
+| `compare_appliance` | One appliance against the same kind in every REFIT home that had one |
 
 **Claude Code:** open this folder; the project's `.mcp.json` offers the server (approve it when asked). Or add it yourself from this folder:
 

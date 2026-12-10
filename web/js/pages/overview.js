@@ -28,7 +28,12 @@ const ordinal = n => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st',
 const median = v => { const s = [...v].sort((a, b) => a - b), n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; };
 const lower = name => name.charAt(0).toLowerCase() + name.slice(1);
 
-/** The whole home's average complete day, from the day-by-day report (the days the appliance figures use). */
+/**
+ * The whole home's average complete day, from the day-by-day report (the days the appliance figures use).
+ * The headline uses supplier.json's figure instead, which is worked out the same way for all 20 homes so
+ * they can be ranked; the two differ slightly (home 2: 11.08 against 10.93 kWh). Shares of the home's
+ * energy use this one, so an appliance and its home are measured over the same days.
+ */
 function reportAverage() {
   const full = S.report.days.filter(d => d[1] >= FULL);
   return full.reduce((t, d) => t + d[2], 0) / full.length;

@@ -1,0 +1,48 @@
+/* Colours for light and dark mode. Every other file uses these. */
+:root {
+  color-scheme: light;
+  --page: #f9f9f9;
+  --surface: #ffffff;
+  --ink: #191919;
+  --ink-2: #666666;
+  --grid: #e7e7e7;
+  --axis: #c2c2c2;
+  --border: rgba(11, 11, 11, 0.10);
+  --context: #cfcfcf;
+  --series-1: #00a383;
+  --wash: rgba(0, 163, 131, 0.10);
+  --veil: rgba(255, 255, 255, 0.82);
+  --focus: #191919;
+  /* appliance groups on the supplier chart (validated as a stack, in this order) */
+  --g-cold: #257de0;
+  --g-screens: #f47230;
+  --g-washing: #00a383;
+  --g-cooking: #f2a600;
+  --g-heating: #ee7fac;
+  --g-other: #008a17;
+  --g-unmonitored: #cfcfcf;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0b0b0b;
+    --surface: #191919;
+    --ink: #efefef;
+    --ink-2: #9c9c9c;
+    --grid: #303030;
+    --axis: #474747;
+    --border: rgba(255, 255, 255, 0.10);
+    --context: #4a4a4a;
+    --series-1: #00a888;
+    --wash: rgba(0, 168, 136, 0.12);
+    --veil: rgba(25, 25, 25, 0.82);
+    --focus: #efefef;
+    --g-cold: #338ced;
+    --g-screens: #e76624;
+    --g-washing: #00a888;
+    --g-cooking: #d28e05;
+    --g-heating: #e24d8b;
+    --g-other: #0aac23;
+    --g-unmonitored: #4a4a4a;
+  }
+}

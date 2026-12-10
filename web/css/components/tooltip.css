@@ -1,0 +1,9 @@
+/* The hover tooltip shared by every chart. */
+#tooltip {
+  position: fixed; pointer-events: none; z-index: 10; background: var(--surface); color: var(--ink);
+  border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px; font-size: 12px; line-height: 1.4;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12); font-variant-numeric: tabular-nums;
+}
+.tip-row { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 6px; align-items: center; min-width: 220px; }
+.tip-row b { font-weight: 600; text-align: right; }
+.tip-muted { color: var(--ink-2); display: inline-block; max-width: 280px; }

@@ -1,0 +1,44 @@
+/* Shared SVG chart parts: axes, bars, lines, dial rings, legends, group colours, table view. */
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg text { font: 11px system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--ink-2); font-variant-numeric: tabular-nums; }
+svg .lane-name { font-size: 12px; fill: var(--ink); }
+svg .lane-now { font-size: 11px; fill: var(--ink-2); }
+svg .grid { stroke: var(--grid); stroke-width: 1; }
+svg .axis { stroke: var(--axis); stroke-width: 1; }
+svg .line { fill: none; stroke: var(--series-1); stroke-width: 1.5; stroke-linejoin: round; }
+svg .area { fill: var(--wash); stroke: none; }
+svg .bar { fill: var(--series-1); }
+svg .bar.bg { fill: var(--context); }
+svg .veil { fill: var(--veil); pointer-events: none; }
+svg .playhead { stroke: var(--ink); stroke-width: 1; }
+svg .cross { stroke: var(--axis); stroke-width: 1; }
+svg .marker { fill: var(--series-1); stroke: var(--surface); stroke-width: 2; }
+svg .track { fill: none; stroke: var(--grid); }
+svg .arc { fill: none; stroke: var(--series-1); cursor: pointer; }
+svg .arc.bg { stroke: var(--context); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 10px 0 6px; font-size: 12px; color: var(--ink); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.sw.g-cold { background: var(--g-cold); }
+.sw.g-screens { background: var(--g-screens); }
+.sw.g-washing { background: var(--g-washing); }
+.sw.g-cooking { background: var(--g-cooking); }
+.sw.g-heating { background: var(--g-heating); }
+.sw.g-other { background: var(--g-other); }
+.sw.g-unmonitored { background: var(--g-unmonitored); }
+svg .seg-fill { stroke: var(--surface); stroke-width: 1; }
+svg .g-cold { fill: var(--g-cold); }
+svg .g-screens { fill: var(--g-screens); }
+svg .g-washing { fill: var(--g-washing); }
+svg .g-cooking { fill: var(--g-cooking); }
+svg .g-heating { fill: var(--g-heating); }
+svg .g-other { fill: var(--g-other); }
+svg .g-unmonitored { fill: var(--g-unmonitored); }
+.table-wrap { overflow-x: auto; margin-top: 12px; }
+.table-wrap table { border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; width: 100%; }
+.table-wrap caption { text-align: left; color: var(--ink-2); padding-bottom: 6px; }
+.table-wrap th, .table-wrap td { padding: 4px 8px; border-bottom: 1px solid var(--grid); text-align: right; white-space: nowrap; }
+.table-wrap th:first-child { text-align: left; }
+.table-wrap thead th { font-weight: 600; }
+svg .median { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 4 3; }
+svg .halo { paint-order: stroke; stroke: var(--surface); stroke-width: 10px; stroke-linejoin: round; }

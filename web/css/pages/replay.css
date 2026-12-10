@@ -1,0 +1,59 @@
+/* Day replay: player, timeline, dial, ring list, history. */
+.player { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.player button {
+  font: inherit; cursor: pointer; border-radius: 8px; padding: 6px 14px; min-width: 78px; font-weight: 600;
+  background: var(--ink); color: var(--surface); border: 1px solid var(--ink);
+}
+.player .toggle { background: var(--surface); color: var(--ink-2); border: 1px solid var(--border); min-width: 0; font-weight: 400; }
+.player label { display: flex; gap: 6px; align-items: center; color: var(--ink-2); }
+.clock-wrap { margin-left: auto; text-align: right; }
+.clock { display: block; font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; }
+
+.timeline-wrap { position: relative; margin-top: 20px; }
+.timeline { position: relative; height: 6px; border-radius: 3px; background: var(--grid); cursor: pointer; touch-action: none; transition: height 0.1s; }
+.timeline:hover, .timeline:focus-visible { height: 10px; }
+.timeline:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.played { position: relative; height: 100%; border-radius: 3px; background: var(--series-1); pointer-events: none; }
+.played::after {
+  content: ""; position: absolute; right: -7px; top: 50%; width: 14px; height: 14px; margin-top: -7px;
+  border-radius: 50%; background: var(--series-1); border: 2px solid var(--surface);
+}
+.marks { position: absolute; left: 0; right: 0; bottom: 100%; height: 10px; pointer-events: none; }
+.marks i { position: absolute; bottom: 3px; width: 2px; height: 6px; border-radius: 1px; background: var(--axis); }
+.hours { display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-2); margin-top: 6px; font-variant-numeric: tabular-nums; }
+.keys { margin: 4px 0 0; font-size: 12px; color: var(--ink-2); }
+.dial { width: 100%; max-width: 640px; justify-self: center; }
+.dial-hint { text-align: center; margin: 4px auto 0; }
+svg .progress { fill: none; stroke: var(--series-1); stroke-width: 3; stroke-linecap: round; }
+svg .hand { stroke: var(--ink); stroke-width: 1.5; }
+svg .tick { stroke: var(--axis); stroke-width: 1; }
+svg .c-clock { font-size: 32px; font-weight: 600; fill: var(--ink); }
+svg .c-big { font-size: 20px; font-weight: 600; fill: var(--ink); }
+svg .c-small { font-size: 12px; fill: var(--ink-2); }
+.dial-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-items: center; }
+.dial-grid.with-list { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+@media (max-width: 1360px) { .dial-grid.with-list { grid-template-columns: minmax(0, 1fr); } }
+#ring-list { min-width: 0; }
+svg .track { pointer-events: stroke; }
+.rings { list-style: none; margin: 6px 0 0; padding: 0; }
+.rings li { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--grid); }
+.rings .n { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--series-1); display: grid; place-items: center; font-size: 11px; color: var(--ink-2); box-sizing: border-box; }
+.rings .n.bg { border-color: var(--context); }
+.rings .name { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rings .state { color: var(--ink-2); font-size: 12px; white-space: nowrap; }
+.rings .e { font-variant-numeric: tabular-nums; min-width: 64px; text-align: right; }
+.rings li.on .state { color: var(--ink); font-weight: 600; }
+.history-panel { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; }
+.history { list-style: none; margin: 8px 0 0; padding: 0; }
+.history button {
+  all: unset; box-sizing: border-box; width: 100%; cursor: pointer;
+  display: grid; grid-template-columns: 42px 36px minmax(0, 1fr) auto; gap: 0 10px; align-items: center;
+  padding: 7px 6px; border-bottom: 1px solid var(--grid); border-radius: 6px;
+}
+.history button:hover { background: var(--page); }
+.history button:focus-visible { outline: 2px solid var(--focus); }
+.history .time { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.history .what { font-weight: 600; }
+.history .photo { grid-row: span 2; width: 36px; height: 36px; border-radius: 8px; background: var(--page); object-fit: cover; }
+.history .meta { grid-column: 3 / span 2; color: var(--ink-2); font-size: 12px; }
+.badge { font-size: 11px; font-weight: 600; color: var(--surface); background: var(--series-1); border-radius: 999px; padding: 1px 7px; }

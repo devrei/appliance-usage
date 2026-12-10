@@ -3,15 +3,15 @@
 
 import { $, h } from '../lib/dom.js';
 import { loadData } from '../lib/data.js';
+import { applianceHref, kwhYear, perDay } from '../lib/appliance.js';
 import { showTip, hideTip } from '../lib/tooltip.js';
-import { energyWh, pounds } from '../lib/format.js';
+import { pounds } from '../lib/format.js';
 import { photo } from '../lib/photos.js';
 import { cost } from '../lib/price.js';
 import { dayClock } from '../lib/clock.js';
 import '../components/site-header.js';
 import '../components/site-footer.js';
 
-const slug = name => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
 // ---------- tokens, read from the stylesheet itself ----------
 
@@ -104,12 +104,12 @@ async function realExamples() {
   const list = [...apps.appliances].sort((x, y) => y.kwh_day - x.kwh_day);
   const kettle = list.find(a => a.name === 'Kettle');
   $('spec-chips').replaceChildren(...list.slice(0, 5).map(a =>
-    h('a', { class: 'app-chip', href: `appliances.html?home=2&appliance=${slug(a.name)}`, ...(a === kettle ? { 'aria-current': 'page' } : {}) }, photo(a.name, 28), a.name)));
+    h('a', { class: 'app-chip', href: applianceHref(2, a.name), ...(a === kettle ? { 'aria-current': 'page' } : {}) }, photo(a.name, 28), a.name)));
   $('spec-photos').replaceChildren(...[96, 48, 28].map(s => h('span', { class: `photo-size s${s}` }, photo('Kettle', s), h('small', {}, `${s}px`))));
-  $('spec-clock').replaceChildren(dayClock(kettle, pounds(cost(kettle.kwh_day * 365))));
+  $('spec-clock').replaceChildren(dayClock(kettle, pounds(cost(kwhYear(kettle)))));
   const rows = kinds.kinds[kettle.kind], mine = rows.find(r => r.home === 2 && r.name === kettle.name);
   const lo = Math.min(...rows.map(r => r.kwh_day)), hi = Math.max(...rows.map(r => r.kwh_day));
-  const pos = v => (v - lo) / (hi - lo) * 100, perDay = x => energyWh(x * 1000);
+  const pos = v => (v - lo) / (hi - lo) * 100;
   $('spec-spectrum').replaceChildren(
     h('p', { class: 'spectrum-label' }, `Among ${rows.length} homes with a kettle`),
     h('div', { class: 'spectrum-line' },

@@ -4,6 +4,7 @@
 
 import { $, el, h, revealChecked } from '../lib/dom.js';
 import { loadData } from '../lib/data.js';
+import { kwhYear, perDay, slug, standbyKwhYear } from '../lib/appliance.js';
 import { showTip, hideTip } from '../lib/tooltip.js';
 import { energyWh, hh, pct, pounds } from '../lib/format.js';
 import { fmt } from '../lib/dates.js';
@@ -15,7 +16,6 @@ import { price, setPrice, cost, DEFAULT_P, DEFAULT_SOURCE } from '../lib/price.j
 import '../components/app-header.js';
 import '../components/app-footer.js';
 
-const YEAR = 365;
 const IDLE_MIN_W = 1; // idle draw below this is not worth a mention
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const WEEKDAYS_LONG = ['Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays', 'Sundays'];
@@ -23,12 +23,9 @@ const SHIFTABLE = ['Washing machine', 'Washer-dryer', 'Tumble dryer', 'Dishwashe
 
 const S = { homes: [], home: null, data: null, kinds: null, pick: null };
 
-const kwhYear = a => a.kwh_day * YEAR;
-const perDay = x => energyWh(x * 1000); // kWh a day as "554 Wh" or "1.4 kWh"
 const kwhText = x => `${x >= 100 ? Math.round(x) : x.toFixed(1)} kWh`;
-const idleYearKwh = a => a.idle_w * 24 * YEAR / 1000;
+const idleYearKwh = a => standbyKwhYear(a.idle_w);
 const hasIdle = a => !a.background && a.idle_w >= IDLE_MIN_W;
-const slug = name => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 const link = a => `?home=${S.home}&appliance=${slug(a.name)}`;
 
 /** Its average day as 24 hourly Wh values, over all weekdays. */
@@ -265,7 +262,7 @@ function drawCompare(a) {
       el('text', { class: 'lane-name halo', x: x(r.kwh_day) + 8, y: y + 17 }, g).textContent = perDay(r.kwh_day);
     }
     const hit = el('rect', { x: 0, y, width: W, height: RH, fill: 'transparent' }, g);
-    hit.addEventListener('mousemove', e => showTip(e, `<b>Home ${r.home}</b> · ${r.name}<br>${perDay(r.kwh_day)} a day · ${pounds(cost(r.kwh_day * YEAR))} a year<br><span class="tip-muted">${r.days} fully recorded days</span>`));
+    hit.addEventListener('mousemove', e => showTip(e, `<b>Home ${r.home}</b> · ${r.name}<br>${perDay(r.kwh_day)} a day · ${pounds(cost(kwhYear(r)))} a year<br><span class="tip-muted">${r.days} fully recorded days</span>`));
     hit.addEventListener('mouseleave', hideTip);
   });
   $('compare-chart').replaceChildren(svg);

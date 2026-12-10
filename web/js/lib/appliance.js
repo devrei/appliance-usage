@@ -1,0 +1,23 @@
+// Small facts about appliances that several pages and the Ask tools share: how a daily average
+// becomes a year, how a standby draw becomes a year, how an amount a day is written, and the
+// address of an appliance's own page.
+
+import { energyWh } from './format.js';
+
+/** Days in the year every yearly figure uses. */
+export const YEAR = 365;
+
+/** An appliance's energy in a year (kWh), from its average kWh a day. */
+export const kwhYear = a => a.kwh_day * YEAR;
+
+/** A constant standby draw in watts as kWh in a year. */
+export const standbyKwhYear = watts => watts * 24 * YEAR / 1000;
+
+/** kWh a day written as "554 Wh" or "1.4 kWh". */
+export const perDay = kwhDay => energyWh(kwhDay * 1000);
+
+/** An appliance name as it appears in addresses: "Washing machine" -> "washing-machine". */
+export const slug = name => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
+/** The address of one appliance's own page. */
+export const applianceHref = (home, name) => `appliances.html?home=${home}&appliance=${slug(name)}`;

@@ -4,7 +4,8 @@
 //
 // env: { load(file) -> Promise<parsed JSON from web/data>, price: pence per kWh }.
 
-const YEAR = 365;
+import { YEAR, standbyKwhYear } from '../appliance.js';
+
 const FULL = 0.9; // share of a day that must be recorded for it to count, as on the pages
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -127,7 +128,7 @@ async function applianceCosts(args, env) {
     return {
       name: a.name, always_on: a.background, kwh_year: r1(year), cost_year_gbp: pounds(year, p),
       uses_week: a.background ? null : a.runs_week, kwh_per_use: use == null ? null : r3(use), cost_per_use_gbp: use == null ? null : pounds(use, p),
-      idle_w: idle, idle_cost_year_gbp: idle ? pounds(idle * 24 * YEAR / 1000, p) : idle === 0 ? 0 : null,
+      idle_w: idle, idle_cost_year_gbp: idle ? pounds(standbyKwhYear(idle), p) : idle === 0 ? 0 : null,
       evening_peak_share: a.peak_share,
     };
   });

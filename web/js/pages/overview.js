@@ -4,8 +4,9 @@
 
 import { $, el, h, revealChecked } from '../lib/dom.js';
 import { loadData } from '../lib/data.js';
+import { YEAR, applianceHref, kwhYear, perDay, standbyKwhYear } from '../lib/appliance.js';
 import { showTip, hideTip } from '../lib/tooltip.js';
-import { energyWh, hh, kwh, pct, pounds } from '../lib/format.js';
+import { hh, kwh, pct, pounds } from '../lib/format.js';
 import { fmt } from '../lib/dates.js';
 import { niceMax, widthOf, onWidthChange, NARROW } from '../lib/chart.js';
 import { homeButtons } from '../lib/homes.js';
@@ -14,7 +15,6 @@ import { price, setPrice, cost, DEFAULT_P, DEFAULT_SOURCE } from '../lib/price.j
 import '../components/app-header.js';
 import '../components/app-footer.js';
 
-const YEAR = 365;
 const FULL = 0.9; // share of a day that must be recorded for it to count
 const MONTH_DAYS = 10; // days recorded in full a month needs before it gets a bar
 const STANDBY_WORTH = 1; // £ a year below which standby is not worth a mention
@@ -23,9 +23,7 @@ const SHIFTABLE = ['Washing machine', 'Washer-dryer', 'Tumble dryer', 'Dishwashe
 
 const S = { homes: [], sup: null, kinds: null, home: null, report: null, apps: null };
 
-const slug = name => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-const appLink = name => `appliances.html?home=${S.home}&appliance=${slug(name)}`;
-const perDay = x => energyWh(x * 1000);
+const appLink = name => applianceHref(S.home, name);
 const ordinal = n => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
 const median = v => { const s = [...v].sort((a, b) => a - b), n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; };
 const lower = name => name.charAt(0).toLowerCase() + name.slice(1);
@@ -69,7 +67,7 @@ function insights() {
   const total = apps.reduce((t, a) => t + a.kwh_day, 0);
   const top = byCost[0];
   out.push({ tag: 'Biggest cost', href: appLink(top.name),
-    text: `The ${lower(top.name)} costs ${pounds(cost(top.kwh_day * YEAR))} a year, ${pct(top.kwh_day / total)} of what the measured appliances cost.` });
+    text: `The ${lower(top.name)} costs ${pounds(cost(kwhYear(top)))} a year, ${pct(top.kwh_day / total)} of what the measured appliances cost.` });
 
   const later = apps.filter(a => SHIFTABLE.includes(a.kind) && a.peak_share)
     .sort((a, b) => b.kwh_day * b.peak_share - a.kwh_day * a.peak_share)[0];
@@ -80,7 +78,7 @@ function insights() {
   }
 
   const standby = apps.filter(a => !a.background && a.idle_w >= 1);
-  const standbyCost = cost(standby.reduce((t, a) => t + a.idle_w * 24 * YEAR / 1000, 0));
+  const standbyCost = cost(standby.reduce((t, a) => t + standbyKwhYear(a.idle_w), 0));
   out.push(standbyCost >= STANDBY_WORTH
     ? { tag: 'Standby', href: appLink(standby.sort((a, b) => b.idle_w - a.idle_w)[0].name),
         text: `${standby.map(a => a.name).join(' and ')} ${standby.length > 1 ? 'cost' : 'costs'} ${pounds(standbyCost)} a year on standby, while not in use.` }
@@ -120,7 +118,7 @@ function renderSplit() {
   $('top-apps').replaceChildren(...apps.slice(0, 3).map(a => h('li', {}, h('a', { href: appLink(a.name) },
     photo(a.name, 40),
     h('span', {}, h('b', {}, a.name), h('small', {}, `${pct(a.kwh_day / home)} of the home's energy`)),
-    h('b', { class: 'money' }, `${pounds(cost(a.kwh_day * YEAR))}`, h('small', {}, ' a year'))))));
+    h('b', { class: 'money' }, pounds(cost(kwhYear(a))), h('small', {}, ' a year'))))));
   $('all-apps').href = `appliances.html?home=${S.home}`;
 }
 

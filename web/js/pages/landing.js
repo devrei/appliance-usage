@@ -3,6 +3,7 @@
 
 import { $, el, h } from '../lib/dom.js';
 import { loadData } from '../lib/data.js';
+import { applianceHref, kwhYear } from '../lib/appliance.js';
 import { DAY, hh, pounds } from '../lib/format.js';
 import { fmt } from '../lib/dates.js';
 import { photo } from '../lib/photos.js';
@@ -12,13 +13,11 @@ import '../components/site-header.js';
 import '../components/site-footer.js';
 
 const HOME = 2, DAY_SHOWN = '2015-01-09', FEATURED = 'Dishwasher';
-const YEAR = 365;
 
 // The hero's game: three real pairs where the answer is not the obvious one. Which side wins is
 // worked out from the data at the visitor's price, never written down here.
 const ROUNDS = [[2, 'Fridge-freezer', 'Dishwasher'], [9, 'Kettle', 'Electric heater'], [19, 'Microwave', 'Bread maker']];
-const slug = name => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-const yearCost = a => cost(a.kwh_day * YEAR);
+const yearCost = a => cost(kwhYear(a));
 const lower = a => a.name.toLowerCase();
 
 /** One line on why it cost what it did: always on, or so many uses at so much each. */
@@ -59,7 +58,7 @@ function guess(homes) {
     next.addEventListener('click', () => { if (last) { round = 0; right = 0; } else round++; show(); });
     if (last) $('guess-verdict').append(h('span', { class: 'guess-score' }, ` You got ${right} of ${ROUNDS.length}.`));
     $('guess-next').replaceChildren(next,
-      h('a', { class: 'go', href: `appliances.html?home=${home}&appliance=${slug(win.name)}` }, `Open the ${lower(win)} ›`));
+      h('a', { class: 'go', href: applianceHref(home, win.name) }, `Open the ${lower(win)} ›`));
     next.focus({ preventScroll: true });
   };
   show();
@@ -134,7 +133,7 @@ async function main() {
   const rows = [...kinds.kinds[dish.kind]].sort((x, y) => y.kwh_day - x.kwh_day);
   const rank = rows.findIndex(r => r.home === HOME && r.name === dish.name) + 1;
   const place = ['the highest', 'the second highest', 'the third highest'][rank - 1] ?? `number ${rank}`;
-  $('fact-week').textContent = `It cost ${pounds(cost(dish.kwh_day * YEAR))} a year, ${place} of the ${rows.length} homes that had a dishwasher monitored.`;
+  $('fact-week').textContent = `It cost ${pounds(cost(kwhYear(dish)))} a year, ${place} of the ${rows.length} homes that had a dishwasher monitored.`;
 
   $('art-day').replaceChildren(miniDial(day));
   $('cap-day').textContent = `Home ${HOME} on ${fmt(DAY_SHOWN, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}: one ring per appliance, the arcs are when each was on.`;

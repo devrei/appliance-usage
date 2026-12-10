@@ -90,7 +90,7 @@ The raw data is not included in this repository. Changes made to the data: the p
 - In the supplier view, appliance groups only count monitored plugs, so they are a lower bound; "not on a monitored plug" is the whole-home meter minus the plugs (never below zero). Every home counts the same however long it was recorded.
 - Twenty homes in one area of the UK, recorded 2013–2015, is a small sample: the supplier view shows how this kind of data answers a supplier's questions, not figures for any real customer base.
 - The evening peak, 16:00–19:00, is the "red band" many UK distribution network operators use for their highest charges; bands differ by region and change over time.
-- Sometimes the recording froze and repeated one reading for minutes or hours (one day in home 2 shows the dishwasher at exactly 2163 W for ten hours). The report treats any stretch where every channel repeats exactly for 10 minutes or more as missing data; the supplier view's hourly summaries do not yet.
+- Sometimes the recording froze and repeated one reading for minutes or hours (one day in home 2 shows the dishwasher at exactly 2163 W for ten hours). Every page treats any stretch where every channel repeats exactly for 10 minutes or more as missing data.
 - Days less than 90% recorded are shown in grey in the report and left out of its averages; period totals include them, so a period with grey days reads low.
 - The homes are anonymous; no location beyond the Loughborough area is known, so there is no map.
 

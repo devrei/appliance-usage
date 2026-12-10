@@ -4,6 +4,9 @@ Two real sessions with Claude Code (version 2.1.340), recorded on 10 December 20
 project's MCP tools. The questions, tool calls and answers below are copied from the session logs; the
 tool results are left out to keep this short (call the same tools to see them).
 
+The second session ran before frozen readings were removed from the all-homes data, so the same
+question now gives slightly different figures, and the tool no longer adds the frozen-readings caveat.
+
 Started with:
 
 ```sh

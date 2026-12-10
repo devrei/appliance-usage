@@ -233,7 +233,7 @@ def all_homes_by_hour(season="all"):
         "hours": [{"hour": f"{h:02d}:00", **{k: v for k, v in row.items()}} for h, row in enumerate(s["hours"])],
         "daily_kwh_per_home": s["daily_kwh"], "busiest_hour": f"{s['peak_hour']:02d}:00",
         "evening_peak_w": s["peak_w"], "washing_in_evening_peak": s["shift"],
-        "caveat": "groups count monitored plugs only; these hourly summaries still include some frozen readings",
+        "caveat": "groups count monitored plugs only, so they are a lower bound",
     }
 
 

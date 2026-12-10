@@ -41,13 +41,23 @@
     <div id="detail-view" class="stack" hidden>
       <a id="back" class="back" href="appliances.html">‹ All appliances</a>
       <nav id="app-chips" class="app-chips" aria-label="Appliances in this home"></nav>
-      <section class="panel">
-        <div class="app-head">
-          <span id="d-photo"></span>
-          <div><h2 id="d-name">–</h2><p class="sub" id="d-sub"></p></div>
+      <section class="panel app-hero">
+        <div class="hero-main">
+          <span id="d-photo" class="hero-photo"></span>
+          <h2 id="d-name">–</h2>
+          <p class="story" id="d-story"></p>
+          <p class="sub" id="d-sub"></p>
+          <div class="spectrum" id="d-spectrum"></div>
         </div>
+        <figure class="hero-clock">
+          <div id="d-clock"></div>
+          <figcaption>Its average day, midnight at the top. The marked hours are peak time.</figcaption>
+        </figure>
+      </section>
+
+      <section class="panel">
         <div class="now">
-          <div class="tile"><small>Costs a year</small><b id="d-cost">–</b><small id="d-cost-note"></small></div>
+          <div class="tile"><small>At peak time</small><b id="d-peak">–</b><small id="d-peak-note"></small></div>
           <div class="tile"><small>Average day</small><b id="d-day">–</b><small id="d-day-note"></small></div>
           <div class="tile"><small id="d-uses-label">Uses a week</small><b id="d-uses">–</b><small id="d-uses-note"></small></div>
           <div class="tile"><small>On standby</small><b id="d-idle">–</b><small id="d-idle-note"></small></div>

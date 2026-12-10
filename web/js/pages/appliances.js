@@ -88,11 +88,14 @@ function renderDetail(a) {
   $('app-chips').replaceChildren(...[...S.data.appliances].sort((x, y) => y.kwh_day - x.kwh_day).map(x =>
     h('a', { class: 'app-chip', href: link(x), ...(x === a ? { 'aria-current': 'page' } : {}) }, photo(x.name, 28), x.name)));
   $('app-chips').querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  $('d-photo').replaceChildren(photo(a.name, 64));
+  $('d-photo').replaceChildren(photo(a.name, 160));
+  $('d-story').textContent = story(a);
+  drawClock(a);
+  drawSpectrum(a);
   $('d-name').textContent = a.name;
   $('d-sub').textContent = `Home ${S.home} · recorded on ${S.data.complete_days} full days, ${fmt(S.data.first, { month: 'short', year: 'numeric' })} to ${fmt(S.data.last, { month: 'short', year: 'numeric' })}`;
-  $('d-cost').textContent = pounds(cost(year));
-  $('d-cost-note').textContent = `${kwhText(year)} a year`;
+  $('d-peak').textContent = pct(a.peak_share ?? 0);
+  $('d-peak-note').textContent = `of its energy, ${pounds(cost(year * (a.peak_share ?? 0)))} a year, between ${hh(S.data.peak[0])} and ${hh(S.data.peak[1])}`;
   $('d-day').textContent = perDay(a.kwh_day);
   $('d-day-note').textContent = a.background ? `${Math.round(a.kwh_day * 1000 / 24)} W on average, all day` : `${pounds(cost(a.kwh_day))} a day`;
   if (a.background) {
@@ -119,6 +122,65 @@ function renderDetail(a) {
   drawWeek(a);
   drawWeeks(a);
   drawCompare(a);
+}
+
+// Parts of the day, for saying when an appliance is usually started.
+const PARTS = [['at night', 0, 6], ['in the morning', 6, 12], ['in the afternoon', 12, 17], ['in the evening', 17, 22], ['at night', 22, 24]];
+
+/** One plain sentence about the appliance, from its numbers. */
+function story(a) {
+  const w = Math.round(a.kwh_day * 1000 / 24);
+  if (a.background) return `Always on: it draws ${w} W on average, day and night, which comes to ${pounds(cost(a.kwh_day))} a day.`;
+  if (!a.runs_week || a.runs_week < 0.5) return hasIdle(a) ? `Hardly ever switched on, but it draws ${a.idle_w} W on standby the rest of the time.` : 'Hardly ever switched on.';
+  const perDayUses = a.runs_week / 7;
+  const often = perDayUses >= 1.5 ? `about ${Math.round(perDayUses)} times a day` : a.runs_week >= 6 ? 'about once a day'
+    : `about ${Math.round(a.runs_week)} ${Math.round(a.runs_week) === 1 ? 'time' : 'times'} a week`;
+  const starts = a.starts.reduce((t, n) => t + n, 0);
+  const shares = new Map();
+  for (const [name, lo, hi] of PARTS) shares.set(name, (shares.get(name) ?? 0) + a.starts.slice(lo, hi).reduce((t, n) => t + n, 0) / (starts || 1));
+  const [part, share] = [...shares].sort((x, y) => y[1] - x[1])[0];
+  const when = share >= 0.4 ? `mostly ${part}` : 'throughout the day';
+  return `Used ${often}, ${when}, at ${pounds(cost(a.wh_per_run[1] / 1000))} a go.`;
+}
+
+/** Its average day as a 24-hour clock: a bar out from the centre for each hour, peak time marked, the yearly cost inside. */
+function drawClock(a) {
+  const SIZE = 264, C = SIZE / 2, R0 = 60, R1 = 108;
+  const shape = dayShape(a), max = Math.max(...shape) || 1;
+  const svg = el('svg', { viewBox: `0 0 ${SIZE} ${SIZE}`, role: 'img', 'aria-label': `The ${a.name.toLowerCase()}'s average day by hour` });
+  const at = (hr, r) => { const t = hr / 24 * 2 * Math.PI - Math.PI / 2; return [C + r * Math.cos(t), C + r * Math.sin(t)]; };
+  const arc = (h0, h1, r) => { const [x0, y0] = at(h0, r), [x1, y1] = at(h1, r); return `M${x0},${y0}A${r},${r} 0 0 1 ${x1},${y1}`; };
+  el('path', { class: 'clock-peak', d: arc(S.data.peak[0], S.data.peak[1], R1 + 8) }, svg);
+  el('circle', { class: 'clock-face', cx: C, cy: C, r: R0 - 4 }, svg);
+  shape.forEach((v, hr) => {
+    const r = R0 + (R1 - R0) * Math.max(0.03, v / max);
+    const [x0, y0] = at(hr + 0.5, R0), [x1, y1] = at(hr + 0.5, r);
+    const bar = el('line', { class: 'clock-bar', x1: x0, y1: y0, x2: x1, y2: y1 }, svg);
+    bar.addEventListener('mousemove', e => showTip(e, `<b>${hh(hr)}–${hh(hr + 1)}</b><br>${energyWh(v)} on an average day`));
+    bar.addEventListener('mouseleave', hideTip);
+  });
+  for (const hr of [0, 6, 12, 18]) {
+    const [x, y] = at(hr, R1 + 16);
+    el('text', { x, y: y + 4, 'text-anchor': 'middle' }, svg).textContent = hh(hr);
+  }
+  el('text', { class: 'clock-money', x: C, y: C + 6, 'text-anchor': 'middle' }, svg).textContent = pounds(cost(kwhYear(a)));
+  el('text', { class: 'clock-unit', x: C, y: C + 26, 'text-anchor': 'middle' }, svg).textContent = 'a year';
+  $('d-clock').replaceChildren(svg);
+}
+
+/** Where this home sits among the homes with the same kind of appliance: one dot per home on a line. */
+function drawSpectrum(a) {
+  const rows = a.kind ? S.kinds.kinds[a.kind] ?? [] : [];
+  const mine = rows.find(r => r.home === S.home && r.name === a.name);
+  if (!mine || rows.length < 3) { $('d-spectrum').replaceChildren(); return; }
+  const lo = Math.min(...rows.map(r => r.kwh_day)), hi = Math.max(...rows.map(r => r.kwh_day));
+  const pos = v => (hi > lo ? (v - lo) / (hi - lo) : 0.5) * 100;
+  $('d-spectrum').replaceChildren(
+    h('p', { class: 'spectrum-label' }, `Among ${rows.length} homes with a ${a.kind.toLowerCase()}`),
+    h('div', { class: 'spectrum-line' },
+      ...rows.filter(r => r !== mine).map(r => h('i', { style: `left:${pos(r.kwh_day)}%`, title: `Home ${r.home}: ${perDay(r.kwh_day)} a day` })),
+      h('b', { style: `left:${pos(mine.kwh_day)}%` })),
+    h('p', { class: 'spectrum-ends' }, h('span', {}, `uses least · ${perDay(lo)} a day`), h('span', {}, `uses most · ${perDay(hi)} a day`)));
 }
 
 /** Weekday × hour heatmap: one hue, more energy is darker. */

@@ -5,7 +5,8 @@
 Reads the full 8-second file of each home in homes.REPLAY_HOMES and writes
 web/data/report_<home>.json: for every day, how much of it was recorded, the
 whole home's energy, and each appliance's energy and number of runs (found the
-same way as in the replay). The page groups the days into weeks and months.
+same way as in the replay). Frozen readings count as missing. The page groups
+the days into weeks and months.
 """
 
 from __future__ import annotations
@@ -15,7 +16,7 @@ import json
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
-from .days import MAX_GAP, events, is_background, read_days
+from .days import MAX_GAP, drop_frozen, events, is_background, read_days
 from .homes import APPLIANCES, REPLAY_HOMES
 
 
@@ -42,7 +43,7 @@ def build(home, raw, out):
     names = [(c, n) for c, n in enumerate(APPLIANCES[home], 1) if n]
     days = []
     for day, rows in read_days(Path(raw) / f"CLEAN_House{home}.csv.gz", None):
-        cov, kwh, apps, runs = day_summary(rows, [(c, n) for c, n in names])
+        cov, kwh, apps, runs = day_summary(drop_frozen(rows), names)
         days.append([day, cov, kwh, apps, runs])
     payload = {
         "home": home,

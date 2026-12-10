@@ -102,6 +102,7 @@ svg .marker { fill: var(--series-1); stroke: var(--surface); stroke-width: 2; }
 .view-switch button { font: inherit; color: var(--ink-2); background: none; border: 0; border-radius: 7px; padding: 5px 14px; cursor: pointer; }
 .view-switch button[aria-selected="true"] { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
 
+.dial { width: 100%; max-width: 640px; justify-self: center; }
 .dial-hint { text-align: center; margin: 4px auto 0; }
 svg .track { fill: none; stroke: var(--grid); }
 svg .arc { fill: none; stroke: var(--series-1); cursor: pointer; }

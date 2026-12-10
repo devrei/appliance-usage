@@ -22,3 +22,12 @@ export function h(tag, attrs = {}, ...kids) {
 }
 
 export const $ = id => document.getElementById(id);
+
+/** In a sideways-scrolling picker row, scroll (the row only, never the page) so the chosen button shows. */
+export function revealChecked(row) {
+  const b = row.querySelector('[aria-checked="true"]');
+  if (!b || row.scrollWidth <= row.clientWidth) return;
+  const r = row.getBoundingClientRect(), x = b.getBoundingClientRect();
+  const pad = parseFloat(getComputedStyle(row).paddingLeft) || 0;
+  if (x.left < r.left + pad || x.right > r.right - pad) row.scrollLeft += x.left - r.left - pad;
+}

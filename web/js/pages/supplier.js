@@ -1,7 +1,7 @@
 // Appliance Usage, energy supplier view: all 20 REFIT homes, averaged by hour of day.
 // Plain SVG and DOM, no libraries; reads data/supplier.json (built by usage/supplier.py).
 
-import { $, el, h } from '../lib/dom.js';
+import { $, el, h, revealChecked } from '../lib/dom.js';
 import { showTip, hideTip } from '../lib/tooltip.js';
 import { hh, watts, pct } from '../lib/format.js';
 import { niceMax } from '../lib/chart.js';
@@ -133,6 +133,7 @@ function drawHomes(s) {
 function render() {
   const s = S.data.seasons[S.season];
   for (const b of document.querySelectorAll('#seasons button')) b.setAttribute('aria-checked', String(b.dataset.season === S.season));
+  revealChecked($('seasons'));
   renderTiles(s);
   drawProfile(s);
   drawTable(s);

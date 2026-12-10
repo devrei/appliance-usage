@@ -1,7 +1,7 @@
 // Appliance Usage, homeowner report: one real home's weeks and months.
 // Plain SVG and DOM, no libraries; reads data/homes.json and data/report_<home>.json (built by usage/report.py).
 
-import { $, el, h } from '../lib/dom.js';
+import { $, el, h, revealChecked } from '../lib/dom.js';
 import { showTip, hideTip } from '../lib/tooltip.js';
 import { kwh } from '../lib/format.js';
 import { toDate, iso, addDays, fmt } from '../lib/dates.js';
@@ -149,6 +149,7 @@ function render() {
   $('next').disabled = shift(S.start, 1) > last;
   for (const b of $('homes').children) b.setAttribute('aria-checked', String(+b.dataset.home === S.home));
   for (const b of $('periods').children) b.setAttribute('aria-checked', String(b.dataset.period === S.period));
+  revealChecked($('homes'));
   history.replaceState(null, '', `?home=${S.home}&period=${S.period}&start=${S.start}`);
   renderTiles(p, before);
   drawDays(p);

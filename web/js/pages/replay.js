@@ -1,7 +1,7 @@
 // Appliance Usage: replays one real day of one real home (REFIT data).
 // Plain SVG and DOM, no libraries; reads data/homes.json and data/day_<home>_<date>.json.
 
-import { $, el, h } from '../lib/dom.js';
+import { $, el, h, revealChecked } from '../lib/dom.js';
 import { showTip, hideTip } from '../lib/tooltip.js';
 import { DAY, hm, watts, energyWh as kwh, mins } from '../lib/format.js';
 import { longDate, shortDate } from '../lib/dates.js';
@@ -345,6 +345,7 @@ async function loadDay(home, date) {
     role: 'radio', 'aria-checked': String(x.date === day.date),
     onclick: () => { loadDay(home, x.date); },
   }, shortDate(x.date), h('small', {}, kwh(x.kwh * 1000)))));
+  revealChecked($('homes')); revealChecked($('days'));
   const whole = drawWhole(d), lanes = drawLanes(d), dial = drawDial(d);
   $('whole').replaceChildren(whole.svg); $('lanes').replaceChildren(lanes.svg); $('dial').replaceChildren(dial.svg);
   S.view = { whole, lanes, dial };

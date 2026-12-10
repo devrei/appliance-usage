@@ -29,8 +29,6 @@ const idleYearKwh = a => standbyKwhYear(a.idle_w);
 const hasIdle = a => !a.background && a.idle_w >= IDLE_MIN_W;
 const link = a => `?home=${S.home}&appliance=${slug(a.name)}`;
 
-/** Its average day as 24 hourly Wh values, over all weekdays. */
-
 /** "1.3–1.5 kWh" rather than "1.3 kWh–1.5 kWh" when both ends share a unit. */
 function range(lo, hi) {
   const a = energyWh(lo), b = energyWh(hi), unit = b.split(' ')[1];

@@ -52,7 +52,13 @@ h1 { margin: 0; font-size: 20px; font-weight: 600; }
 h3 { margin: 18px 0 4px; font-size: 13px; font-weight: 600; }
 .sub, .hint { color: var(--ink-2); margin: 4px 0 0; }
 .hint { font-size: 13px; max-width: 70ch; }
-.top { padding: 20px 24px 8px; }
+.top { padding: 20px 24px 8px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px 24px; flex-wrap: wrap; }
+.role-switch { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 9px; background: var(--surface); border: 1px solid var(--border); }
+.role-switch span { color: var(--ink-2); font-size: 12px; padding: 0 8px 0 10px; }
+.role-switch a { color: var(--ink-2); text-decoration: none; border-radius: 7px; padding: 5px 14px; }
+.role-switch a:hover { color: var(--ink); }
+.role-switch a[aria-current="page"] { background: var(--ink); color: var(--surface); font-weight: 600; }
+.role-switch a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 .pickers { display: flex; flex-wrap: wrap; gap: 10px 20px; padding: 0 24px 14px; align-items: center; }
 .seg { display: flex; gap: 6px; flex-wrap: wrap; }

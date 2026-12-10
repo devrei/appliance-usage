@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- The link-preview card, 1200×630. Not a page for visitors: open it at exactly that size and
+       screenshot it to make og-image.png. The numbers are real (Home 2, at 33p per kWh). -->
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <title>Link preview card · Appliance Usage</title>
+  <link rel="stylesheet" href="css/main.css">
+  <style>
+    html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: var(--page); }
+    .card { box-sizing: border-box; width: 1200px; height: 630px; padding: 56px 64px; display: grid; grid-template-columns: 1fr 500px; gap: 48px; align-items: center; }
+    .brand-line { display: flex; align-items: center; gap: 12px; font-size: 26px; font-weight: 600; margin-bottom: 40px; }
+    .brand-line svg { width: 40px; height: 40px; }
+    h1 { font-size: 60px; line-height: 1.05; letter-spacing: -0.02em; margin: 0 0 28px; }
+    .sub { font-size: 24px; line-height: 1.35; color: var(--ink-2); margin: 0; }
+    .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .pick { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 24px 12px 28px; background: var(--surface); border: 3px solid var(--border); border-radius: 24px; }
+    .pick.win { border-color: var(--series-1); }
+    .pick .clock { width: 230px; }
+    .pick .clock text { display: none; }               /* hour labels are too small to read in a preview */
+    .pick .clock .clock-money, .pick .clock .clock-unit { display: inline; }
+    .pick .clock .clock-money { font-size: 32px; }
+    .pick .clock .clock-unit { font-size: 16px; }
+    .pick b { font-size: 28px; }
+    .pick small { font-size: 20px; color: var(--ink-2); }
+    .tag { font-size: 18px; font-weight: 700; color: var(--series-1); text-transform: uppercase; letter-spacing: 0.06em; min-height: 22px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div>
+      <div class="brand-line">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" opacity="0.35"/>
+          <path d="M12 3 A9 9 0 0 1 20.66 14.5" fill="none" stroke="var(--series-1)" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="12" cy="12" r="2" fill="currentColor"/>
+        </svg>
+        Appliance Usage
+      </div>
+      <h1>Which costs more to run for a year?</h1>
+      <p class="sub">Real UK homes, measured plug by plug every 8 seconds. Guess, then see.</p>
+    </div>
+    <div class="pair" id="pair"></div>
+  </div>
+  <script type="module">
+    import { h } from './js/lib/dom.js';
+    import { loadData } from './js/lib/data.js';
+    import { dayClock } from './js/lib/clock.js';
+    import { kwhYear } from './js/lib/appliance.js';
+    import { pounds } from './js/lib/format.js';
+    import { cost } from './js/lib/price.js';
+
+    const home = await loadData('appliances_2.json');
+    const pair = ['Fridge-freezer', 'Dishwasher'].map(n => home.appliances.find(a => a.name === n));
+    const win = pair.reduce((x, y) => (kwhYear(y) > kwhYear(x) ? y : x));
+    document.getElementById('pair').replaceChildren(...pair.map(a => h('div', { class: `pick${a === win ? ' win' : ''}` },
+      h('span', { class: 'tag' }, a === win ? 'Costs more' : ''),
+      dayClock(a, pounds(cost(kwhYear(a)))),
+      h('b', {}, a.name),
+      h('small', {}, a.background ? 'always on' : `${a.runs_week.toFixed(1)} uses a week`))));
+    document.body.dataset.ready = '1';
+  </script>
+</body>
+</html>

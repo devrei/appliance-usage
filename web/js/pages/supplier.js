@@ -4,7 +4,7 @@
 import { $, el, h, revealChecked } from '../lib/dom.js';
 import { showTip, hideTip } from '../lib/tooltip.js';
 import { hh, watts, pct } from '../lib/format.js';
-import { niceMax } from '../lib/chart.js';
+import { niceMax, widthOf, onWidthChange, NARROW } from '../lib/chart.js';
 import '../components/app-header.js';
 import '../components/app-footer.js';
 
@@ -30,7 +30,6 @@ function renderTiles(s) {
 
 // ---------- stacked hours ----------
 
-const W = 900, L = 56, R = 8, H = 316, TOP = 30, BOTTOM = H - 24;
 
 function renderLegend() {
   $('legend').replaceChildren(...[...STACK].reverse().map(key =>
@@ -38,11 +37,13 @@ function renderLegend() {
 }
 
 function drawProfile(s) {
+  const W = widthOf($('profile')), narrow = W < NARROW;
+  const L = narrow ? 48 : 56, R = 8, H = narrow ? 260 : 316, TOP = 30, BOTTOM = H - 24;
   const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Average power per home by hour of day, split by appliance group' });
   const max = niceMax(Math.max(...s.hours.map(x => x.total)));
   const y = w => BOTTOM - w / max * (BOTTOM - TOP);
-  const slot = (W - L - R) / 24, bw = slot - 6;
-  const x = hr => L + hr * slot + 3;
+  const slot = (W - L - R) / 24, gap = Math.min(6, slot * 0.25), bw = slot - gap;
+  const x = hr => L + hr * slot + gap / 2;
 
   const [p0, p1] = S.data.peak;
   el('rect', { class: 'peak-band', x: L + p0 * slot, y: TOP - 26, width: (p1 - p0) * slot, height: BOTTOM - TOP + 26 }, svg);
@@ -52,7 +53,7 @@ function drawProfile(s) {
     el('line', { class: 'grid', x1: L, x2: W - R, y1: y(t), y2: y(t) }, svg);
     el('text', { x: L - 8, y: y(t) + 4, 'text-anchor': 'end' }, svg).textContent = t ? watts(t) : '0';
   }
-  for (let hr = 0; hr <= 24; hr += 3) {
+  for (let hr = 0; hr <= 24; hr += narrow ? 6 : 3) {
     el('text', { x: L + hr * slot, y: H - 6, 'text-anchor': 'middle' }, svg).textContent = hh(hr);
   }
 
@@ -94,7 +95,9 @@ const REPLAY = [2, 19, 9]; // homes with day files for the replay page
 
 function drawHomes(s) {
   const rows = [...s.homes].sort((a, b) => b.kwh_day - a.kwh_day);
-  const RH = 26, top = 22, HL = 74, HR = 230, HH = top + rows.length * RH + 24;
+  const W = widthOf($('homes-chart')), narrow = W < NARROW, R = 8;
+  // Wide: name | bar | numbers. Narrow: name, numbers and the replay link on one line, the bar under them.
+  const RH = narrow ? 40 : 26, top = 22, HL = narrow ? 0 : 74, HR = narrow ? R : 230, HH = top + rows.length * RH + 24;
   const svg = el('svg', { viewBox: `0 0 ${W} ${HH}`, role: 'img', 'aria-label': 'Average daily energy of each home' });
   const max = niceMax(rows[0].kwh_day);
   const x = v => HL + v / max * (W - HL - HR);
@@ -103,22 +106,27 @@ function drawHomes(s) {
 
   for (const t of [0, max / 2, max]) {
     el('line', { class: 'grid', x1: x(t), x2: x(t), y1: top, y2: HH - 20 }, svg);
-    el('text', { x: x(t), y: HH - 4, 'text-anchor': 'middle' }, svg).textContent = `${+t.toFixed(1)} kWh`;
+    el('text', { x: x(t), y: HH - 4, 'text-anchor': t === 0 && narrow ? 'start' : t === max && narrow ? 'end' : 'middle' }, svg).textContent = `${+t.toFixed(1)} kWh`;
   }
   el('line', { class: 'median', x1: x(mid), x2: x(mid), y1: top - 4, y2: HH - 20 }, svg);
   el('text', { x: x(mid), y: top - 8, 'text-anchor': 'middle' }, svg).textContent = `middle home ${mid.toFixed(1)} kWh`;
   rows.forEach((r, i) => {
     const y = top + i * RH;
     const g = el('g', { class: 'home-row' }, svg);
-    el('text', { class: 'lane-name', x: 0, y: y + 17 }, g).textContent = `Home ${r.home}`;
-    el('rect', { class: 'bar', x: HL, y: y + 6, width: Math.max(2, x(r.kwh_day) - HL), height: RH - 12, rx: 3 }, g);
-    el('text', { class: 'lane-name halo', x: x(r.kwh_day) + 8, y: y + 17 }, g).textContent =
-      `${r.kwh_day.toFixed(1)} kWh · ${pct(r.peak_share)} in peak`;
+    const numbers = `${r.kwh_day.toFixed(1)} kWh · ${pct(r.peak_share)} in peak`;
+    el('text', { class: 'lane-name halo', x: 0, y: y + 17 }, g).textContent = `Home ${r.home}`;
+    if (narrow) {
+      el('rect', { class: 'bar', x: 0, y: y + 24, width: Math.max(2, x(r.kwh_day)), height: 10, rx: 3 }, g);
+      el('text', { class: 'lane-name halo', x: W, y: y + 17, 'text-anchor': 'end' }, g).textContent = numbers;
+    } else {
+      el('rect', { class: 'bar', x: HL, y: y + 6, width: Math.max(2, x(r.kwh_day) - HL), height: RH - 12, rx: 3 }, g);
+      el('text', { class: 'lane-name halo', x: x(r.kwh_day) + 8, y: y + 17 }, g).textContent = numbers;
+    }
     if (REPLAY.includes(r.home)) {
       const a = el('a', { href: `replay.html?home=${r.home}` }, g);
-      el('text', { class: 'replay-link', x: W - R, y: y + 17, 'text-anchor': 'end' }, a).textContent = 'Replay a day ›';
+      el('text', { class: 'replay-link halo', x: narrow ? 64 : W - R, y: y + 17, 'text-anchor': narrow ? 'start' : 'end' }, a).textContent = narrow ? 'Replay ›' : 'Replay a day ›';
     }
-    const hit = el('rect', { x: 0, y, width: W - HR + 150, height: RH, fill: 'transparent' }, g);
+    const hit = el('rect', { x: 0, y, width: narrow ? W : W - HR + 150, height: RH, fill: 'transparent' }, g);
     hit.addEventListener('mousemove', e => showTip(e,
       `<b>Home ${r.home}</b> · ${r.kwh_day.toFixed(1)} kWh a day<br>${pct(r.peak_share)} of it between ${hh(S.data.peak[0])} and ${hh(S.data.peak[1])}` +
       `<br>${r.days} days recorded<br><span class="tip-muted">Monitored: ${S.data.appliances[r.home].join(', ')}</span>`));
@@ -160,6 +168,7 @@ async function main() {
   });
   renderLegend();
   render();
+  onWidthChange([$('profile'), $('homes-chart')], () => { const s = S.data.seasons[S.season]; drawProfile(s); drawHomes(s); });
 }
 
 main();

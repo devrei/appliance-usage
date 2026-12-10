@@ -5,6 +5,8 @@ import { $, el, h } from '../lib/dom.js';
 import { showTip, hideTip } from '../lib/tooltip.js';
 import { hh, watts, pct } from '../lib/format.js';
 import { niceMax } from '../lib/chart.js';
+import '../components/app-header.js';
+import '../components/app-footer.js';
 
 // Bottom to top on the stacked chart. Colours are --g-<key> in css/tokens.css.
 const STACK = ['cold', 'screens', 'washing', 'cooking', 'heating', 'other', 'unmonitored'];

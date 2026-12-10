@@ -8,17 +8,7 @@
   <link rel="stylesheet" href="css/pages/supplier.css">
 </head>
 <body>
-  <header class="top">
-    <div>
-      <h1><a class="brand" href="index.html">Appliance Usage</a></h1>
-      <p class="sub">For an energy supplier: when 20 real homes use electricity, and how much of the evening peak could move.</p>
-    </div>
-    <nav class="role-switch" aria-label="View as">
-      <span>View as</span>
-      <a href="replay.html">Homeowner</a>
-      <a href="supplier.html" aria-current="page">Energy supplier</a>
-    </nav>
-  </header>
+  <app-header page="supplier"><p>For an energy supplier: when 20 real homes use electricity, and how much of the evening peak could move.</p></app-header>
 
   <div class="pickers">
     <div id="seasons" class="seg" role="radiogroup" aria-label="Season">
@@ -56,12 +46,10 @@
     </section>
   </main>
 
-  <footer class="credit">
-    Data: <a href="https://doi.org/10.15129/9ab14b0e-19ac-4279-938f-27f643078cec">REFIT Electrical Load Measurements (cleaned)</a>,
-    University of Strathclyde, by Murray, Stankovic and Stankovic, licensed
-    <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. 20 homes in the Loughborough area, recorded 2013–2015;
+  <app-footer>
+    20 homes in the Loughborough area, recorded 2013–2015;
     a small sample, not a forecast for any other area. The evening peak, 16:00–19:00, is the “red band” many UK network operators charge most for.
-  </footer>
+  </app-footer>
 
   <div id="tooltip" role="tooltip" hidden></div>
   <script type="module" src="js/pages/supplier.js"></script>

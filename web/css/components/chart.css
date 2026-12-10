@@ -43,3 +43,11 @@ svg .g-unmonitored { fill: var(--g-unmonitored); }
 .table-wrap thead th { font-weight: var(--weight-strong); }
 svg .median { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 4 3; }
 svg .halo { paint-order: stroke; stroke: var(--surface); stroke-width: 10px; stroke-linejoin: round; }
+
+/* The 24-hour appliance clock (js/lib/clock.js). */
+svg .clock-face { fill: var(--page); }
+svg .clock-bar { stroke: var(--series-1); stroke-width: 7; stroke-linecap: round; }
+svg .clock-bar:hover { stroke: var(--ink); }
+svg .clock-peak { fill: none; stroke: var(--context); stroke-width: 4; stroke-linecap: round; }
+svg .clock-money { font-size: 28px; font-weight: var(--weight-strong); fill: var(--ink); }
+svg .clock-unit { font-size: var(--text-xs); fill: var(--ink-2); }

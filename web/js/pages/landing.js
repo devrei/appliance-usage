@@ -4,7 +4,7 @@
 import { $, el, h } from '../lib/dom.js';
 import { loadData } from '../lib/data.js';
 import { applianceHref, kwhYear } from '../lib/appliance.js';
-import { DAY, hh, pounds } from '../lib/format.js';
+import { DAY, hh, mins, pounds } from '../lib/format.js';
 import { fmt } from '../lib/dates.js';
 import { photo } from '../lib/photos.js';
 import { cost } from '../lib/price.js';
@@ -118,7 +118,6 @@ function dayBars(s, peak) {
   return svg;
 }
 
-const minutes = m => (m >= 60 ? `${Math.floor(m / 60)} h ${Math.round(m % 60)} min` : `${Math.round(m)} min`);
 
 async function main() {
   const [apps, kinds, day, sup, apps9, apps19] = await Promise.all([
@@ -139,8 +138,8 @@ async function main() {
   $('cap-day').textContent = `Home ${HOME} on ${fmt(DAY_SHOWN, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}: one ring per appliance, the arcs are when each was on.`;
   const kettle = day.appliances.find(a => a.name === 'Kettle');
   const dishDay = day.appliances.find(a => a.name === FEATURED);
-  const longest = Math.max(...dishDay.events.map(e => e.end - e.start)) / 60;
-  $('fact-day').textContent = `That day the kettle went on ${kettle.events.length} times and the dishwasher ran for ${minutes(longest)}.`;
+  const longest = Math.max(...dishDay.events.map(e => e.end - e.start));
+  $('fact-day').textContent = `That day the kettle went on ${kettle.events.length} times and the dishwasher ran for ${mins(longest)}.`;
 
   const all = sup.seasons.all;
   $('art-supplier').replaceChildren(dayBars(all, sup.peak));

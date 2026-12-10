@@ -1,4 +1,53 @@
-/* Colours for light and dark mode. Every other file uses these. */
+/* Design tokens: the only place raw values live. Every other file uses these names.
+
+   Breakpoints (mobile first: base styles are for phones, min-width queries add room).
+   CSS variables cannot be used inside @media, so these three are a convention:
+     sm  600px   large phones and small tablets: wider gutter, pickers wrap
+     md  900px   tablets and up: multi-column tiles and cards
+     lg 1200px   desktops: side columns such as the replay history
+*/
+:root {
+  /* type */
+  --font: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --text-2xs: 11px;   /* chart axes */
+  --text-xs: 12px;    /* notes, captions, legends */
+  --text-sm: 13px;    /* hints */
+  --text-base: 15px;  /* body on phones; 14px from md */
+  --text-md: 16px;
+  --text-lg: 20px;    /* page titles */
+  --text-xl: 24px;    /* headline numbers */
+  --text-2xl: 28px;   /* hero on phones, replay clock */
+  --text-3xl: 32px;   /* hero from sm */
+  --leading: 1.45;
+  --leading-tight: 1.2;
+  --weight-strong: 600;
+
+  /* space: steps of 4px */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --gutter: var(--space-4);   /* page edge; 24px from sm */
+  --content-max: 1180px;
+
+  /* shape */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.12);
+  --tap: 44px;                /* smallest touch target */
+  --focus-ring: 2px solid var(--focus);
+}
+@media (min-width: 600px) { :root { --gutter: var(--space-6); } }
+@media (min-width: 900px) { :root { --text-base: 14px; } }
+
+/* colour: light and dark mode */
 :root {
   color-scheme: light;
   --page: #f9f9f9;

@@ -48,20 +48,23 @@
       </section>
 
       <section class="panel">
-        <div class="view-switch" role="tablist" aria-label="View">
-          <button role="tab" data-mode="dial" aria-selected="true">Dial</button>
-          <button role="tab" data-mode="lanes" aria-selected="false">Lanes</button>
+        <div class="view-bar">
+          <div class="view-switch" role="tablist" aria-label="View">
+            <button role="tab" data-mode="dial" aria-selected="true">Dial</button>
+            <button role="tab" data-mode="lanes" aria-selected="false">Lanes</button>
+          </div>
+          <button id="ring-toggle" class="toggle" aria-pressed="false" aria-controls="ring-list">Show ring list</button>
         </div>
 
         <div id="dial-view">
           <div class="dial-grid">
             <div id="dial"></div>
-            <div>
+            <div id="ring-list" hidden>
               <h3>Rings, outside in</h3>
               <ol id="rings" class="rings"></ol>
-              <p class="hint">The day is a clock face with midnight at the top. Each ring is one appliance; its arcs show when it was on. Grey rings switch themselves on and off, like a fridge’s cooling cycles, so they stay out of the history.</p>
             </div>
           </div>
+          <p class="hint dial-hint">The day is a clock face with midnight at the top. Each ring is one appliance; its arcs show when it was on. Grey rings switch themselves on and off, like a fridge’s cooling cycles, so they stay out of the history.</p>
         </div>
 
         <div id="lanes-view" hidden>

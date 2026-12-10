@@ -15,6 +15,7 @@ const S = {
   homes: [], home: null, day: null, data: null,
   pos: 0, playing: false, speed: 900, last: 0,
   mode: 'dial', // dial | lanes
+  showRings: false, // the ring list beside the dial, hidden until asked for
   historyKey: '',
   view: null, // handles to the drawn charts for quick per-frame updates
 };
@@ -225,7 +226,7 @@ function updateDial(pos) {
   v.hand.setAttribute('x2', hx); v.hand.setAttribute('y2', hy);
   v.progress.setAttribute('d', pos > 60 ? arcPath(0, pos, R0 + 12) : '');
 
-  d.appliances.forEach((a, i) => {
+  if (S.showRings) d.appliances.forEach((a, i) => {
     const on = a.events.some(ev => ev.start <= pos && ev.end >= pos);
     const used = a.events.filter(ev => ev.start <= pos).length;
     const row = v.rows[i];
@@ -256,6 +257,7 @@ function setMode(mode) {
   S.mode = mode;
   for (const b of document.querySelectorAll('.view-switch button')) b.setAttribute('aria-selected', String(b.dataset.mode === mode));
   $('dial-view').hidden = mode !== 'dial';
+  $('ring-toggle').hidden = mode !== 'dial';
   $('lanes-view').hidden = mode !== 'lanes';
   const q = new URLSearchParams(location.search);
   if (mode === 'dial') q.delete('view'); else q.set('view', mode);
@@ -388,7 +390,16 @@ async function main() {
   // ?home=2&day=2015-01-09&t=07:30&view=lanes opens a given moment.
   const q = new URLSearchParams(location.search);
   for (const b of document.querySelectorAll('.view-switch button')) b.addEventListener('click', () => setMode(b.dataset.mode));
+  $('ring-toggle').addEventListener('click', () => {
+    S.showRings = !S.showRings;
+    $('ring-toggle').setAttribute('aria-pressed', String(S.showRings));
+    $('ring-toggle').textContent = S.showRings ? 'Hide ring list' : 'Show ring list';
+    $('ring-list').hidden = !S.showRings;
+    document.querySelector('.dial-grid').classList.toggle('with-list', S.showRings);
+    render();
+  });
   if (q.get('view') === 'lanes') setMode('lanes');
+  if (q.get('rings') === '1') $('ring-toggle').click();
   const home = +q.get('home') || S.homes[0].home;
   await loadDay(S.homes.some(x => x.home === home) ? home : S.homes[0].home, q.get('day'));
   const t = /^(\d\d):(\d\d)$/.exec(q.get('t') ?? '');

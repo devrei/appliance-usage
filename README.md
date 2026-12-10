@@ -37,6 +37,8 @@ python3 -m unittest discover -s tests -t .
 node --test 'tests/js/*.test.mjs'   # the in-page assistant's tools and loop (Node 22+)
 ```
 
+GitHub Actions runs these Python and JavaScript tests on pushes and pull requests.
+
 ## Ask on the page, with your own AI
 
 Every homeowner page has an **Ask about this home** button. It opens a drawer where you can ask questions in plain words, such as "Could the dishwasher run at a cheaper time?". You connect the AI yourself:

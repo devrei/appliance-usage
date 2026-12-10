@@ -1,7 +1,12 @@
 // Appliance Usage, homeowner report: one real home's weeks and months.
 // Plain SVG and DOM, no libraries; reads data/homes.json and data/report_<home>.json (built by usage/report.py).
 
-const NS = 'http://www.w3.org/2000/svg';
+import { $, el, h } from '../lib/dom.js';
+import { showTip, hideTip } from '../lib/tooltip.js';
+import { kwh } from '../lib/format.js';
+import { toDate, iso, addDays, fmt } from '../lib/dates.js';
+import { niceMax } from '../lib/chart.js';
+
 const FULL = 0.9; // a day with at least this share recorded counts as complete
 
 // What stands out in each home, taken only from its list of monitored appliances.
@@ -13,45 +18,7 @@ const HOME_NOTES = {
 
 const S = { homes: [], home: null, data: null, byDate: new Map(), replay: new Set(), period: 'week', start: null };
 
-// ---------- helpers ----------
-
-function el(tag, attrs = {}, parent) {
-  const n = document.createElementNS(NS, tag);
-  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
-  if (parent) parent.appendChild(n);
-  return n;
-}
-function h(tag, attrs = {}, ...kids) {
-  const n = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) {
-    if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
-    else n.setAttribute(k, v);
-  }
-  for (const k of kids) if (k != null) n.append(k);
-  return n;
-}
-const $ = id => document.getElementById(id);
-const kwh = x => x >= 100 ? `${Math.round(x)} kWh` : `${x.toFixed(1)} kWh`;
-
-const tip = $('tooltip');
-function showTip(evt, html) {
-  tip.innerHTML = html; tip.hidden = false;
-  const w = tip.offsetWidth;
-  tip.style.left = `${Math.min(innerWidth - w - 8, Math.max(8, evt.clientX - w / 2))}px`;
-  tip.style.top = `${evt.clientY - tip.offsetHeight - 14}px`;
-}
-function hideTip() { tip.hidden = true; }
-function niceMax(v) {
-  const mag = 10 ** Math.floor(Math.log10(v || 1));
-  for (const m of [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (m * mag >= v) return m * mag;
-  return 10 * mag;
-}
-
-// Dates are ISO strings; arithmetic in UTC so clock changes never shift a day.
-const toDate = iso => new Date(`${iso}T00:00:00Z`);
-const iso = d => d.toISOString().slice(0, 10);
-const addDays = (s, n) => { const d = toDate(s); d.setUTCDate(d.getUTCDate() + n); return iso(d); };
-const fmt = (s, o) => toDate(s).toLocaleDateString('en-GB', { timeZone: 'UTC', ...o });
+// Weeks start on Monday (UK); months on the 1st.
 const weekStart = s => addDays(s, -((toDate(s).getUTCDay() + 6) % 7));
 const monthStart = s => `${s.slice(0, 7)}-01`;
 const startOf = s => S.period === 'week' ? weekStart(s) : monthStart(s);

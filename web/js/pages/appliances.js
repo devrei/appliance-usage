@@ -4,13 +4,13 @@
 
 import { $, el, h } from '../lib/dom.js';
 import { loadData } from '../lib/data.js';
-import { kwhYear, perDay, slug, standbyKwhYear } from '../lib/appliance.js';
+import { dayShape, kwhYear, perDay, slug, standbyKwhYear } from '../lib/appliance.js';
 import { showTip, hideTip } from '../lib/tooltip.js';
 import { energyWh, hh, kwh, pct, pounds } from '../lib/format.js';
 import { fmt } from '../lib/dates.js';
 import { niceMax, widthOf, onWidthChange, NARROW } from '../lib/chart.js';
 import { homeButtons, markHome } from '../lib/homes.js';
-import { dayClock, dayShape } from '../lib/clock.js';
+import { dayClock } from '../lib/clock.js';
 import { placeAmongHomes } from '../lib/spectrum.js';
 import { MIN_HOMES, SHIFTABLE } from '../lib/rules.js';
 import { median } from '../lib/stats.js';

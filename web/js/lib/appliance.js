@@ -10,6 +10,9 @@ export const YEAR = 365;
 /** An appliance's energy in a year (kWh), from its average kWh a day. */
 export const kwhYear = a => a.kwh_day * YEAR;
 
+/** Its average energy in each hour of the day (Wh), from the weekday × hour grid. */
+export const dayShape = a => Array.from({ length: 24 }, (_, hr) => a.week.reduce((t, row) => t + (row[hr] ?? 0), 0) / 7);
+
 /** A constant standby draw in watts as kWh in a year. */
 export const standbyKwhYear = watts => watts * 24 * YEAR / 1000;
 

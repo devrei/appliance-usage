@@ -5,9 +5,7 @@
 import { el } from './dom.js';
 import { showTip, hideTip } from './tooltip.js';
 import { energyWh, hh } from './format.js';
-
-/** Its average energy in each hour of the day (Wh), from the weekday × hour grid. */
-export const dayShape = a => Array.from({ length: 24 }, (_, hr) => a.week.reduce((t, row) => t + (row[hr] ?? 0), 0) / 7);
+import { dayShape } from './appliance.js';
 
 /** The clock as an <svg>. middle: the big text; unit: the small line under it. */
 export function dayClock(a, middle, unit = 'a year') {

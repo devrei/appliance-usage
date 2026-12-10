@@ -48,16 +48,35 @@
       </section>
 
       <section class="panel">
-        <div class="now">
-          <div class="tile"><small>Using now</small><b id="now-w">–</b></div>
-          <div class="tile"><small>Used today so far</small><b id="today-kwh">–</b></div>
-          <div class="tile"><small>Biggest user so far</small><b id="top-user">–</b></div>
+        <div class="view-switch" role="tablist" aria-label="View">
+          <button role="tab" data-mode="dial" aria-selected="true">Dial</button>
+          <button role="tab" data-mode="lanes" aria-selected="false">Lanes</button>
         </div>
+
+        <div id="dial-view">
+          <div class="dial-grid">
+            <div id="dial"></div>
+            <div>
+              <h3>Rings, outside in</h3>
+              <ol id="rings" class="rings"></ol>
+              <p class="hint">The day is a clock face with midnight at the top. Each ring is one appliance; its arcs show when it was on. Grey rings switch themselves on and off, like a fridge’s cooling cycles, so they stay out of the history.</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="lanes-view" hidden>
+          <div class="now">
+            <div class="tile"><small>Using now</small><b id="now-w">–</b></div>
+            <div class="tile"><small>Used today so far</small><b id="today-kwh">–</b></div>
+            <div class="tile"><small>Biggest user so far</small><b id="top-user">–</b></div>
+          </div>
+          <h3>Appliances</h3>
+          <p class="hint">Bars show when each appliance was on. Grey rows switch themselves on and off, like a fridge’s cooling cycles, so they stay out of the history.</p>
+          <div id="lanes"></div>
+        </div>
+
         <h3>Whole home</h3>
         <div id="whole"></div>
-        <h3>Appliances</h3>
-        <p class="hint">Bars show when each appliance was on. Grey rows switch themselves on and off, like a fridge’s cooling cycles, so they stay out of the history.</p>
-        <div id="lanes"></div>
       </section>
     </main>
 

@@ -14,6 +14,7 @@ const HOME_NOTES = {
 const S = {
   homes: [], home: null, day: null, data: null,
   pos: 0, playing: false, speed: 900, last: 0,
+  mode: 'dial', // dial | lanes
   historyKey: '',
   view: null, // handles to the drawn charts for quick per-frame updates
 };
@@ -164,6 +165,104 @@ function drawLanes(d) {
   return { svg, veil, head, nows };
 }
 
+// ---------- the 24-hour dial ----------
+
+const DS = 520, DC = DS / 2, R0 = 214; // size, centre, outermost ring radius
+
+function polar(t, r) {
+  const a = t / DAY * 2 * Math.PI - Math.PI / 2;
+  return [DC + r * Math.cos(a), DC + r * Math.sin(a)];
+}
+function arcPath(t0, t1, r) {
+  t1 = Math.min(Math.max(t1, t0 + 120), t0 + DAY - 1);
+  const [x0, y0] = polar(t0, r), [x1, y1] = polar(t1, r);
+  return `M${x0.toFixed(1)},${y0.toFixed(1)}A${r},${r} 0 ${t1 - t0 > DAY / 2 ? 1 : 0} 1 ${x1.toFixed(1)},${y1.toFixed(1)}`;
+}
+
+function drawDial(d) {
+  const n = d.appliances.length;
+  const step = Math.min(21, 150 / n), sw = step - 6;
+  const svg = el('svg', { viewBox: `0 0 ${DS} ${DS}`, role: 'img', 'aria-label': 'Each ring is one appliance; arcs show when it was on, around a 24-hour clock' });
+  for (let hr = 0; hr < 24; hr++) {
+    const [x0, y0] = polar(hr * 3600, R0 + 16), [x1, y1] = polar(hr * 3600, R0 + (hr % 6 ? 20 : 24));
+    el('line', { class: 'tick', x1: x0, y1: y0, x2: x1, y2: y1 }, svg);
+  }
+  for (const hr of [0, 6, 12, 18]) {
+    const [x, y] = polar(hr * 3600, R0 + 38);
+    el('text', { x, y: y + 4, 'text-anchor': 'middle' }, svg).textContent = `${String(hr).padStart(2, '0')}:00`;
+  }
+  const radii = d.appliances.map((_, i) => R0 - i * step);
+  radii.forEach(r => el('circle', { class: 'track', cx: DC, cy: DC, r, 'stroke-width': sw }, svg));
+  const arcs = el('g', {}, svg);
+  const progress = el('path', { class: 'progress' }, svg);
+  const hand = el('line', { class: 'hand', x1: DC, y1: DC }, svg);
+  const inner = radii[radii.length - 1] - sw / 2;
+  const cy = DC - 18;
+  const clock = el('text', { class: 'c-clock', x: DC, y: cy, 'text-anchor': 'middle' }, svg);
+  el('text', { class: 'c-small', x: DC, y: cy + 20, 'text-anchor': 'middle' }, svg).textContent = 'using now';
+  const now = el('text', { class: 'c-big', x: DC, y: cy + 44, 'text-anchor': 'middle' }, svg);
+  const today = el('text', { class: 'c-small', x: DC, y: cy + 64, 'text-anchor': 'middle' }, svg);
+  // Keep the centre clear of the hand.
+  hand.dataset.inner = Math.max(inner - 6, 40);
+
+  const rows = d.appliances.map((a, i) => {
+    const state = h('span', { class: 'state' }), e = h('span', { class: 'e' });
+    const li = h('li', {}, h('span', { class: `n${a.background ? ' bg' : ''}`, 'aria-hidden': 'true' }, String(i + 1)),
+      h('span', { class: 'name' }, a.name), state, e);
+    return { li, state, e };
+  });
+  $('rings').replaceChildren(...rows.map(r => r.li));
+  return { svg, arcs, progress, hand, clock, now, today, radii, sw, rows, minute: -1 };
+}
+
+function updateDial(pos) {
+  const v = S.view.dial, d = S.data;
+  v.clock.textContent = hm(pos);
+  v.now.textContent = watts(valueAt(d.whole, pos));
+  v.today.textContent = `${kwh(energyTo(d.whole, pos))} so far`;
+  const [hx, hy] = polar(pos, R0 + 12), [ix, iy] = polar(pos, +v.hand.dataset.inner);
+  v.hand.setAttribute('x1', ix); v.hand.setAttribute('y1', iy);
+  v.hand.setAttribute('x2', hx); v.hand.setAttribute('y2', hy);
+  v.progress.setAttribute('d', pos > 60 ? arcPath(0, pos, R0 + 12) : '');
+
+  d.appliances.forEach((a, i) => {
+    const on = a.events.some(ev => ev.start <= pos && ev.end >= pos);
+    const used = a.events.filter(ev => ev.start <= pos).length;
+    const row = v.rows[i];
+    row.li.classList.toggle('on', on);
+    row.state.textContent = on ? `on · ${watts(valueAt(a, pos))}` : used ? (a.background ? `${used} cycles` : `used ${used}×`) : 'not used yet';
+    row.e.textContent = kwh(energyTo(a, pos));
+  });
+
+  // Arcs only change shape once a minute.
+  const minute = Math.floor(pos / 60);
+  if (minute === v.minute) return;
+  v.minute = minute;
+  const paths = [];
+  d.appliances.forEach((a, i) => {
+    for (const ev of a.events) {
+      if (ev.start > pos) continue;
+      const p = el('path', { class: `arc${a.background ? ' bg' : ''}`, d: arcPath(ev.start, Math.min(ev.end, pos), v.radii[i]), 'stroke-width': v.sw });
+      p.addEventListener('mousemove', e => showTip(e, `<b>${a.name}</b><br>${hm(ev.start)}–${hm(Math.min(ev.end, pos))} · ${mins(Math.min(ev.end, pos) - ev.start)}<br>${ev.end > pos ? 'on now' : `${kwh(ev.wh)} · up to ${watts(ev.peak)}`}`));
+      p.addEventListener('mouseleave', hideTip);
+      p.addEventListener('click', () => seek(ev.start));
+      paths.push(p);
+    }
+  });
+  v.arcs.replaceChildren(...paths);
+}
+
+function setMode(mode) {
+  S.mode = mode;
+  for (const b of document.querySelectorAll('.view-switch button')) b.setAttribute('aria-selected', String(b.dataset.mode === mode));
+  $('dial-view').hidden = mode !== 'dial';
+  $('lanes-view').hidden = mode !== 'lanes';
+  const q = new URLSearchParams(location.search);
+  if (mode === 'dial') q.delete('view'); else q.set('view', mode);
+  history.replaceState(null, '', `?${q}`);
+  if (S.data) render();
+}
+
 function buildMarks(d) {
   $('marks').replaceChildren(...d.appliances.filter(a => !a.background).flatMap(a =>
     a.events.map(ev => h('i', { style: `left:${ev.start / DAY * 100}%` }))));
@@ -195,6 +294,7 @@ function render() {
     if (e > topWh) { top = a; topWh = e; }
   });
   $('top-user').textContent = top ? `${top.name} · ${kwh(topWh)}` : '–';
+  if (S.mode === 'dial') updateDial(pos);
   renderHistory();
 }
 
@@ -251,11 +351,11 @@ async function loadDay(home, date) {
     role: 'radio', 'aria-checked': String(x.date === day.date),
     onclick: () => { loadDay(home, x.date); },
   }, shortDate(x.date), h('small', {}, kwh(x.kwh * 1000)))));
-  const whole = drawWhole(d), lanes = drawLanes(d);
-  $('whole').replaceChildren(whole.svg); $('lanes').replaceChildren(lanes.svg);
-  S.view = { whole, lanes };
+  const whole = drawWhole(d), lanes = drawLanes(d), dial = drawDial(d);
+  $('whole').replaceChildren(whole.svg); $('lanes').replaceChildren(lanes.svg); $('dial').replaceChildren(dial.svg);
+  S.view = { whole, lanes, dial };
   buildMarks(d);
-  history.replaceState(null, '', `?home=${home}&day=${day.date}`);
+  history.replaceState(null, '', `?home=${home}&day=${day.date}${S.mode === 'dial' ? '' : `&view=${S.mode}`}`);
   render();
 }
 
@@ -285,8 +385,10 @@ async function main() {
     else if (e.key === 'ArrowRight') seek(S.pos + 900);
   });
 
-  // ?home=2&day=2015-01-09&t=07:30 opens a given moment.
+  // ?home=2&day=2015-01-09&t=07:30&view=lanes opens a given moment.
   const q = new URLSearchParams(location.search);
+  for (const b of document.querySelectorAll('.view-switch button')) b.addEventListener('click', () => setMode(b.dataset.mode));
+  if (q.get('view') === 'lanes') setMode('lanes');
   const home = +q.get('home') || S.homes[0].home;
   await loadDay(S.homes.some(x => x.home === home) ? home : S.homes[0].home, q.get('day'));
   const t = /^(\d\d):(\d\d)$/.exec(q.get('t') ?? '');

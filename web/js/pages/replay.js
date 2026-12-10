@@ -6,7 +6,7 @@ import { showTip, hideTip } from '../lib/tooltip.js';
 import { DAY, hm, watts, energyWh as kwh, mins } from '../lib/format.js';
 import { longDate, shortDate } from '../lib/dates.js';
 import { homeButtons } from '../lib/homes.js';
-import { niceMax, svgX } from '../lib/chart.js';
+import { niceMax, svgX, widthOf, onWidthChange, NARROW } from '../lib/chart.js';
 import '../components/app-header.js';
 import '../components/app-footer.js';
 
@@ -60,7 +60,15 @@ function energyTo(s, pos) {
 
 // ---------- drawing (once per day) ----------
 
-const W = 900, L = 150, R = 12; // chart width, label column, right pad
+// Chart width, label column and right pad, set by fit() from the real width. The whole-home chart and the
+// lanes share them, so one time axis lines up in both. Narrow: no label column; labels sit inside the plot.
+let W = 900, L = 150, R = 12, narrow = false;
+function fit() {
+  W = widthOf($('whole'));
+  narrow = W < NARROW;
+  L = narrow ? 0 : 150;
+  R = narrow ? 4 : 12;
+}
 const xOf = s => L + s / DAY * (W - L - R);
 
 function hourGrid(svg, top, bottom) {
@@ -70,18 +78,21 @@ function hourGrid(svg, top, bottom) {
 }
 
 function drawWhole(d) {
-  const H = 190, top = 10, bottom = H - 22;
+  const H = narrow ? 160 : 190, top = narrow ? 16 : 10, bottom = H - 22;
   const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Whole-home power through the day' });
   const max = niceMax(Math.max(...d.whole.w.filter(v => v != null)));
   const y = w => bottom - w / max * (bottom - top);
   hourGrid(svg, top, bottom);
   for (const t of [0, max / 2, max]) {
     el('line', { class: 'grid', x1: L, x2: W - R, y1: y(t), y2: y(t) }, svg);
-    el('text', { x: L - 8, y: y(t) + 4, 'text-anchor': 'end' }, svg).textContent = t >= 1000 ? `${+(t / 1000).toFixed(2)} kW` : `${t} W`;
+    const label = t >= 1000 ? `${+(t / 1000).toFixed(2)} kW` : `${t} W`;
+    if (narrow) { if (t) el('text', { x: 0, y: y(t) - 4 }, svg).textContent = label; }
+    else el('text', { x: L - 8, y: y(t) + 4, 'text-anchor': 'end' }, svg).textContent = label;
   }
   el('line', { class: 'axis', x1: L, x2: W - R, y1: bottom, y2: bottom }, svg);
   for (let hr = 0; hr <= 24; hr += 6) {
-    el('text', { x: xOf(hr * 3600), y: H - 6, 'text-anchor': 'middle' }, svg).textContent = `${String(hr).padStart(2, '0')}:00`;
+    const anchor = narrow && hr === 0 ? 'start' : narrow && hr === 24 ? 'end' : 'middle';
+    el('text', { x: xOf(hr * 3600), y: H - 6, 'text-anchor': anchor }, svg).textContent = `${String(hr).padStart(2, '0')}:00`;
   }
 
   // Step line: each reading holds until the next change; gaps break the line.
@@ -117,18 +128,20 @@ function drawWhole(d) {
 }
 
 function drawLanes(d) {
-  const rowH = 34, top = 4, H = top + d.appliances.length * rowH + 4;
+  // Wide: name and what it is doing now in the label column. Narrow: both on a line above the bars.
+  const rowH = narrow ? 40 : 34, top = 4, H = top + d.appliances.length * rowH + 4;
+  const barY = narrow ? 18 : 9, barH = narrow ? 14 : 16;
   const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'When each appliance was on' });
   hourGrid(svg, top, H - 4);
   const nows = [];
   d.appliances.forEach((a, r) => {
     const y0 = top + r * rowH;
     if (r) el('line', { class: 'grid', x1: 0, x2: W - R, y1: y0, y2: y0 }, svg);
-    el('text', { class: 'lane-name', x: 0, y: y0 + 15 }, svg).textContent = a.name;
-    nows.push(el('text', { class: 'lane-now', x: 0, y: y0 + 28 }, svg));
+    el('text', { class: 'lane-name', x: 0, y: y0 + (narrow ? 13 : 15) }, svg).textContent = a.name;
+    nows.push(el('text', narrow ? { class: 'lane-now', x: W - R, y: y0 + 13, 'text-anchor': 'end' } : { class: 'lane-now', x: 0, y: y0 + 28 }, svg));
     for (const ev of a.events) {
       const x = xOf(ev.start), wdt = Math.max(2, xOf(ev.end) - x);
-      const bar = el('rect', { class: `bar${a.background ? ' bg' : ''}`, x, y: y0 + 9, width: wdt, height: 16, rx: 2 }, svg);
+      const bar = el('rect', { class: `bar${a.background ? ' bg' : ''}`, x, y: y0 + barY, width: wdt, height: barH, rx: 2 }, svg);
       bar.addEventListener('mousemove', e => {
         if (ev.start > S.pos) { hideTip(); return; }
         showTip(e, `<b>${a.name}</b><br>${hm(ev.start)}–${hm(ev.end)} · ${mins(ev.end - ev.start)}<br>${kwh(ev.wh)} · up to ${watts(ev.peak)}`);
@@ -139,6 +152,8 @@ function drawLanes(d) {
   });
   const veil = el('rect', { class: 'veil', y: 0, height: H }, svg);
   const head = el('line', { class: 'playhead', y1: 0, y2: H }, svg);
+  // Narrow lanes keep their labels inside the plot: lift them above the veil so they stay readable.
+  if (narrow) for (const t of svg.querySelectorAll('text')) svg.append(t);
   return { svg, veil, head, nows };
 }
 
@@ -193,6 +208,8 @@ function drawDial(d) {
     return { li, state, e };
   });
   $('rings').replaceChildren(...rows.map(r => r.li));
+  // The dial scales with its box; --k grows its small labels back to a readable size when it is drawn small.
+  svg.style.setProperty('--k', Math.min(1.8, Math.max(1, DS / widthOf($('dial'), DS))).toFixed(2));
   return { svg, arcs, progress, hand, clock, label, now, today, radii, sw, rows, minute: -1 };
 }
 
@@ -245,6 +262,14 @@ function setMode(mode) {
   if (mode === 'dial') q.delete('view'); else q.set('view', mode);
   history.replaceState(null, '', `?${q}`);
   if (S.data) render();
+}
+
+// The three drawings of one day, at the width they have now.
+function buildViews(d) {
+  fit();
+  const whole = drawWhole(d), lanes = drawLanes(d), dial = drawDial(d);
+  $('whole').replaceChildren(whole.svg); $('lanes').replaceChildren(lanes.svg); $('dial').replaceChildren(dial.svg);
+  S.view = { whole, lanes, dial };
 }
 
 function buildMarks(d) {
@@ -346,9 +371,7 @@ async function loadDay(home, date) {
     onclick: () => { loadDay(home, x.date); },
   }, shortDate(x.date), h('small', {}, kwh(x.kwh * 1000)))));
   revealChecked($('homes')); revealChecked($('days'));
-  const whole = drawWhole(d), lanes = drawLanes(d), dial = drawDial(d);
-  $('whole').replaceChildren(whole.svg); $('lanes').replaceChildren(lanes.svg); $('dial').replaceChildren(dial.svg);
-  S.view = { whole, lanes, dial };
+  buildViews(d);
   buildMarks(d);
   history.replaceState(null, '', `?home=${home}&day=${day.date}${S.mode === 'dial' ? '' : `&view=${S.mode}`}`);
   render();
@@ -372,6 +395,7 @@ async function main() {
   $('whole-day').addEventListener('click', () => { setPlaying(false); seek(DAY); });
   $('speed').addEventListener('change', e => { S.speed = +e.target.value; });
   wireTimeline();
+  onWidthChange([$('whole'), $('dial')], () => { if (S.data) { buildViews(S.data); render(); } });
   document.addEventListener('keydown', e => {
     if (e.target.closest('select, input, button')) return;
     if (e.key === ' ') { e.preventDefault(); setPlaying(!S.playing); }

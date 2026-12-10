@@ -1,0 +1,24 @@
+// <site-footer>: the public footer on the landing page. What the project is, every page, and the full credit.
+//
+//   <site-footer></site-footer>
+
+import { h } from '../lib/dom.js';
+import { VIEWS, brand, credit } from './parts.js';
+
+class SiteFooter extends HTMLElement {
+  connectedCallback() {
+    if (this.drawn) return;
+    this.drawn = true;
+    this.replaceChildren(h('footer', { class: 'site-footer' },
+      h('div', {},
+        brand(),
+        h('p', {}, 'Real readings from 20 UK homes, 2013–2015. No accounts, no tracking, no outside calls.')),
+      ...VIEWS.map(v => h('nav', { 'aria-label': v.label },
+        h('b', {}, v.label),
+        ...v.pages.map(p => h('a', { href: p.href }, p.label)))),
+      h('p', { class: 'site-credit' }, credit(),
+        ' Readings are shown as recorded. The homes are anonymous; no location beyond the Loughborough area is known.')));
+  }
+}
+
+customElements.define('site-footer', SiteFooter);

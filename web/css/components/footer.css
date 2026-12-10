@@ -1,3 +1,21 @@
-/* Page footers: data credit. */
+/* Footers: the public site-footer and the app-footer. */
 .credit { padding: 0 24px 24px; font-size: 12px; color: var(--ink-2); max-width: 110ch; }
 .credit a { color: inherit; }
+
+/* Public footer (landing page): what the project is, every page, the full credit. */
+site-footer { margin-top: 40px; border-top: 1px solid var(--border); }
+.site-footer { display: grid; grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)); gap: 20px 32px; max-width: 1180px; padding: 24px; color: var(--ink-2); }
+.site-footer .brand { color: var(--ink); }
+.site-footer p { margin: 8px 0 0; max-width: 46ch; }
+.site-footer nav { display: flex; flex-direction: column; gap: 6px; }
+.site-footer nav b { color: var(--ink); font-weight: 600; }
+.site-footer nav a { color: inherit; text-decoration: none; }
+.site-footer nav a:hover { color: var(--ink); text-decoration: underline; }
+.site-footer .site-credit { grid-column: 1 / -1; max-width: 110ch; font-size: 12px; }
+.site-footer .site-credit a { color: inherit; }
+@media (max-width: 700px) { .site-footer { grid-template-columns: 1fr 1fr; } .site-footer > div { grid-column: 1 / -1; } }
+
+/* App footer: one quiet line. */
+.app-footer { display: flex; align-items: baseline; gap: 8px 24px; flex-wrap: wrap; justify-content: space-between; margin-top: 8px; padding: 14px 24px 20px; border-top: 1px solid var(--border); font-size: 12px; color: var(--ink-2); }
+.app-footer p { margin: 0; max-width: 120ch; }
+.app-footer a { color: inherit; }

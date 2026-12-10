@@ -1,4 +1,4 @@
-/* Page headers: brand, role switch, homeowner tabs. */
+/* Headers: the public site-header and the app-header, with the brand and the "View as" switch. */
 .top { padding: 20px 24px 8px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px 24px; flex-wrap: wrap; }
 .role-switch { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 9px; background: var(--surface); border: 1px solid var(--border); }
 .role-switch span { color: var(--ink-2); font-size: 12px; padding: 0 8px 0 10px; }
@@ -12,3 +12,30 @@
 .subnav a { color: var(--ink-2); text-decoration: none; padding: 6px 2px; margin-right: 14px; border-bottom: 2px solid transparent; }
 .subnav a:hover { color: var(--ink); }
 .subnav a[aria-current="page"] { color: var(--ink); font-weight: 600; border-bottom-color: var(--ink); }
+
+/* Custom elements draw plain HTML inside themselves (no shadow DOM), so page CSS reaches in. */
+site-header, site-footer, app-header, app-footer { display: block; }
+.brand { display: inline-flex; align-items: center; gap: 9px; font-size: 16px; font-weight: 600; }
+.brand:hover { text-decoration: none; }
+.brand-mark { width: 24px; height: 24px; flex: none; }
+.button { display: inline-block; background: var(--ink); color: var(--surface); border-radius: 8px; padding: 7px 16px; font-weight: 600; text-decoration: none; }
+.button:hover { opacity: 0.88; }
+.button:focus-visible, .brand:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 6px; }
+
+/* Public header (landing page): open, no bar. */
+.site-header { display: flex; align-items: center; gap: 12px 24px; flex-wrap: wrap; padding: 18px 24px; max-width: 1180px; }
+.site-header nav { display: flex; align-items: center; gap: 6px 22px; flex-wrap: wrap; margin-left: auto; }
+.site-header nav a:not(.button) { color: var(--ink-2); text-decoration: none; }
+.site-header nav a:not(.button):hover { color: var(--ink); }
+
+/* App header: a full-width bar, the view's tabs, then the page title. */
+.app-bar { display: flex; align-items: center; gap: 10px 24px; flex-wrap: wrap; padding: 10px 24px; background: var(--surface); border-bottom: 1px solid var(--border); }
+.app-bar .role-switch { margin-left: auto; background: var(--page); }
+app-header.has-tabs .app-bar { border-bottom: 0; }
+.app-tabs { display: flex; gap: 22px; padding: 0 24px; background: var(--surface); border-bottom: 1px solid var(--border); }
+.app-tabs a { color: var(--ink-2); text-decoration: none; padding: 8px 0 9px; margin-bottom: -1px; border-bottom: 2px solid transparent; }
+.app-tabs a:hover { color: var(--ink); }
+.app-tabs a[aria-current="page"] { color: var(--ink); font-weight: 600; border-bottom-color: var(--series-1); }
+.app-tabs a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.page-intro { padding: 18px 24px 12px; }
+.page-intro p { color: var(--ink-2); margin: 4px 0 0; }

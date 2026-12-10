@@ -277,6 +277,7 @@ def appliance_timing(home, appliance):
     peak_year = a["kwh_day"] * (a["peak_share"] or 0) * YEAR
     return {
         "home": home, "appliance": a["name"], "always_on": a["background"],
+        "whole_year_kwh": round(a["kwh_day"] * YEAR, 1),
         "average_day_wh_by_hour": [round(x, 1) for x in by_hour],
         "busiest_hours": [{"hour": f"{h:02d}:00-{(h + 1) % 24:02d}:00", "wh": round(by_hour[h], 1)}
                           for h in sorted(range(24), key=lambda h: -by_hour[h])[:3]],
@@ -285,7 +286,7 @@ def appliance_timing(home, appliance):
             "before 16:00": share(0, PEAK[0]), "16:00-19:00": share(*PEAK), "from 19:00": share(PEAK[1], 24)},
         "per_use_kwh": None if a["background"] or not a["wh_per_run"] else
             dict(zip(["most_from", "typical", "most_to"], [round(x / 1000, 3) for x in a["wh_per_run"]])),
-        "evening_peak": {"hours": "16:00-19:00", "share": a["peak_share"], "kwh_year": round(peak_year, 1)},
+        "evening_peak": {"hours": "16:00-19:00", "share_of_its_energy": a["peak_share"], "kwh_a_year_in_peak": round(peak_year, 1)},
     }
 
 

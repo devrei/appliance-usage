@@ -65,7 +65,7 @@ svg .track { pointer-events: stroke; }
 .history button:focus-visible { outline: var(--focus-ring); }
 .history .time { color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .history .what { font-weight: var(--weight-strong); }
-.history .photo { grid-row: span 2; width: 36px; height: 36px; border-radius: var(--radius-md); background: var(--page); object-fit: cover; }
+.history .photo { grid-row: span 2; width: 36px; height: 36px; }
 .history .meta { grid-column: 3 / span 2; color: var(--ink-2); font-size: var(--text-xs); }
 .badge { font-size: var(--text-2xs); font-weight: var(--weight-strong); color: var(--surface); background: var(--series-1); border-radius: var(--radius-pill); padding: 1px 7px; }
 /* Dial labels without a class (the hours) and the small centre text grow by --k when the dial is drawn small. */

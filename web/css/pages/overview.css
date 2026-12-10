@@ -34,7 +34,7 @@
 .top-apps li + li { border-top: 1px solid var(--grid); }
 .top-apps a { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: var(--space-3); align-items: center; padding: var(--space-3) 0; color: inherit; text-decoration: none; }
 .top-apps a:hover b:first-child { text-decoration: underline; }
-.top-apps .photo { width: 40px; height: 40px; border-radius: var(--radius-md); background: var(--page); object-fit: cover; }
+.top-apps .photo { width: 40px; height: 40px; }
 .top-apps span { display: flex; flex-direction: column; min-width: 0; }
 .top-apps small { color: var(--ink-2); font-size: var(--text-xs); }
 .top-apps .money { font-variant-numeric: tabular-nums; }

@@ -1,0 +1,3 @@
+/* Appliance pictures (js/lib/photos.js): a square, cropped to fill, on the page grey. Each place
+   sets its own size; some round it more or put it on the card colour instead. */
+.photo { object-fit: cover; background: var(--page); border-radius: var(--radius-md); }

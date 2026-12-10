@@ -79,7 +79,7 @@
 .app-tabs.flat { padding: 0; background: none; }
 .spec-clock { width: 100%; max-width: 260px; }
 .photo-size { display: inline-flex; flex-direction: column; align-items: center; gap: var(--space-2); font-size: var(--text-xs); color: var(--ink-2); }
-.photo-size .photo { object-fit: cover; background: var(--surface); }
+.photo-size .photo { background: var(--surface); }
 .photo-size.s96 .photo { width: 96px; height: 96px; border-radius: 24px; }
 .photo-size.s48 .photo { width: 48px; height: 48px; border-radius: var(--radius-md); }
 .photo-size.s28 .photo { width: 28px; height: 28px; border-radius: 50%; }

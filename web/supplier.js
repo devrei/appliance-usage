@@ -145,7 +145,7 @@ function drawHomes(s) {
     el('text', { class: 'lane-name halo', x: x(r.kwh_day) + 8, y: y + 17 }, g).textContent =
       `${r.kwh_day.toFixed(1)} kWh · ${pct(r.peak_share)} in peak`;
     if (REPLAY.includes(r.home)) {
-      const a = el('a', { href: `index.html?home=${r.home}` }, g);
+      const a = el('a', { href: `replay.html?home=${r.home}` }, g);
       el('text', { class: 'replay-link', x: W - R, y: y + 17, 'text-anchor': 'end' }, a).textContent = 'Replay a day ›';
     }
     const hit = el('rect', { x: 0, y, width: W - HR + 150, height: RH, fill: 'transparent' }, g);

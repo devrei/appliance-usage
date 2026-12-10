@@ -5,9 +5,9 @@ import { el, h } from '../lib/dom.js';
 // The app's pages, grouped by who they are for. The first page of a view is where its switch leads.
 export const VIEWS = [
   { key: 'homeowner', label: 'Homeowner', pages: [
+    { key: 'appliances', href: 'appliances.html', label: 'Appliances' },
     { key: 'replay', href: 'replay.html', label: 'Day replay' },
     { key: 'report', href: 'report.html', label: 'Weeks and months' },
-    { key: 'appliances', href: 'appliances.html', label: 'Appliances' },
   ] },
   { key: 'supplier', label: 'Energy supplier', pages: [
     { key: 'supplier', href: 'supplier.html', label: 'When homes use power' },

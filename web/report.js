@@ -165,7 +165,7 @@ function drawApps(p) {
     el('rect', { class: r.rest ? 'bar bg' : r.background ? 'bar bg' : 'bar', x: HL, y: yy + 7, width: Math.max(2, x(r.kwh) - HL), height: RH - 14, rx: 3 }, svg);
     const pc = p.total ? r.kwh / p.total * 100 : 0;
     const share = p.total ? ` · ${pc < 1 ? 'under 1' : Math.round(pc)}%` : '';
-    const runs = r.rest ? '' : r.background ? ' · runs by itself' : r.runs ? ` · ran ${r.runs}× · about ${Math.round(r.kwh * 1000 / r.runs)} Wh a run` : ' · standby only, never switched on';
+    const runs = r.rest ? '' : r.background ? ' · runs by itself' : r.runs ? ` · ran ${r.runs}× · about ${Math.round(r.kwh * 1000 / r.runs)} Wh a run` : ' · no runs found, standby-level power only';
     el('text', { class: 'lane-name', x: x(r.kwh) + 8, y: yy + 19 }, svg).textContent = `${kwh(r.kwh)}${share}${runs}`;
   });
   $('apps-chart').replaceChildren(svg);

@@ -2,14 +2,14 @@
 // (every home's average day), data/report_<home>.json (each recorded day), data/appliances_<home>.json
 // and data/appliance_types.json. Every sentence is worked out from those files.
 
-import { $, el, h, revealChecked } from '../lib/dom.js';
+import { $, el, h } from '../lib/dom.js';
 import { loadData } from '../lib/data.js';
 import { YEAR, applianceHref, kwhYear, perDay, standbyKwhYear } from '../lib/appliance.js';
 import { showTip, hideTip } from '../lib/tooltip.js';
 import { hh, kwh, pct, pounds } from '../lib/format.js';
 import { fmt } from '../lib/dates.js';
 import { niceMax, widthOf, onWidthChange, NARROW } from '../lib/chart.js';
-import { homeButtons } from '../lib/homes.js';
+import { homeButtons, markHome } from '../lib/homes.js';
 import { FULL, MIN_FULL_DAYS, MIN_HOMES, SHIFTABLE } from '../lib/rules.js';
 import { median } from '../lib/stats.js';
 import { photo } from '../lib/photos.js';
@@ -194,8 +194,7 @@ function renderDays() {
 // ---------- page ----------
 
 function render() {
-  for (const b of $('homes').children) b.setAttribute('aria-checked', String(+b.dataset.home === S.home));
-  revealChecked($('homes'));
+  markHome($('homes'), S.home);
   renderSummary();
   renderInsights();
   renderSplit();

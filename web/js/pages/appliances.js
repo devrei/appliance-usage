@@ -2,14 +2,14 @@
 // Plain SVG and DOM, no libraries; reads data/homes.json, data/appliances_<home>.json and
 // data/appliance_types.json (built by usage/appliances.py).
 
-import { $, el, h, revealChecked } from '../lib/dom.js';
+import { $, el, h } from '../lib/dom.js';
 import { loadData } from '../lib/data.js';
 import { kwhYear, perDay, slug, standbyKwhYear } from '../lib/appliance.js';
 import { showTip, hideTip } from '../lib/tooltip.js';
 import { energyWh, hh, kwh, pct, pounds } from '../lib/format.js';
 import { fmt } from '../lib/dates.js';
 import { niceMax, widthOf, onWidthChange, NARROW } from '../lib/chart.js';
-import { homeButtons } from '../lib/homes.js';
+import { homeButtons, markHome } from '../lib/homes.js';
 import { dayClock, dayShape } from '../lib/clock.js';
 import { placeAmongHomes } from '../lib/spectrum.js';
 import { MIN_HOMES, SHIFTABLE } from '../lib/rules.js';
@@ -259,8 +259,7 @@ function drawCompare(a) {
 // ---------- page ----------
 
 function render() {
-  for (const b of $('homes').children) b.setAttribute('aria-checked', String(+b.dataset.home === S.home));
-  revealChecked($('homes'));
+  markHome($('homes'), S.home);
   const a = S.pick && S.data.appliances.find(x => slug(x.name) === S.pick);
   $('list-view').hidden = !!a;
   $('detail-view').hidden = !a;

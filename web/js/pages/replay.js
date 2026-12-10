@@ -6,7 +6,7 @@ import { loadData } from '../lib/data.js';
 import { showTip, hideTip } from '../lib/tooltip.js';
 import { DAY, hm, watts, energyWh, mins } from '../lib/format.js';
 import { longDate, shortDate } from '../lib/dates.js';
-import { homeButtons } from '../lib/homes.js';
+import { homeButtons, markHome } from '../lib/homes.js';
 import { photo } from '../lib/photos.js';
 import { niceMax, svgX, widthOf, onWidthChange, NARROW } from '../lib/chart.js';
 import '../components/app-header.js';
@@ -353,12 +353,12 @@ async function loadDay(home, date) {
   S.home = home; S.day = day.date; S.data = d; S.historyKey = '';
   $('date').textContent = `${longDate(day.date)} · Home ${home}`;
   document.title = `Home ${home} on ${longDate(day.date)} · Appliance Usage`;
-  for (const b of $('homes').children) b.setAttribute('aria-checked', String(+b.dataset.home === home));
+  markHome($('homes'), home);
   $('days').replaceChildren(...info.days.map(x => h('button', {
     role: 'radio', 'aria-checked': String(x.date === day.date),
     onclick: () => { loadDay(home, x.date); },
   }, shortDate(x.date), h('small', {}, energyWh(x.kwh * 1000)))));
-  revealChecked($('homes')); revealChecked($('days'));
+  revealChecked($('days'));
   buildViews(d);
   buildMarks(d);
   history.replaceState(null, '', `?home=${home}&day=${day.date}${S.mode === 'dial' ? '' : `&view=${S.mode}`}`);

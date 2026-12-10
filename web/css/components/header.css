@@ -40,6 +40,6 @@ app-header.has-tabs .app-bar { border-bottom: 0; }
 .app-tabs a[aria-current="page"] { color: var(--ink); font-weight: var(--weight-strong); border-bottom-color: var(--series-1); }
 .app-tabs a:focus-visible { outline-offset: -2px; }
 
-.page-intro { padding: var(--space-4) var(--gutter) var(--space-3); }
-.page-intro p { color: var(--ink-2); margin: var(--space-1) 0 0; max-width: 70ch; }
-@media (min-width: 600px) { .page-intro { padding-top: var(--space-5); } }
+.page-intro { padding: var(--space-6) var(--gutter) var(--space-5); }
+.page-intro p { color: var(--ink-2); margin: var(--space-2) 0 0; max-width: 70ch; }
+@media (min-width: 600px) { .page-intro { padding-top: var(--space-8); padding-bottom: var(--space-6); } }

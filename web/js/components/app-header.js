@@ -15,7 +15,7 @@ class AppHeader extends HTMLElement {
     const current = on => (on ? { 'aria-current': 'page' } : {});
     const intro = takeChildren(this);
 
-    this.replaceChildren(
+    const parts = [
       h('header', { class: 'app-bar' },
         brand(),
         h('nav', { class: 'role-switch', 'aria-label': 'View as' },
@@ -26,7 +26,8 @@ class AppHeader extends HTMLElement {
             ...view.pages.map(p => h('a', { href: p.href, ...current(p === here) }, p.label)))
         : null,
       h('div', { class: 'page-intro' }, h('h1', {}, here.label), ...intro),
-    );
+    ];
+    this.replaceChildren(...parts.filter(Boolean)); // replaceChildren would print a null as text
     this.classList.toggle('has-tabs', view.pages.length > 1);
   }
 }

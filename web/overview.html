@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Appliance Usage · overview</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/pages/overview.css">
+</head>
+<body>
+  <app-header page="overview"><p>One real home at a glance: what it used, what that cost, and what is worth a closer look.</p></app-header>
+
+  <div class="pickers">
+    <div id="homes" class="seg" role="radiogroup" aria-label="Home"></div>
+    <label class="price-input">Electricity price
+      <input id="price" type="number" min="1" max="499" step="0.01" inputmode="decimal" aria-describedby="price-note">
+      <span>p per kWh</span>
+    </label>
+  </div>
+
+  <main class="stack page">
+    <section class="panel summary">
+      <p class="headline" id="headline">Loading…</p>
+      <div class="now">
+        <div class="tile"><small>Average day</small><b id="t-day">–</b><small id="t-day-note"></small></div>
+        <div class="tile"><small>A year</small><b id="t-year">–</b><small id="t-year-note"></small></div>
+        <div class="tile"><small>Among 20 homes</small><b id="t-rank">–</b><small id="t-rank-note"></small></div>
+        <div class="tile"><small>Used at peak time</small><b id="t-peak">–</b><small id="t-peak-note"></small></div>
+      </div>
+    </section>
+
+    <div class="overview-grid">
+      <section class="panel">
+        <h3 class="panel-title">Worth a look</h3>
+        <p class="hint">Found in this home's recordings. Each one opens the page with the detail.</p>
+        <ul id="insights" class="insights"></ul>
+      </section>
+
+      <section class="panel">
+        <h3 class="panel-title">Where the energy goes</h3>
+        <p class="hint" id="split-hint"></p>
+        <div id="split" class="split" aria-hidden="true"></div>
+        <ul id="split-legend" class="split-legend"></ul>
+        <ol id="top-apps" class="top-apps"></ol>
+        <a class="more" href="appliances.html" id="all-apps">See every appliance ›</a>
+      </section>
+    </div>
+
+    <section class="panel">
+      <h3 class="panel-title">Month by month</h3>
+      <p class="hint" id="months-hint">The average day in each month. Click a month to see it day by day.</p>
+      <div id="months-chart"></div>
+    </section>
+
+    <section class="panel">
+      <h3 class="panel-title">Replay a day</h3>
+      <p class="hint">Seven real days from this home, minute by minute.</p>
+      <div id="days" class="chips replay-days"></div>
+    </section>
+
+    <p class="hint" id="price-note"></p>
+  </main>
+
+  <app-footer>
+    Costs apply today's electricity price to use recorded in 2013–2015, and leave out the standing charge.
+  </app-footer>
+
+  <script type="module" src="js/pages/overview.js"></script>
+</body>
+</html>

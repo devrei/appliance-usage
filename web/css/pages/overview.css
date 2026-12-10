@@ -1,0 +1,58 @@
+/* Overview: one home at a glance. Mobile first. */
+
+.summary .headline { margin: 0 0 var(--space-6); font-size: var(--text-md); line-height: var(--leading); max-width: 62ch; }
+@media (min-width: 600px) { .summary .headline { font-size: var(--text-lg); line-height: 1.4; } }
+
+/* Worth a look | Where the energy goes: stacked, side by side from lg. */
+.overview-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: inherit; }
+@media (min-width: 1200px) { .overview-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; } }
+
+/* Findings: each a link card with a small tag. */
+.insights { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.insights a {
+  display: grid; grid-template-columns: minmax(0, 1fr) 12px; gap: var(--space-1) var(--space-3); align-items: center;
+  padding: var(--space-4); color: inherit; text-decoration: none; background: var(--page);
+  border: 1px solid var(--border); border-left: 3px solid var(--series-1); border-radius: var(--radius-md);
+}
+.insights a.good { border-left-color: var(--context); }
+.insights a:hover { border-color: var(--focus); border-left-color: var(--series-1); }
+.insights small { grid-column: 1; font-size: var(--text-xs); font-weight: var(--weight-strong); color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.04em; }
+.insights span:not(.chev) { grid-column: 1; }
+.insights .chev { grid-column: 2; grid-row: 1 / span 2; color: var(--ink-2); font-size: var(--text-lg); }
+
+/* Measured appliances against everything else. */
+.split { display: flex; gap: 2px; height: 14px; border-radius: var(--radius-pill); overflow: hidden; }
+.split i { display: block; height: 100%; background: var(--series-1); }
+.split i.rest { flex: 1; background: var(--context); }
+.split-legend { list-style: none; margin: var(--space-3) 0 var(--space-5); padding: 0; display: grid; gap: var(--space-1); font-size: var(--text-sm); }
+.split-legend li { display: flex; align-items: center; gap: var(--space-2); }
+.split-legend .sw { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.split-legend .sw.measured { background: var(--series-1); }
+.split-legend .sw.rest { background: var(--context); }
+
+.top-apps { list-style: none; margin: 0 0 var(--space-3); padding: 0; }
+.top-apps li + li { border-top: 1px solid var(--grid); }
+.top-apps a { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: var(--space-3); align-items: center; padding: var(--space-3) 0; color: inherit; text-decoration: none; }
+.top-apps a:hover b:first-child { text-decoration: underline; }
+.top-apps .photo { width: 40px; height: 40px; border-radius: var(--radius-md); background: var(--page); object-fit: cover; }
+.top-apps span { display: flex; flex-direction: column; min-width: 0; }
+.top-apps small { color: var(--ink-2); font-size: var(--text-xs); }
+.top-apps .money { font-variant-numeric: tabular-nums; }
+.more { display: inline-flex; align-items: center; min-height: var(--tap); font-weight: var(--weight-strong); color: var(--ink); text-decoration: none; }
+.more:hover { text-decoration: underline; }
+
+/* Months: every bar a link to that month; the highest and lowest in full colour. */
+svg .bar.soft { fill: var(--series-1); opacity: 0.45; }
+svg .month.link { cursor: pointer; }
+svg .month.link:hover .bar { opacity: 1; }
+
+/* Replay days as link chips. */
+.replay-days a {
+  flex: none; display: flex; flex-direction: column; justify-content: center; min-height: var(--tap);
+  padding: var(--space-2) var(--space-3); color: var(--ink); text-decoration: none;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); font-variant-numeric: tabular-nums;
+}
+.replay-days a:hover { border-color: var(--focus); }
+.replay-days small { color: var(--ink-2); font-size: var(--text-xs); }
+
+#price-note { margin-top: 0; }

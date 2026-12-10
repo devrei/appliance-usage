@@ -10,7 +10,7 @@ import { hh, kwh, pct, pounds } from '../lib/format.js';
 import { fmt } from '../lib/dates.js';
 import { niceMax, widthOf, onWidthChange, NARROW } from '../lib/chart.js';
 import { homeButtons } from '../lib/homes.js';
-import { FULL, MIN_FULL_DAYS, MIN_HOMES } from '../lib/rules.js';
+import { FULL, MIN_FULL_DAYS, MIN_HOMES, SHIFTABLE } from '../lib/rules.js';
 import { median } from '../lib/stats.js';
 import { photo } from '../lib/photos.js';
 import { price, setPrice, cost, DEFAULT_P, DEFAULT_SOURCE } from '../lib/price.js';
@@ -19,7 +19,6 @@ import '../components/app-footer.js';
 
 const STANDBY_WORTH = 1; // £ a year below which standby is not worth a mention
 const FAR_ABOVE = 1.5; // times the middle home's use that counts as far above
-const SHIFTABLE = ['Washing machine', 'Washer-dryer', 'Tumble dryer', 'Dishwasher'];
 
 const S = { homes: [], sup: null, kinds: null, home: null, report: null, apps: null };
 

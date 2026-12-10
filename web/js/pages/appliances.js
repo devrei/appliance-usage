@@ -12,7 +12,7 @@ import { niceMax, widthOf, onWidthChange, NARROW } from '../lib/chart.js';
 import { homeButtons } from '../lib/homes.js';
 import { dayClock, dayShape } from '../lib/clock.js';
 import { placeAmongHomes } from '../lib/spectrum.js';
-import { MIN_HOMES } from '../lib/rules.js';
+import { MIN_HOMES, SHIFTABLE } from '../lib/rules.js';
 import { median } from '../lib/stats.js';
 import { photo } from '../lib/photos.js';
 import { price, setPrice, cost, DEFAULT_P, DEFAULT_SOURCE } from '../lib/price.js';
@@ -22,7 +22,6 @@ import '../components/app-footer.js';
 const IDLE_MIN_W = 1; // idle draw below this is not worth a mention
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const WEEKDAYS_LONG = ['Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays', 'Sundays'];
-const SHIFTABLE = ['Washing machine', 'Washer-dryer', 'Tumble dryer', 'Dishwasher'];
 
 const S = { homes: [], home: null, data: null, kinds: null, pick: null };
 

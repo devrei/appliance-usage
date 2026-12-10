@@ -9,3 +9,6 @@ export const MIN_HOMES = 3;
 
 /** Complete days a week or a month needs before it gets an average, a bar or a comparison. */
 export const MIN_FULL_DAYS = { week: 4, month: 10 };
+
+/** Kinds of appliance that can usually start later (a delay timer, or loading them at night). */
+export const SHIFTABLE = ['Washing machine', 'Washer-dryer', 'Tumble dryer', 'Dishwasher'];

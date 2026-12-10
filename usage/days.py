@@ -100,6 +100,26 @@ def read_days(path, wanted):
         yield cur, rows
 
 
+FROZEN = 600  # s; every channel repeating the exact same watts this long is a stuck recording
+
+
+def drop_frozen(rows, min_seconds=FROZEN):
+    """Rows without the stretches where every channel repeats exactly for min_seconds or more.
+
+    A real meter never holds a reading to the watt for long; the cleaned data does
+    when the recording froze. Only the first reading of such a stretch is kept, so
+    the stretch reads as missing data (a gap) everywhere downstream.
+    """
+    out, i = [], 0
+    while i < len(rows):
+        j = i
+        while j + 1 < len(rows) and rows[j + 1][2] == rows[i][2] and rows[j + 1][1] - rows[j][1] <= MAX_GAP:
+            j += 1
+        out.extend(rows[i:j + 1] if rows[j][1] - rows[i][1] < min_seconds else rows[i:i + 1])
+        i = j + 1
+    return out
+
+
 def changes(rows, c):
     """Readings of channel c where the power moved by STEP_W or more; None marks a gap."""
     t_out, w_out = [], []

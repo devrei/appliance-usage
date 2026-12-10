@@ -2,7 +2,12 @@
 
 A real day in a real home, replayed: what was switched on, when, and how much power it used.
 
-Pick one of three homes and one of seven real days. The replay plays the day like a video, from 1 minute to 1 hour per second, with a live clock, the whole home's power, a lane for each monitored appliance, and a history of everything switched on. Nothing is simulated: every reading, time and date comes from the recordings.
+The page has two views of the same real data:
+
+- **Homeowner:** pick one of three homes and one of seven real days. The replay plays the day like a video, from 1 minute to 1 hour per second, with a live clock, a 24-hour dial (or a lane per appliance), the whole home's power, and a history of everything switched on.
+- **Energy supplier:** all 20 homes together. When the average home uses electricity hour by hour (all year, winter or summer), which appliance groups make up the evening peak (16:00–19:00), how much of that peak is washing and drying that could run at another time, and how each home compares.
+
+Nothing is simulated: every reading, time and date comes from the recordings.
 
 Everything runs offline. The Python side uses only the standard library; the page is plain HTML, CSS and JavaScript with no libraries.
 
@@ -15,7 +20,10 @@ python3 -m usage.hourly --src path/to/CLEAN_REFIT_081116
 # 2. Pick a week in each replay home and write the day files (needs data/raw/CLEAN_House{2,19,9}.csv.gz)
 python3 -m usage.days
 
-# 3. View
+# 3. Summarise all 20 homes for the supplier view (needs step 1)
+python3 -m usage.supplier
+
+# 4. View
 python3 -m http.server --directory web 8000   # then open http://localhost:8000
 
 # Tests
@@ -34,12 +42,15 @@ Citation:
 
 > Murray, D., Stankovic, L. & Stankovic, V. An electrical load measurements dataset of United Kingdom households from a two-year longitudinal study. *Scientific Data* 4, 160122 (2017). https://doi.org/10.1038/sdata.2016.122
 
-The raw data is not included in this repository. Changes made to the data: the page files in `web/data/` keep three homes (2, 19 and 9) and seven days each, chosen by `usage.days` as the most complete and active week; each day keeps only the readings where power changed by 5 W or more, plus the on/off periods found in each appliance. Appliance names come from the dataset's readme, without brands or models. These derived files are shared under the same CC BY 4.0 licence. The REFIT authors are not connected with this project and do not endorse it.
+The raw data is not included in this repository. Changes made to the data: the page files in `web/data/` keep three homes (2, 19 and 9) and seven days each, chosen by `usage.days` as the most complete and active week; each day keeps only the readings where power changed by 5 W or more, plus the on/off periods found in each appliance. `web/data/supplier.json` holds, for all 20 homes, average power by hour of day per appliance group and each home's average daily energy, from complete hours only (at least 54 minutes of readings). Appliance names come from the dataset's readme, without brands or models. These derived files are shared under the same CC BY 4.0 licence. The REFIT authors are not connected with this project and do not endorse it.
 
 ## Limits
 
 - Only the appliances the study plugged monitors into are named; everything else (lights, showers, cookers) shows only in the whole-home line.
 - On/off periods are found with a simple rule (15 W above the appliance's standby level), so a few short blips or joined runs are possible.
+- In the supplier view, appliance groups only count monitored plugs, so they are a lower bound; "not on a monitored plug" is the whole-home meter minus the plugs (never below zero). Every home counts the same however long it was recorded.
+- Twenty homes in one area of the UK, recorded 2013–2015, is a small sample: the supplier view shows how this kind of data answers a supplier's questions, not figures for any real customer base.
+- The evening peak, 16:00–19:00, is the "red band" many UK distribution network operators use for their highest charges; bands differ by region and change over time.
 - The homes are anonymous; no location beyond the Loughborough area is known, so there is no map.
 
 ## Licence

@@ -7,6 +7,7 @@ export const VIEWS = [
   { key: 'homeowner', label: 'Homeowner', pages: [
     { key: 'replay', href: 'replay.html', label: 'Day replay' },
     { key: 'report', href: 'report.html', label: 'Weeks and months' },
+    { key: 'appliances', href: 'appliances.html', label: 'Appliances' },
   ] },
   { key: 'supplier', label: 'Energy supplier', pages: [
     { key: 'supplier', href: 'supplier.html', label: 'When homes use power' },

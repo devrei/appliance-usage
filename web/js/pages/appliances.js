@@ -15,7 +15,7 @@ import { placeAmongHomes } from '../lib/spectrum.js';
 import { MIN_HOMES, SHIFTABLE } from '../lib/rules.js';
 import { median } from '../lib/stats.js';
 import { photo } from '../lib/photos.js';
-import { price, setPrice, cost, DEFAULT_P, DEFAULT_SOURCE } from '../lib/price.js';
+import { cost, priceNote, wirePriceInput } from '../lib/price.js';
 import '../components/app-header.js';
 import '../components/app-footer.js';
 
@@ -267,10 +267,7 @@ function render() {
   $('back').href = `?home=${S.home}`;
   document.title = a ? `${a.name} in home ${S.home} · Appliance Usage` : `Home ${S.home}'s appliances and what they cost · Appliance Usage`;
   if (a) renderDetail(a); else renderList();
-  const p = price();
-  $('price-note').textContent = p === DEFAULT_P
-    ? `Costs use ${DEFAULT_P}p per kWh: ${DEFAULT_SOURCE}. Change it to your own rate above; it stays in this browser.`
-    : `Costs use your price of ${p}p per kWh. Clear the box to go back to ${DEFAULT_P}p (${DEFAULT_SOURCE}).`;
+  $('price-note').textContent = priceNote();
 }
 
 async function loadHome(home, pick = null) {
@@ -290,9 +287,7 @@ async function main() {
   // A new home opens on its list of appliances.
   $('homes').replaceChildren(...homeButtons(S.homes, home => loadHome(home)));
 
-  const input = $('price');
-  input.value = price();
-  input.addEventListener('change', () => { setPrice(parseFloat(input.value)); input.value = price(); render(); });
+  wirePriceInput($('price'), render);
 
   // Opening an appliance or going back to the list changes the address, so Back in the browser works.
   document.addEventListener('click', e => {

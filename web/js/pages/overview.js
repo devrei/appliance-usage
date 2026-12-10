@@ -13,7 +13,7 @@ import { homeButtons } from '../lib/homes.js';
 import { FULL, MIN_FULL_DAYS, MIN_HOMES, SHIFTABLE } from '../lib/rules.js';
 import { median } from '../lib/stats.js';
 import { photo } from '../lib/photos.js';
-import { price, setPrice, cost, DEFAULT_P, DEFAULT_SOURCE } from '../lib/price.js';
+import { price, cost, priceNote, wirePriceInput } from '../lib/price.js';
 import '../components/app-header.js';
 import '../components/app-footer.js';
 
@@ -201,10 +201,7 @@ function render() {
   renderSplit();
   drawMonths();
   renderDays();
-  const p = price();
-  $('price-note').textContent = p === DEFAULT_P
-    ? `Costs use ${DEFAULT_P}p per kWh: ${DEFAULT_SOURCE}. Change it to your own rate above; it stays in this browser.`
-    : `Costs use your price of ${p}p per kWh. Clear the box to go back to ${DEFAULT_P}p (${DEFAULT_SOURCE}).`;
+  $('price-note').textContent = priceNote();
 }
 
 async function loadHome(home) {
@@ -221,9 +218,7 @@ async function loadHome(home) {
 async function main() {
   [S.homes, S.sup, S.kinds] = await Promise.all(['homes.json', 'supplier.json', 'appliance_types.json'].map(loadData));
   $('homes').replaceChildren(...homeButtons(S.homes, loadHome));
-  const input = $('price');
-  input.value = price();
-  input.addEventListener('change', () => { setPrice(parseFloat(input.value)); input.value = price(); render(); });
+  wirePriceInput($('price'), render);
   onWidthChange([$('months-chart')], () => { if (S.report) drawMonths(); });
   const home = +new URLSearchParams(location.search).get('home');
   await loadHome(S.homes.some(x => x.home === home) ? home : S.homes[0].home);

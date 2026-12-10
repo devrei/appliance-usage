@@ -148,6 +148,7 @@ async function applianceTiming(args, env) {
   const peakYear = a.kwh_day * (a.peak_share ?? 0) * YEAR;
   return {
     home: h.home, appliance: a.name, always_on: a.background,
+    whole_year: { kwh: r1(a.kwh_day * YEAR), cost_gbp: pounds(a.kwh_day * YEAR, env.price) },
     average_day_wh_by_hour: byHour.map(r1),
     busiest_hours: busiest,
     kwh_by_weekday: Object.fromEntries(a.week.map((row, i) => [WEEKDAYS[i], r3(row.reduce((t, v) => t + (v ?? 0), 0) / 1000)])),
@@ -160,7 +161,7 @@ async function applianceTiming(args, env) {
       'from 19:00': r2(a.starts.slice(19).reduce((t, n) => t + n, 0) / starts),
     },
     per_use_kwh: a.background || !a.wh_per_run ? null : { typical: r3(a.wh_per_run[1] / 1000), most_from: r3(a.wh_per_run[0] / 1000), most_to: r3(a.wh_per_run[2] / 1000) },
-    evening_peak: { hours: '16:00-19:00', share: a.peak_share, kwh_year: r1(peakYear), cost_year_gbp: pounds(peakYear, env.price) },
+    evening_peak: { hours: '16:00-19:00', share_of_its_energy: a.peak_share, kwh_a_year_in_peak: r1(peakYear), cost_a_year_in_peak_gbp: pounds(peakYear, env.price) },
     price_p: env.price,
   };
 }

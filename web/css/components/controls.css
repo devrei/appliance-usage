@@ -40,3 +40,12 @@
   .stepper b { flex: none; min-width: 190px; }
   .stepper button { width: 36px; height: 36px; }
 }
+
+/* Electricity price box, beside the home picker (Overview and Appliances). */
+.price-input { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--ink-2); }
+.price-input input {
+  width: 6.5em; min-height: var(--tap); padding: 0 var(--space-2);
+  font: inherit; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--border); border-radius: var(--radius-sm); font-variant-numeric: tabular-nums;
+}
+.price-input input:focus-visible { outline: var(--focus-ring); outline-offset: 1px; }

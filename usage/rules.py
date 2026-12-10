@@ -5,3 +5,4 @@ web/js/lib/rules.js holds the same values for the pages.
 
 FULL = 0.9  # a day with at least this share of it recorded counts as complete; averages use complete days only
 MIN_HOMES = 3  # fewer homes than this with a kind of appliance and comparing across homes says nothing
+MIN_FULL_DAYS = {"week": 4, "month": 10}  # complete days a week or a month needs before it is averaged or ranked

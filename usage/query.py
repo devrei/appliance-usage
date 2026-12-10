@@ -15,7 +15,7 @@ from datetime import date, timedelta
 from functools import lru_cache
 from pathlib import Path
 
-from .rules import FULL, MIN_HOMES
+from .rules import FULL, MIN_FULL_DAYS, MIN_HOMES
 
 DATA = Path(__file__).resolve().parents[1] / "web" / "data"
 
@@ -184,7 +184,9 @@ def rank_periods(home, period, appliance=None, order="most", top=5):
     if order not in ("most", "least"):
         raise QueryError("order must be 'most' or 'least'")
     top = max(1, min(int(top), 20))
-    need = 4 if period == "week" else 20
+    if period not in MIN_FULL_DAYS:
+        raise QueryError(f"period must be 'week' or 'month', not {period!r}")
+    need = MIN_FULL_DAYS[period]
     seen, ranked = set(), []
     for key in sorted(days):
         first, last = period_bounds(period, key)

@@ -3,7 +3,7 @@
 
 import { $, el, h, revealChecked } from '../lib/dom.js';
 import { showTip, hideTip } from '../lib/tooltip.js';
-import { kwh } from '../lib/format.js';
+import { energyWh, kwh } from '../lib/format.js';
 import { toDate, iso, addDays, fmt } from '../lib/dates.js';
 import { homeButtons } from '../lib/homes.js';
 import { niceMax, widthOf, onWidthChange, NARROW } from '../lib/chart.js';
@@ -56,16 +56,16 @@ function renderTiles(p, before) {
   const name = periodName();
   $('t-total-label').textContent = `Used this ${name}`;
   $('t-total').textContent = p.recorded.length ? kwh(p.total) : '–';
-  $('t-total-note').textContent = `${p.full.length} of ${p.days.length} days fully recorded`;
+  $('t-total-note').textContent = `${p.full.length} of ${p.days.length} days recorded in full`;
   $('t-avg').textContent = p.avg != null ? kwh(p.avg) : '–';
   $('t-change-label').textContent = `Compared with the ${name} before`;
   if (p.avg != null && before.avg != null) {
     const ch = p.avg / before.avg - 1;
     $('t-change').textContent = Math.abs(ch) < 0.03 ? 'About the same' : `${ch > 0 ? '+' : '−'}${Math.round(Math.abs(ch) * 100)}%`;
-    $('t-change-note').textContent = `average day ${kwh(p.avg)} vs ${kwh(before.avg)}`;
+    $('t-change-note').textContent = `${kwh(p.avg)} a day, against ${kwh(before.avg)}`;
   } else {
     $('t-change').textContent = '–';
-    $('t-change-note').textContent = `not enough recorded days to compare`;
+    $('t-change-note').textContent = `too few days recorded in full to compare`;
   }
   $('t-top').textContent = p.top ? fmt(p.top.date, { weekday: 'short', day: 'numeric', month: 'short' }) : '–';
   $('t-top-note').textContent = p.top ? kwh(p.top.rec[2]) : '';
@@ -130,7 +130,7 @@ function drawApps(p) {
     const yy = top + i * RH;
     const pc = p.total ? r.kwh / p.total * 100 : 0;
     const share = p.total ? ` · ${pc < 1 ? 'under 1' : Math.round(pc)}%` : '';
-    const runs = r.rest ? '' : r.background ? 'runs by itself' : r.runs ? `ran ${r.runs}× · about ${Math.round(r.kwh * 1000 / r.runs)} Wh a run` : 'no runs found, standby-level power only';
+    const runs = r.rest ? '' : r.background ? 'always on' : r.runs ? `used ${r.runs} ${r.runs === 1 ? 'time' : 'times'} · ${energyWh(r.kwh * 1000 / r.runs)} a use` : 'not used, only on standby';
     const cls = r.rest || r.background ? 'bar bg' : 'bar';
     if (narrow) {
       el('text', { class: 'lane-name', x: 0, y: yy + 14 }, svg).textContent = r.name;

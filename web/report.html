@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="css/pages/report.css">
 </head>
 <body>
-  <app-header page="report"><p>A real home's weeks and months: how much it used, on which days, and on what.</p></app-header>
+  <app-header page="report"><p>How much a real home used each week or month, on which days, and on what.</p></app-header>
 
   <div class="pickers">
     <div id="homes" class="seg" role="radiogroup" aria-label="Home"></div>
@@ -27,7 +27,7 @@
     <section class="panel">
       <div class="now">
         <div class="tile"><small id="t-total-label">Used this week</small><b id="t-total">–</b><small id="t-total-note"></small></div>
-        <div class="tile"><small>Average day</small><b id="t-avg">–</b><small>on fully recorded days</small></div>
+        <div class="tile"><small>Average day</small><b id="t-avg">–</b><small>on days recorded in full</small></div>
         <div class="tile"><small id="t-change-label">Compared with the week before</small><b id="t-change">–</b><small id="t-change-note"></small></div>
         <div class="tile"><small>Busiest day</small><b id="t-top">–</b><small id="t-top-note"></small></div>
       </div>
@@ -35,13 +35,13 @@
 
     <section class="panel">
       <h3 class="panel-title">Each day</h3>
-      <p class="hint">Energy the whole home used each day. Grey days were only partly recorded, so they read low and are left out of the average. A dot under a day means you can replay it; click the day to open it.</p>
+      <p class="hint">What the whole home used each day. Grey days have gaps in the recording, so they are left out of the average. Days with a dot can be replayed: click one to open it.</p>
       <div id="days-chart"></div>
     </section>
 
     <section class="panel">
       <h3 class="panel-title">What used it</h3>
-      <p class="hint">Each monitored appliance's share of the period, with how many times it ran. Everything else is what the meter saw beyond the monitored plugs: lights, cooker, shower and the rest.</p>
+      <p class="hint">Each measured appliance's share, and how often it was used. Everything else is the rest of the home: lights, cooker, shower and so on.</p>
       <div id="apps-chart"></div>
     </section>
   </main>

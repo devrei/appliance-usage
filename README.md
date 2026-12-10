@@ -33,6 +33,42 @@ python3 -m http.server --directory web 8000   # then open http://localhost:8000
 python3 -m unittest discover -s tests -t .
 ```
 
+## Ask an AI assistant (MCP server)
+
+`usage/mcp_server.py` is a small [Model Context Protocol](https://modelcontextprotocol.io) server, so an assistant such as Claude can answer questions about the homes by calling tools on the real data. It uses only the Python standard library, runs on your machine (the assistant starts it; nothing is hosted), and reads the committed files in `web/data`, so it works right after cloning.
+
+| Tool | What it answers |
+|---|---|
+| `list_homes` | Which homes exist, what each had monitored, which days have detail |
+| `get_day` | One day of one home: kWh, how much was recorded, each appliance's kWh and runs (with run times on replay days) |
+| `get_period` | A week or month, compared with the one before |
+| `rank_periods` | Weeks or months ranked by the average complete day, for the whole home or one appliance |
+| `appliance_usage` | One appliance between two dates: kWh, runs, Wh per run, busiest days |
+| `all_homes_by_hour` | The average home's power by hour across all 20 homes, by appliance group |
+| `compare_homes` | All 20 homes side by side, with each one's share in the evening peak |
+
+**Claude Code:** open this folder; the project's `.mcp.json` offers the server (approve it when asked). Or add it yourself from this folder:
+
+```sh
+claude mcp add appliance-usage -- python3 -m usage.mcp_server
+```
+
+**Claude Desktop:** add this to its `claude_desktop_config.json`, with the path to your copy:
+
+```json
+{
+  "mcpServers": {
+    "appliance-usage": {
+      "command": "python3",
+      "args": ["-m", "usage.mcp_server"],
+      "env": { "PYTHONPATH": "/path/to/appliance-usage" }
+    }
+  }
+}
+```
+
+Then ask, for example, "Which week did home 9 use its electric heater most?" [docs/mcp-example.md](docs/mcp-example.md) shows two real sessions. The server tells the assistant to state only numbers a tool returned and to mention days that were only partly recorded.
+
 ## Data
 
 This project uses **REFIT: Electrical Load Measurements (cleaned)**: whole-home and individual appliance power, read about every 8 seconds, in 20 homes in the Loughborough area (UK) between 2013 and 2015.

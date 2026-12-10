@@ -4,7 +4,8 @@
 //
 // env: { load(file) -> Promise<parsed JSON from web/data>, price: pence per kWh }.
 
-import { YEAR, standbyKwhYear } from '../appliance.js';
+import { YEAR, dayShape, standbyKwhYear } from '../appliance.js';
+import { hh, hm } from '../format.js';
 import { FULL, MIN_HOMES } from '../rules.js';
 import { median } from '../stats.js';
 
@@ -14,8 +15,6 @@ const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 const r1 = x => Math.round(x * 10) / 10;
 const r2 = x => Math.round(x * 100) / 100;
 const r3 = x => Math.round(x * 1000) / 1000;
-const hh = h => `${String(h % 24).padStart(2, '0')}:00`;
-const clock = s => `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor(s % 3600 / 60)).padStart(2, '0')}`;
 const pounds = (kwh, p) => r2(kwh * p / 100);
 const weekday = d => WEEKDAYS[(new Date(`${d}T00:00:00Z`).getUTCDay() + 6) % 7];
 
@@ -144,7 +143,7 @@ async function applianceTiming(args, env) {
   const h = await homeOf(args, env);
   const data = await env.load(`appliances_${h.home}.json`);
   const a = findAppliance(args.appliance, data.appliances);
-  const byHour = Array.from({ length: 24 }, (_, hr) => a.week.reduce((t, row) => t + (row[hr] ?? 0), 0) / 7);
+  const byHour = dayShape(a);
   const busiest = byHour.map((wh, hr) => ({ hour: `${hh(hr)}-${hh(hr + 1)}`, wh: r1(wh) })).sort((x, y) => y.wh - x.wh).slice(0, 3);
   const starts = a.starts.reduce((t, n) => t + n, 0);
   const peakYear = a.kwh_day * (a.peak_share ?? 0) * YEAR;
@@ -228,7 +227,7 @@ async function getDay(args, env) {
     const d = await env.load(replay.file);
     for (const a of out.appliances) {
       const src = d.appliances.find(x => x.name === a.name);
-      if (src && !src.background) a.each_use = src.events.map(e => ({ start: clock(e.start), minutes: Math.max(1, Math.round((e.end - e.start) / 60)), wh: e.wh }));
+      if (src && !src.background) a.each_use = src.events.map(e => ({ start: hm(e.start), minutes: Math.max(1, Math.round((e.end - e.start) / 60)), wh: e.wh }));
     }
     out.note = 'A replay day: each use is listed with its start time (local clock), length and energy.';
   } else if (!out.complete) out.note = 'Less than 90% of this day was recorded, so its totals are too low.';

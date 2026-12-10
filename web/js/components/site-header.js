@@ -11,10 +11,10 @@ class SiteHeader extends HTMLElement {
     this.drawn = true;
     this.replaceChildren(h('header', { class: 'site-header' },
       brand(),
-      h('nav', { 'aria-label': 'On this page' },
-        h('a', { href: '#views' }, 'The views'),
-        h('a', { href: '#data' }, 'The data'),
-        h('a', { href: '#built' }, 'How it is built'),
+      h('nav', { 'aria-label': 'Site' },
+        h('a', { href: 'index.html#views' }, 'The views'),
+        h('a', { href: 'index.html#data' }, 'The data'),
+        h('a', { href: 'index.html#built' }, 'How it is built'),
         h('a', { class: 'button', href: 'replay.html' }, 'Open the app'))));
   }
 }

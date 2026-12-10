@@ -1,5 +1,7 @@
 /* Page defaults: box model, body text, headings, form controls, focus. */
 * { box-sizing: border-box; }
+/* The hidden attribute wins over any display a class sets. */
+[hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body { margin: 0; background: var(--page); color: var(--ink); font: var(--text-base)/var(--leading) var(--font); }
 h1 { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-strong); line-height: var(--leading-tight); }

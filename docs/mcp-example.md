@@ -4,8 +4,9 @@ Two real sessions with Claude Code (version 2.1.340), recorded on 10 December 20
 project's MCP tools. The questions, tool calls and answers below are copied from the session logs; the
 tool results are left out to keep this short (call the same tools to see them).
 
-The second session ran before frozen readings were removed from the all-homes data, so the same
-question now gives slightly different figures, and the tool no longer adds the frozen-readings caveat.
+Both sessions ran before two later data fixes, so the same questions now give slightly different figures:
+frozen readings were removed from the all-homes data (the tool no longer adds that caveat), and the short
+blips after a washing or dishwasher programme no longer count as runs (session 1's 19 dishwasher runs are now 9).
 
 Started with:
 

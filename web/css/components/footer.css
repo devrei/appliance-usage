@@ -13,7 +13,7 @@ site-footer { margin-top: var(--space-10); border-top: 1px solid var(--border); 
 .site-footer .site-credit { max-width: 110ch; font-size: var(--text-xs); }
 .site-footer .site-credit a { color: inherit; }
 @media (min-width: 900px) {
-  .site-footer { grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)); }
+  .site-footer { grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); }
   .site-footer > div { grid-column: auto; }
 }
 

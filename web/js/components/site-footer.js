@@ -16,6 +16,10 @@ class SiteFooter extends HTMLElement {
       ...VIEWS.map(v => h('nav', { 'aria-label': v.label },
         h('b', {}, v.label),
         ...v.pages.map(p => h('a', { href: p.href }, p.label)))),
+      h('nav', { 'aria-label': 'Project' },
+        h('b', {}, 'Project'),
+        h('a', { href: 'index.html' }, 'About'),
+        h('a', { href: 'design.html' }, 'Design system')),
       h('p', { class: 'site-credit' }, credit(),
         ' Readings are shown as recorded. The homes are anonymous; no location beyond the Loughborough area is known.')));
   }

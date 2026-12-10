@@ -21,10 +21,12 @@ from .homes import APPLIANCES, REPLAY_HOMES
 
 
 def day_summary(rows, names):
-    """(share of the day recorded, whole-home kWh, [kWh per appliance], [runs per appliance or None]).
+    """(share recorded, whole-home kWh, [kWh per appliance], [runs or None], [kWh in those runs or None]).
 
     names lists the home's named appliances with their plug number: [(plug, name)].
     Runs are counted only for appliances people switch on; background ones get None.
+    An appliance's kWh includes its standby; the last list holds only the energy of its
+    runs, so "energy per use" is runs' kWh / runs and is not inflated by standby.
     """
     secs = 0.0
     wh = [0.0] * 10
@@ -35,16 +37,17 @@ def day_summary(rows, names):
             for c in range(10):
                 wh[c] += a[2][c] * dt / 3600
     kwh = [round(wh[c] / 1000, 3) for c, _ in names]
-    runs = [None if is_background(n) else len(events(rows, c, n)) for c, n in names]
-    return round(secs / 86400, 3), round(wh[0] / 1000, 3), kwh, runs
+    found = [None if is_background(n) else events(rows, c, n) for c, n in names]
+    runs = [None if e is None else len(e) for e in found]
+    run_kwh = [None if e is None else round(sum(r["wh"] for r in e) / 1000, 3) for e in found]
+    return round(secs / 86400, 3), round(wh[0] / 1000, 3), kwh, runs, run_kwh
 
 
 def build(home, raw, out):
     names = [(c, n) for c, n in enumerate(APPLIANCES[home], 1) if n]
     days = []
     for day, rows in read_days(Path(raw) / f"CLEAN_House{home}.csv.gz", None):
-        cov, kwh, apps, runs = day_summary(drop_frozen(rows), names)
-        days.append([day, cov, kwh, apps, runs])
+        days.append([day, *day_summary(drop_frozen(rows), names)])
     payload = {
         "home": home,
         "appliances": [{"name": n, "background": is_background(n)} for _, n in names],

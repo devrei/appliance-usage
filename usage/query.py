@@ -41,9 +41,15 @@ def _report(home):
     r = _json(f"report_{home}.json")
     names = [a["name"] for a in r["appliances"]]
     days = {}
-    for d, cov, kwh, apps, runs in r["days"]:
-        days[d] = {"date": d, "recorded_share": cov, "complete": cov >= FULL, "kwh": kwh, "apps": apps, "runs": runs}
+    for d, cov, kwh, apps, runs, run_kwh in r["days"]:
+        days[d] = {"date": d, "recorded_share": cov, "complete": cov >= FULL, "kwh": kwh, "apps": apps,
+                   "runs": runs, "run_kwh": run_kwh}
     return names, [a["background"] for a in r["appliances"]], days
+
+
+def _per_run(rows, i, runs):
+    """Average Wh of appliance i's runs over these days: the runs' own energy, without standby."""
+    return round(sum(r["run_kwh"][i] for r in rows) * 1000 / runs) if runs else None
 
 
 def _day(value, what="date"):
@@ -94,7 +100,7 @@ def _summarise(home, first, last):
         kwh = sum(r["apps"][i] for r in recorded)
         runs = None if background[i] else sum(r["runs"][i] for r in recorded)
         apps.append({"name": n, "kwh": round(kwh, 2), "runs": runs, "background": background[i],
-                     "wh_per_run": round(kwh * 1000 / runs) if runs else None})
+                     "wh_per_run": _per_run(recorded, i, runs)})
     total = sum(r["kwh"] for r in recorded)
     return {
         "first": first.isoformat(), "last": last.isoformat(),
@@ -210,7 +216,7 @@ def appliance_usage(home, appliance, first, last):
     return {
         "home": home, "appliance": names[i], "first": a.isoformat(), "last": b.isoformat(),
         "recorded_days": len(rows), "kwh": round(kwh, 2), "runs": runs,
-        "wh_per_run": round(kwh * 1000 / runs) if runs else None,
+        "wh_per_run": _per_run(rows, i, runs),
         "days_used": sum(1 for r in rows if (r["runs"][i] or 0) > 0) if runs is not None else None,
         "busiest_days": [{"date": r["date"], "kwh": r["apps"][i], "runs": r["runs"][i]} for r in busiest if r["apps"][i] > 0],
     }

@@ -18,19 +18,32 @@ def kettle_twice(t):
 
 class DaySummaryTest(unittest.TestCase):
     def test_full_day_of_steady_power(self):
-        cov, kwh, apps, runs = day_summary(rows(lambda t: [500, 100, 0] + [0] * 7), NAMES)
+        cov, kwh, apps, runs, _ = day_summary(rows(lambda t: [500, 100, 0] + [0] * 7), NAMES)
         self.assertAlmostEqual(cov, 1, places=2)
         self.assertAlmostEqual(kwh, 12, places=1)
         self.assertAlmostEqual(apps[0], 2.4, places=1)
         self.assertEqual(apps[1], 0)
 
     def test_runs_are_counted_but_not_for_background(self):
-        _, _, apps, runs = day_summary(rows(kettle_twice), NAMES)
+        _, _, apps, runs, run_kwh = day_summary(rows(kettle_twice), NAMES)
         self.assertEqual(runs, [None, 2])
         self.assertAlmostEqual(apps[1], 2 * 2000 * 180 / 3600 / 1000, places=2)  # 0.2 kWh
 
+    def test_energy_per_use_leaves_out_standby(self):
+        # A kettle base that draws 20 W all day: its day total includes 0.48 kWh of standby,
+        # but the energy of its two uses is only the two 3-minute boils.
+        def with_standby(t):
+            p = kettle_twice(t)
+            p[2] += 20
+            return p
+        _, _, apps, runs, run_kwh = day_summary(rows(with_standby), NAMES)
+        self.assertEqual(runs[1], 2)
+        self.assertAlmostEqual(apps[1], 0.2 + 20 * 24 / 1000, places=2)
+        self.assertAlmostEqual(run_kwh[1], 2 * 2020 * 180 / 3600 / 1000, places=2)
+        self.assertIsNone(run_kwh[0])  # the fridge runs by itself: no uses
+
     def test_gaps_lower_the_coverage(self):
         half = [r for r in rows(lambda t: [500] + [0] * 9) if r[0] < 43200]
-        cov, kwh, _, _ = day_summary(half, NAMES)
+        cov, kwh, _, _, _ = day_summary(half, NAMES)
         self.assertAlmostEqual(cov, 0.5, places=2)
         self.assertAlmostEqual(kwh, 6, places=1)

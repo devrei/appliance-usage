@@ -38,10 +38,11 @@ function summarise(start) {
   const recorded = days.filter(d => d.rec);
   const full = recorded.filter(d => d.rec[1] >= FULL);
   const n = S.data.appliances.length;
-  const apps = Array.from({ length: n }, () => ({ kwh: 0, runs: 0 }));
+  const apps = Array.from({ length: n }, () => ({ kwh: 0, runs: 0, runKwh: 0 }));
   for (const { rec } of recorded) {
     rec[3].forEach((x, i) => { apps[i].kwh += x; });
     rec[4].forEach((x, i) => { if (x != null) apps[i].runs += x; });
+    rec[5].forEach((x, i) => { if (x != null) apps[i].runKwh += x; });
   }
   const total = recorded.reduce((t, d) => t + d.rec[2], 0);
   return {
@@ -131,7 +132,7 @@ function drawApps(p) {
     const yy = top + i * RH;
     const pc = p.total ? r.kwh / p.total * 100 : 0;
     const share = p.total ? ` · ${pc < 1 ? 'under 1' : Math.round(pc)}%` : '';
-    const runs = r.rest ? '' : r.background ? 'always on' : r.runs ? `used ${r.runs} ${r.runs === 1 ? 'time' : 'times'} · ${energyWh(r.kwh * 1000 / r.runs)} a use` : 'not used, only on standby';
+    const runs = r.rest ? '' : r.background ? 'always on' : r.runs ? `used ${r.runs} ${r.runs === 1 ? 'time' : 'times'} · ${energyWh(r.runKwh * 1000 / r.runs)} a use` : 'not used, only on standby';
     const cls = r.rest || r.background ? 'bar bg' : 'bar';
     if (narrow) {
       el('text', { class: 'lane-name', x: 0, y: yy + 14 }, svg).textContent = r.name;

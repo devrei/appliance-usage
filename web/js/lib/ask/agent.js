@@ -25,6 +25,8 @@ export function systemPrompt(place, price) {
     '- Get every number from a tool. Never answer from memory or estimate; if the tools cannot answer, say so plainly.',
     '- When the question says "this", "here" or "my", it means what the visitor is looking at, above.',
     `- Money is in pounds at the visitor's price of ${price}p per kWh, leaving out the standing charge. Say so when you give a cost.`,
+    '- That price is the same at every hour, so moving a use to another time does not change its cost here or the energy it uses.',
+    '  Peak time (16:00-19:00) matters because the grid is busiest then; it would only save money on a tariff that charges more at peak, which these pages do not model.',
     '- The recordings are from 2013-2015; say "used", not "uses", for what happened then.',
     '- Answer in 2 to 4 short, plain sentences. No tables, lists or markdown.',
   ].join('\n');

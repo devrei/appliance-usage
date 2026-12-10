@@ -1,48 +1,16 @@
 // Appliance Usage, energy supplier view: all 20 REFIT homes, averaged by hour of day.
 // Plain SVG and DOM, no libraries; reads data/supplier.json (built by usage/supplier.py).
 
-const NS = 'http://www.w3.org/2000/svg';
+import { $, el, h } from '../lib/dom.js';
+import { showTip, hideTip } from '../lib/tooltip.js';
+import { hh, watts, pct } from '../lib/format.js';
+import { niceMax } from '../lib/chart.js';
 
-// Bottom to top on the stacked chart. Colours are --g-<key> in style.css.
+// Bottom to top on the stacked chart. Colours are --g-<key> in css/tokens.css.
 const STACK = ['cold', 'screens', 'washing', 'cooking', 'heating', 'other', 'unmonitored'];
 
 const S = { data: null, season: 'all' };
 
-// ---------- helpers ----------
-
-function el(tag, attrs = {}, parent) {
-  const n = document.createElementNS(NS, tag);
-  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
-  if (parent) parent.appendChild(n);
-  return n;
-}
-function h(tag, attrs = {}, ...kids) {
-  const n = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) {
-    if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
-    else n.setAttribute(k, v);
-  }
-  for (const k of kids) if (k != null) n.append(k);
-  return n;
-}
-const $ = id => document.getElementById(id);
-const hh = hr => `${String(hr % 24).padStart(2, '0')}:00`;
-const watts = w => w >= 1000 ? `${(w / 1000).toFixed(2)} kW` : `${Math.round(w)} W`;
-const pct = x => `${Math.round(x * 100)}%`;
-
-const tip = $('tooltip');
-function showTip(evt, html) {
-  tip.innerHTML = html; tip.hidden = false;
-  const w = tip.offsetWidth;
-  tip.style.left = `${Math.min(innerWidth - w - 8, Math.max(8, evt.clientX - w / 2))}px`;
-  tip.style.top = `${evt.clientY - tip.offsetHeight - 14}px`;
-}
-function hideTip() { tip.hidden = true; }
-function niceMax(v) {
-  const mag = 10 ** Math.floor(Math.log10(v || 1));
-  for (const m of [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (m * mag >= v) return m * mag;
-  return 10 * mag;
-}
 const groupName = key => S.data.groups.find(g => g.key === key).name;
 
 // ---------- headline numbers ----------

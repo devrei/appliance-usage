@@ -2,10 +2,18 @@
 
 What each appliance in a real home costs, when it runs and how it compares with other homes, from power readings taken every 8 seconds.
 
+![The Appliances page: Home 2's monitored appliances ranked by yearly cost, with a strip of when each runs](docs/screenshots/appliances.png)
+
 A landing page explains the app and leads to two views of the same real data:
 
 - **Homeowner** (`appliances.html`, where the app opens): every monitored appliance, ranked by what it costs in a year at an electricity price you can change (33p per kWh until you do, about Ofgem's 2027 cap rate). Each opens its own page: uses a week and energy per use, idle draw, a weekday-by-hour heatmap of when it runs, its average day week by week, and how it compares with the same kind of appliance in the other REFIT homes. In the **day replay** (`replay.html`), pick one of three homes and one of seven real days. The day opens whole: a 24-hour dial (or a lane per appliance), the whole home's power, and a history of everything switched on, with pictures of the appliances. Play replays it like a video, from 1 minute to 1 hour per second, with a live clock. The **weeks and months** report (`report.html`) looks back over each home's 15 to 20 recorded months: energy per day, the average day compared with the period before, and what each appliance used and how many times it ran.
 - **Energy supplier** (`supplier.html`): all 20 homes together. When the average home uses electricity hour by hour (all year, winter or summer), which appliance groups make up the evening peak (16:00–19:00), how much of that peak is washing and drying that could run at another time, and how each home compares.
+
+| One appliance | Day replay |
+|---|---|
+| ![Home 2's dishwasher: £167 a year, a weekday-by-hour heatmap, week by week, and other homes' dishwashers](docs/screenshots/appliance-detail.png) | ![Home 2 on Friday 9 January 2015 on a 24-hour dial, with a history of everything switched on](docs/screenshots/replay.png) |
+| **Energy supplier** | **On a phone** |
+| ![The average of 20 homes hour by hour, split by appliance group, with the evening peak shaded](docs/screenshots/supplier.png) | ![The Appliances page at phone width](docs/screenshots/phone.png) |
 
 Nothing is simulated: every reading, time and date comes from the recordings.
 
@@ -71,6 +79,10 @@ Every homeowner page has an **Ask about this home** button. It opens a drawer wh
 - **Ollama on your own computer** (`gpt-oss:20b` by default), with no key. Nothing leaves your machine.
 
 The model can only act through seven tools (`web/js/lib/ask/tools.js`) that read the same JSON files as the pages: appliance costs at your price, when an appliance runs, the same appliance in other homes, a home over any dates, one day (with every use on replay days), and all 20 homes compared. It is told to take every number from a tool, and each answer lists what it looked up. Nothing is sent until you connect an AI and ask.
+
+![The Ask drawer on the dishwasher's page, answered by gpt-oss:20b running in Ollama, with the lookup it made](docs/screenshots/ask.png)
+
+The answer above is a real one from `gpt-oss:20b` in Ollama on the developer's computer; its figures (31% of uses starting in the evening peak, 43% before it, 26% after) come from the `appliance_timing` lookup shown under it.
 
 ## Ask an AI assistant (MCP server)
 

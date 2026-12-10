@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Appliance Usage · weeks and months</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1><a class="brand" href="index.html">Appliance Usage</a></h1>
+      <p class="sub">A real home's weeks and months: how much it used, on which days, and on what.</p>
+    </div>
+    <nav class="role-switch" aria-label="View as">
+      <span>View as</span>
+      <a href="replay.html" aria-current="page">Homeowner</a>
+      <a href="supplier.html">Energy supplier</a>
+    </nav>
+  </header>
+
+  <nav class="subnav" aria-label="Homeowner pages">
+    <a href="replay.html">Day replay</a>
+    <a href="report.html" aria-current="page">Weeks and months</a>
+  </nav>
+
+  <div class="pickers">
+    <div id="homes" class="seg" role="radiogroup" aria-label="Home"></div>
+    <div id="periods" class="seg" role="radiogroup" aria-label="Period">
+      <button role="radio" data-period="week" aria-checked="true">Week<small>Monday to Sunday</small></button>
+      <button role="radio" data-period="month" aria-checked="false">Month<small>calendar month</small></button>
+    </div>
+    <div class="stepper">
+      <button id="prev" aria-label="Earlier">‹</button>
+      <b id="period-label">–</b>
+      <button id="next" aria-label="Later">›</button>
+    </div>
+  </div>
+
+  <main class="stack page">
+    <section class="panel">
+      <div class="now tiles-4">
+        <div class="tile"><small id="t-total-label">Used this week</small><b id="t-total">–</b><small id="t-total-note"></small></div>
+        <div class="tile"><small>Average day</small><b id="t-avg">–</b><small>on fully recorded days</small></div>
+        <div class="tile"><small id="t-change-label">Compared with the week before</small><b id="t-change">–</b><small id="t-change-note"></small></div>
+        <div class="tile"><small>Busiest day</small><b id="t-top">–</b><small id="t-top-note"></small></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h3 class="panel-title">Each day</h3>
+      <p class="hint">Energy the whole home used each day. Grey days were only partly recorded, so they read low and are left out of the average. A dot under a day means you can replay it; click the day to open it.</p>
+      <div id="days-chart"></div>
+    </section>
+
+    <section class="panel">
+      <h3 class="panel-title">What used it</h3>
+      <p class="hint">Each monitored appliance's share of the period, with how many times it ran. Everything else is what the meter saw beyond the monitored plugs: lights, cooker, shower and the rest.</p>
+      <div id="apps-chart"></div>
+    </section>
+  </main>
+
+  <footer class="credit">
+    Data: <a href="https://doi.org/10.15129/9ab14b0e-19ac-4279-938f-27f643078cec">REFIT Electrical Load Measurements (cleaned)</a>,
+    University of Strathclyde, by Murray, Stankovic and Stankovic, licensed
+    <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Every day shown is a real recorded day from 2013–2015.
+  </footer>
+
+  <div id="tooltip" role="tooltip" hidden></div>
+  <script src="report.js"></script>
+</body>
+</html>

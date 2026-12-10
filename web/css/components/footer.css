@@ -1,6 +1,4 @@
 /* Footers: the public site-footer and the app-footer. */
-.credit { padding: 0 24px 24px; font-size: 12px; color: var(--ink-2); max-width: 110ch; }
-.credit a { color: inherit; }
 
 /* Public footer (landing page): what the project is, every page, the full credit. */
 site-footer { margin-top: 40px; border-top: 1px solid var(--border); }

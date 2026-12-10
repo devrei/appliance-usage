@@ -16,6 +16,7 @@ import csv
 import gzip
 import json
 from datetime import date, timedelta
+from itertools import chain
 from pathlib import Path
 
 from .homes import APPLIANCES, REPLAY_HOMES
@@ -139,8 +140,15 @@ def changes(rows, c):
     return t_out, w_out
 
 
-def events(rows, c, name):
-    """On/off runs of one appliance: on when above its standby level by 15 W or more."""
+DAY = 86400  # s
+
+
+def events(rows, c, name, morning=()):
+    """On/off runs of one appliance: on when above its standby level by 15 W or more.
+
+    morning: the next day's rows with their times moved on by a day. A run still going at midnight
+    is followed into them until it ends, so it ends after DAY; no run starts in them.
+    """
     powers = sorted(w[c] for _, _, w in rows)
     if not powers:
         return []
@@ -148,7 +156,9 @@ def events(rows, c, name):
     on_level = standby + 15
     runs, cur = [], None
     prev = None
-    for t, unix, w in rows:
+    for t, unix, w in chain(rows, morning):
+        if t >= DAY and cur is None:
+            break
         p = w[c]
         dt = (unix - prev[1]) if prev else 0
         if prev and 0 < dt <= MAX_GAP and cur:
@@ -169,6 +179,36 @@ def events(rows, c, name):
         {"start": r["start"], "end": r["end"], "wh": round(r["wh"], 1), "peak": r["peak"]}
         for r in runs if (r["end"] - r["start"] >= 16 or r["wh"] >= 1) and (not programme or r["wh"] >= MIN_PROGRAMME_WH)
     ]
+
+
+def uses_by_day(days, names):
+    """Yield (day, rows, {plug: runs}) for days given in order as (day, rows), counting each use once.
+
+    A use still running at midnight belongs to the day it started: that day's run carries on into the
+    next morning, and the next morning leaves out its part of it. names: [(plug, name)].
+    """
+    carry = {}  # plug -> when, after midnight, a use from the day before ended
+
+    def finish(day, rows, morning):
+        found = {}
+        for c, n in names:
+            runs = events(rows, c, n, morning)
+            until = carry.pop(c, None)
+            if until is not None:
+                runs = [r for r in runs if r["start"] > until]
+            if runs and runs[-1]["end"] >= DAY:
+                carry[c] = runs[-1]["end"] - DAY
+            found[c] = runs
+        return day, rows, found
+
+    held = None
+    for day, rows in days:
+        if held:
+            follows = date.fromisoformat(day) - date.fromisoformat(held[0]) == timedelta(days=1)
+            yield finish(*held, [(t + DAY, unix, w) for t, unix, w in rows] if follows else [])
+        held = (day, rows)
+    if held:
+        yield finish(*held, [])
 
 
 def day_payload(home, day, rows):

@@ -157,14 +157,15 @@ svg .track { pointer-events: stroke; }
 .history { list-style: none; margin: 8px 0 0; padding: 0; }
 .history button {
   all: unset; box-sizing: border-box; width: 100%; cursor: pointer;
-  display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; gap: 0 10px; align-items: baseline;
+  display: grid; grid-template-columns: 42px 36px minmax(0, 1fr) auto; gap: 0 10px; align-items: center;
   padding: 7px 6px; border-bottom: 1px solid var(--grid); border-radius: 6px;
 }
 .history button:hover { background: var(--page); }
 .history button:focus-visible { outline: 2px solid var(--focus); }
 .history .time { color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .history .what { font-weight: 600; }
-.history .meta { grid-column: 2 / span 2; color: var(--ink-2); font-size: 12px; }
+.history .photo { grid-row: span 2; width: 36px; height: 36px; border-radius: 8px; background: var(--page); object-fit: cover; }
+.history .meta { grid-column: 3 / span 2; color: var(--ink-2); font-size: 12px; }
 .badge { font-size: 11px; font-weight: 600; color: var(--surface); background: var(--series-1); border-radius: 999px; padding: 1px 7px; }
 
 .credit { padding: 0 24px 24px; font-size: 12px; color: var(--ink-2); max-width: 110ch; }

@@ -11,6 +11,22 @@ const HOME_NOTES = {
   9: 'Electric heater, washer-dryer, dishwasher',
 };
 
+// Pictures in img/appliances/, matched by words in the appliance name (first match wins).
+// READY lists the ones generated so far; see img/appliances/PROMPTS.md.
+const PHOTO = [
+  ['dishwasher', 'dishwasher'], ['wash', 'washing-machine'], ['fridge', 'fridge-freezer'], ['freezer', 'fridge-freezer'],
+  ['tv', 'tv'], ['toaster', 'toaster'], ['kettle', 'kettle'], ['microwave', 'microwave'], ['hi-fi', 'hifi'],
+  ['fan', 'fan'], ['bread maker', 'bread-maker'], ['console', 'games-console'], ['heater', 'heater'],
+];
+const READY = new Set(['microwave']);
+function photo(name) {
+  const low = name.toLowerCase();
+  const f = PHOTO.find(([word]) => low.includes(word))?.[1];
+  return f && READY.has(f)
+    ? h('img', { class: 'photo', src: `img/appliances/${f}.jpg`, width: 36, height: 36, alt: '', loading: 'lazy' })
+    : h('span', { class: 'photo', 'aria-hidden': 'true' });
+}
+
 const S = {
   homes: [], home: null, day: null, data: null,
   pos: 0, playing: false, speed: 900, last: 0,
@@ -327,6 +343,7 @@ function renderHistory() {
   $('history').replaceChildren(...started.map(({ a, ev, on }) => h('li', {},
     h('button', { onclick: () => seek(ev.start), 'aria-label': `${a.name} on at ${hm(ev.start)}` },
       h('span', { class: 'time' }, hm(ev.start)),
+      photo(a.name),
       h('span', { class: 'what' }, a.name),
       on ? h('span', { class: 'badge' }, 'on now') : h('span', {}, ''),
       h('span', { class: 'meta' }, on ? `on for ${mins(pos - ev.start)} so far · up to ${watts(ev.peak)}`

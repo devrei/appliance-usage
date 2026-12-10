@@ -245,8 +245,8 @@ async function compareHomes(args, env) {
       busiest_hour: `${hh(all.peak_hour)}-${hh(all.peak_hour + 1)}`,
       washing_share_of_evening_peak: all.shift.share_of_peak,
     },
-    homes: all.homes.map(h => ({ home: h.home, kwh_day: h.kwh_day, evening_peak_share: h.peak_share, complete_days: h.days })).sort((x, y) => y.kwh_day - x.kwh_day),
-    note: 'Whole-home energy on complete days; the evening peak is 16:00-19:00.',
+    homes: all.homes.map(h => ({ home: h.home, kwh_day: h.kwh_day, evening_peak_share: h.peak_share, days_recorded: h.days })).sort((x, y) => y.kwh_day - x.kwh_day),
+    note: 'Whole-home energy a day, from complete hours (at least 54 minutes recorded) averaged by hour of day, the same way for every home; days_recorded is those hours divided by 24. The evening peak is 16:00-19:00.',
   };
 }
 

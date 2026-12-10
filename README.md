@@ -2,10 +2,10 @@
 
 A real day in a real home, replayed: what was switched on, when, and how much power it used.
 
-The page has two views of the same real data:
+A landing page explains the app and leads to two views of the same real data:
 
-- **Homeowner:** pick one of three homes and one of seven real days. The replay plays the day like a video, from 1 minute to 1 hour per second, with a live clock, a 24-hour dial (or a lane per appliance), the whole home's power, and a history of everything switched on.
-- **Energy supplier:** all 20 homes together. When the average home uses electricity hour by hour (all year, winter or summer), which appliance groups make up the evening peak (16:00–19:00), how much of that peak is washing and drying that could run at another time, and how each home compares.
+- **Homeowner** (`replay.html`): pick one of three homes and one of seven real days. The day opens whole: a 24-hour dial (or a lane per appliance), the whole home's power, and a history of everything switched on, with pictures of the appliances. Play replays it like a video, from 1 minute to 1 hour per second, with a live clock.
+- **Energy supplier** (`supplier.html`): all 20 homes together. When the average home uses electricity hour by hour (all year, winter or summer), which appliance groups make up the evening peak (16:00–19:00), how much of that peak is washing and drying that could run at another time, and how each home compares.
 
 Nothing is simulated: every reading, time and date comes from the recordings.
 

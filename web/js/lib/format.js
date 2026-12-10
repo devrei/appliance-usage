@@ -16,3 +16,5 @@ export const energyWh = wh => wh >= 1000 ? `${(wh / 1000).toFixed(1)} kWh` : `${
 export const kwh = x => x >= 100 ? `${Math.round(x)} kWh` : `${x.toFixed(1)} kWh`;
 /** A share 0–1 as "11%". */
 export const pct = x => `${Math.round(x * 100)}%`;
+/** Money given in pounds, as "38p", "£4.30" or "£123". */
+export const pounds = x => x < 1 ? `${Math.round(x * 100)}p` : x < 9.995 ? `£${x.toFixed(2)}` : `£${Math.round(x).toLocaleString('en-GB')}`;

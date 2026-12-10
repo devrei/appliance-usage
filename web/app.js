@@ -12,17 +12,16 @@ const HOME_NOTES = {
 };
 
 // Pictures in img/appliances/, matched by words in the appliance name (first match wins).
-// READY lists the ones generated so far; see img/appliances/PROMPTS.md.
+// See img/appliances/PROMPTS.md for how they were made.
 const PHOTO = [
   ['dishwasher', 'dishwasher'], ['wash', 'washing-machine'], ['fridge', 'fridge-freezer'], ['freezer', 'fridge-freezer'],
   ['tv', 'tv'], ['toaster', 'toaster'], ['kettle', 'kettle'], ['microwave', 'microwave'], ['hi-fi', 'hifi'],
   ['fan', 'fan'], ['bread maker', 'bread-maker'], ['console', 'games-console'], ['heater', 'heater'],
 ];
-const READY = new Set(['microwave']);
 function photo(name) {
   const low = name.toLowerCase();
   const f = PHOTO.find(([word]) => low.includes(word))?.[1];
-  return f && READY.has(f)
+  return f
     ? h('img', { class: 'photo', src: `img/appliances/${f}.jpg`, width: 36, height: 36, alt: '', loading: 'lazy' })
     : h('span', { class: 'photo', 'aria-hidden': 'true' });
 }

@@ -119,6 +119,7 @@ svg .c-small { font-size: 12px; fill: var(--ink-2); }
 .dial-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-items: center; }
 .dial-grid.with-list { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
 @media (max-width: 900px) { .dial-grid.with-list { grid-template-columns: minmax(0, 1fr); } }
+svg .track { pointer-events: stroke; }
 .rings { list-style: none; margin: 6px 0 0; padding: 0; }
 .rings li { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--grid); }
 .rings .n { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--series-1); display: grid; place-items: center; font-size: 11px; color: var(--ink-2); box-sizing: border-box; }

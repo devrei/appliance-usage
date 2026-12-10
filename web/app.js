@@ -193,7 +193,11 @@ function drawDial(d) {
     el('text', { x, y: y + 4, 'text-anchor': 'middle' }, svg).textContent = `${String(hr).padStart(2, '0')}:00`;
   }
   const radii = d.appliances.map((_, i) => R0 - i * step);
-  radii.forEach(r => el('circle', { class: 'track', cx: DC, cy: DC, r, 'stroke-width': sw }, svg));
+  radii.forEach((r, i) => {
+    const track = el('circle', { class: 'track', cx: DC, cy: DC, r, 'stroke-width': sw }, svg);
+    track.addEventListener('mousemove', e => showTip(e, `<b>${d.appliances[i].name}</b><br>ring ${i + 1} of ${n}`));
+    track.addEventListener('mouseleave', hideTip);
+  });
   const arcs = el('g', {}, svg);
   const progress = el('path', { class: 'progress' }, svg);
   const hand = el('line', { class: 'hand', x1: DC, y1: DC }, svg);

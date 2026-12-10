@@ -6,24 +6,10 @@ import { showTip, hideTip } from '../lib/tooltip.js';
 import { DAY, hm, watts, energyWh as kwh, mins } from '../lib/format.js';
 import { longDate, shortDate } from '../lib/dates.js';
 import { homeButtons } from '../lib/homes.js';
+import { photo } from '../lib/photos.js';
 import { niceMax, svgX, widthOf, onWidthChange, NARROW } from '../lib/chart.js';
 import '../components/app-header.js';
 import '../components/app-footer.js';
-
-// Pictures in img/appliances/, matched by words in the appliance name (first match wins).
-// See img/appliances/PROMPTS.md for how they were made.
-const PHOTO = [
-  ['dishwasher', 'dishwasher'], ['wash', 'washing-machine'], ['fridge', 'fridge-freezer'], ['freezer', 'fridge-freezer'],
-  ['tv', 'tv'], ['toaster', 'toaster'], ['kettle', 'kettle'], ['microwave', 'microwave'], ['hi-fi', 'hifi'],
-  ['fan', 'fan'], ['bread maker', 'bread-maker'], ['console', 'games-console'], ['heater', 'heater'],
-];
-function photo(name) {
-  const low = name.toLowerCase();
-  const f = PHOTO.find(([word]) => low.includes(word))?.[1];
-  return f
-    ? h('img', { class: 'photo', src: `img/appliances/${f}.jpg`, width: 36, height: 36, alt: '', loading: 'lazy' })
-    : h('span', { class: 'photo', 'aria-hidden': 'true' });
-}
 
 const S = {
   homes: [], home: null, day: null, data: null,

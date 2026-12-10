@@ -32,7 +32,7 @@
 
       <section class="panel">
         <h3 class="panel-title" id="list-title">Appliances</h3>
-        <p class="hint">Sorted by what each costs in a year. The strip shows when in the day it uses energy, from midnight to midnight. Open one to see more.</p>
+        <p class="hint">Sorted by what each costs in a year. The strip shows when in the day it uses energy, from midnight to midnight. Click an appliance for its own page: when it runs, what one use costs, and how it compares with other homes.</p>
         <ul id="apps" class="app-list"></ul>
       </section>
     </div>
@@ -40,6 +40,7 @@
     <!-- One appliance -->
     <div id="detail-view" class="stack" hidden>
       <a id="back" class="back" href="appliances.html">‹ All appliances</a>
+      <nav id="app-chips" class="app-chips" aria-label="Appliances in this home"></nav>
       <section class="panel">
         <div class="app-head">
           <span id="d-photo"></span>

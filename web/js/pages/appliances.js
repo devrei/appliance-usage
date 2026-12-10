@@ -76,7 +76,7 @@ function renderList() {
         h('b', {}, pounds(cost(kwhYear(a)))),
         h('small', {}, `${kwhText(kwhYear(a))} a year`),
         h('span', { class: 'app-share', 'aria-hidden': 'true' }, h('i', { class: a.background ? 'bg' : '', style: `width:${Math.max(2, kwhYear(a) / max * 100)}%` }))),
-      h('span', { class: 'chev', 'aria-hidden': 'true' }, '›')));
+      h('span', { class: 'chev', 'aria-hidden': 'true' }, h('span', { class: 'chev-text' }, 'Details'), ' ›')));
   }));
 }
 
@@ -84,6 +84,10 @@ function renderList() {
 
 function renderDetail(a) {
   const year = kwhYear(a);
+  // Every appliance in the home, to jump between them without going back to the list.
+  $('app-chips').replaceChildren(...[...S.data.appliances].sort((x, y) => y.kwh_day - x.kwh_day).map(x =>
+    h('a', { class: 'app-chip', href: link(x), ...(x === a ? { 'aria-current': 'page' } : {}) }, photo(x.name, 28), x.name)));
+  $('app-chips').querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   $('d-photo').replaceChildren(photo(a.name, 64));
   $('d-name').textContent = a.name;
   $('d-sub').textContent = `Home ${S.home} · recorded on ${S.data.complete_days} full days, ${fmt(S.data.first, { month: 'short', year: 'numeric' })} to ${fmt(S.data.last, { month: 'short', year: 'numeric' })}`;
@@ -264,7 +268,7 @@ async function main() {
 
   // Opening an appliance or going back to the list changes the address, so Back in the browser works.
   document.addEventListener('click', e => {
-    const a = e.target.closest('a.app-row, a#back');
+    const a = e.target.closest('a.app-row, a.app-chip, a#back');
     if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
     const q = new URLSearchParams(a.getAttribute('href'));

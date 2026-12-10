@@ -47,7 +47,6 @@
 .app-head h2 { margin: 0; font-size: var(--text-xl); line-height: var(--leading-tight); }
 
 #week-chart, #weeks-chart, #compare-chart { margin-top: var(--space-3); }
-svg .heat { fill: var(--series-1); }
 svg .heat:hover { stroke: var(--ink); stroke-width: 1; }
 svg .compare-row.me .lane-name { font-weight: var(--weight-strong); }
 

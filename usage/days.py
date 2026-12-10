@@ -77,15 +77,15 @@ def best_week(daily, names, min_coverage=0.97):
 # ---------- one day ----------
 
 def read_days(path, wanted):
-    """Yield (day, [(seconds since midnight, unix, [10 powers])]) for the wanted days."""
-    wanted = set(wanted)
+    """Yield (day, [(seconds since midnight, unix, [10 powers])]) for the wanted days (None: every day)."""
+    wanted = None if wanted is None else set(wanted)
     cur, rows = None, []
     with gzip.open(path, "rt", newline="") as f:
         r = csv.reader(f)
         next(r)
         for row in r:
             day = row[0][:10]
-            if day not in wanted:
+            if wanted is not None and day not in wanted:
                 if cur:
                     yield cur, rows
                     cur, rows = None, []

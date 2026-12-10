@@ -203,3 +203,9 @@ svg .peak-text { font-size: 11px; fill: var(--ink-2); }
 .table-wrap th, .table-wrap td { padding: 4px 8px; border-bottom: 1px solid var(--grid); text-align: right; white-space: nowrap; }
 .table-wrap th:first-child { text-align: left; }
 .table-wrap thead th { font-weight: 600; }
+svg .median { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 4 3; }
+svg .replay-link { font-size: 12px; fill: var(--ink); text-decoration: underline; }
+svg a:focus-visible .replay-link { outline: 2px solid var(--focus); }
+#homes-chart svg .home-row:hover .bar { opacity: 0.8; }
+.tip-muted { color: var(--ink-2); display: inline-block; max-width: 280px; }
+svg .halo { paint-order: stroke; stroke: var(--surface); stroke-width: 10px; stroke-linejoin: round; }

@@ -89,11 +89,11 @@ function insights() {
   const far = apps.filter(a => a.kind).map(a => {
     const rows = S.kinds.kinds[a.kind] ?? [];
     const mine = rows.find(r => r.home === S.home && r.name === a.name);
-    return rows.length >= 3 && mine ? { a, mine: mine.kwh_day, mid: median(rows.map(r => r.kwh_day)) } : null;
+    return rows.length >= 3 && mine ? { a, mine: mine.kwh_day, mid: median(rows.map(r => r.kwh_day)), n: rows.length } : null;
   }).filter(Boolean).sort((x, y) => y.mine / y.mid - x.mine / x.mid)[0];
   out.push(far && far.mine / far.mid >= FAR_ABOVE
     ? { tag: 'Compared with others', href: appLink(far.a.name),
-        text: `The ${lower(far.a.name)} uses ${(far.mine / far.mid).toFixed(1)} times what the middle home's ${far.a.kind.toLowerCase()} uses: ${perDay(far.mine)} a day against ${perDay(far.mid)}.` }
+        text: `The ${lower(far.a.name)} uses ${(far.mine / far.mid).toFixed(1)} times what the middle home's ${far.a.kind.toLowerCase()} uses: ${perDay(far.mine)} a day against ${perDay(far.mid)}, among the ${far.n} homes that had one measured.` }
     : { tag: 'Compared with others', good: true, href: 'appliances.html?home=' + S.home,
         text: 'No appliance here uses far more than the same kind of appliance in other homes.' });
   return out;

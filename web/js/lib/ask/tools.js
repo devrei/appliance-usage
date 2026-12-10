@@ -6,6 +6,7 @@
 
 import { YEAR, standbyKwhYear } from '../appliance.js';
 import { FULL, MIN_HOMES } from '../rules.js';
+import { median } from '../stats.js';
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -175,8 +176,7 @@ async function compareAppliance(args, env) {
   const rows = [...(a.kind ? types.kinds[a.kind] ?? [] : [])].sort((x, y) => y.kwh_day - x.kwh_day);
   const mine = rows.find(r => r.home === h.home);
   if (!mine || rows.length < MIN_HOMES) return { home: h.home, appliance: a.name, kind: a.kind, note: `Fewer than ${MIN_HOMES} REFIT homes had this kind of appliance monitored, so there is nothing to compare it with.` };
-  const v = rows.map(r => r.kwh_day).sort((x, y) => x - y), n = v.length;
-  const middle = n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2;
+  const n = rows.length, middle = median(rows.map(r => r.kwh_day));
   return {
     home: h.home, appliance: a.name, kind: a.kind, homes_with_one: n,
     this_home_kwh_day: mine.kwh_day, middle_home_kwh_day: r3(middle), rank_from_highest: rows.indexOf(mine) + 1,

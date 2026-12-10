@@ -6,6 +6,7 @@ import { loadData } from '../lib/data.js';
 import { showTip, hideTip } from '../lib/tooltip.js';
 import { hh, watts, pct } from '../lib/format.js';
 import { niceMax, widthOf, onWidthChange, NARROW } from '../lib/chart.js';
+import { median } from '../lib/stats.js';
 import '../components/app-header.js';
 import '../components/app-footer.js';
 
@@ -102,8 +103,7 @@ function drawHomes(s) {
   const svg = el('svg', { viewBox: `0 0 ${W} ${HH}`, role: 'img', 'aria-label': 'Average daily energy of each home' });
   const max = niceMax(rows[0].kwh_day);
   const x = v => HL + v / max * (W - HL - HR);
-  const sorted = rows.map(r => r.kwh_day).sort((a, b) => a - b);
-  const mid = sorted.length % 2 ? sorted[(sorted.length - 1) / 2] : (sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]) / 2;
+  const mid = median(rows.map(r => r.kwh_day));
 
   for (const t of [0, max / 2, max]) {
     el('line', { class: 'grid', x1: x(t), x2: x(t), y1: top, y2: HH - 20 }, svg);

@@ -11,6 +11,7 @@ import { fmt } from '../lib/dates.js';
 import { niceMax, widthOf, onWidthChange, NARROW } from '../lib/chart.js';
 import { homeButtons } from '../lib/homes.js';
 import { FULL, MIN_FULL_DAYS, MIN_HOMES } from '../lib/rules.js';
+import { median } from '../lib/stats.js';
 import { photo } from '../lib/photos.js';
 import { price, setPrice, cost, DEFAULT_P, DEFAULT_SOURCE } from '../lib/price.js';
 import '../components/app-header.js';
@@ -24,7 +25,6 @@ const S = { homes: [], sup: null, kinds: null, home: null, report: null, apps: n
 
 const appLink = name => applianceHref(S.home, name);
 const ordinal = n => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
-const median = v => { const s = [...v].sort((a, b) => a - b), n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; };
 const lower = name => name.charAt(0).toLowerCase() + name.slice(1);
 
 /**

@@ -13,6 +13,7 @@ import { homeButtons } from '../lib/homes.js';
 import { dayClock, dayShape } from '../lib/clock.js';
 import { placeAmongHomes } from '../lib/spectrum.js';
 import { MIN_HOMES } from '../lib/rules.js';
+import { median } from '../lib/stats.js';
 import { photo } from '../lib/photos.js';
 import { price, setPrice, cost, DEFAULT_P, DEFAULT_SOURCE } from '../lib/price.js';
 import '../components/app-header.js';
@@ -220,8 +221,7 @@ function drawCompare(a) {
     $('compare-chart').replaceChildren();
     return;
   }
-  const sorted = rows.map(r => r.kwh_day).sort((x, y) => x - y);
-  const mid = sorted.length % 2 ? sorted[(sorted.length - 1) / 2] : (sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]) / 2;
+  const mid = median(rows.map(r => r.kwh_day));
   const rank = rows.indexOf(mine) + 1;
   const ratio = mine.kwh_day / mid;
   const words = ratio > 1.25 ? `more than the middle home's ${perDay(mid)}` : ratio < 0.8 ? `less than the middle home's ${perDay(mid)}` : `close to the middle home's ${perDay(mid)}`;

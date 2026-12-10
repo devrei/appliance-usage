@@ -204,7 +204,7 @@ function drawDial(d) {
   const inner = radii[radii.length - 1] - sw / 2;
   const cy = DC - 18;
   const clock = el('text', { class: 'c-clock', x: DC, y: cy, 'text-anchor': 'middle' }, svg);
-  el('text', { class: 'c-small', x: DC, y: cy + 20, 'text-anchor': 'middle' }, svg).textContent = 'using now';
+  const label = el('text', { class: 'c-small', x: DC, y: cy + 20, 'text-anchor': 'middle' }, svg);
   const now = el('text', { class: 'c-big', x: DC, y: cy + 44, 'text-anchor': 'middle' }, svg);
   const today = el('text', { class: 'c-small', x: DC, y: cy + 64, 'text-anchor': 'middle' }, svg);
   // Keep the centre clear of the hand.
@@ -217,21 +217,23 @@ function drawDial(d) {
     return { li, state, e };
   });
   $('rings').replaceChildren(...rows.map(r => r.li));
-  return { svg, arcs, progress, hand, clock, now, today, radii, sw, rows, minute: -1 };
+  return { svg, arcs, progress, hand, clock, label, now, today, radii, sw, rows, minute: -1 };
 }
 
 function updateDial(pos) {
-  const v = S.view.dial, d = S.data;
-  v.clock.textContent = hm(pos);
-  v.now.textContent = watts(valueAt(d.whole, pos));
-  v.today.textContent = `${kwh(energyTo(d.whole, pos))} so far`;
+  const v = S.view.dial, d = S.data, all = pos >= DAY;
+  v.clock.textContent = all ? 'All day' : hm(pos);
+  v.label.textContent = all ? 'highest reading' : 'using now';
+  v.now.textContent = watts(all ? d.whole.max : valueAt(d.whole, pos));
+  v.today.textContent = `${kwh(energyTo(d.whole, pos))} ${all ? 'in total' : 'so far'}`;
+  v.hand.setAttribute('visibility', all ? 'hidden' : 'visible');
   const [hx, hy] = polar(pos, R0 + 12), [ix, iy] = polar(pos, +v.hand.dataset.inner);
   v.hand.setAttribute('x1', ix); v.hand.setAttribute('y1', iy);
   v.hand.setAttribute('x2', hx); v.hand.setAttribute('y2', hy);
   v.progress.setAttribute('d', pos > 60 ? arcPath(0, pos, R0 + 12) : '');
 
   if (S.showRings) d.appliances.forEach((a, i) => {
-    const on = a.events.some(ev => ev.start <= pos && ev.end >= pos);
+    const on = !all && a.events.some(ev => ev.start <= pos && ev.end >= pos);
     const used = a.events.filter(ev => ev.start <= pos).length;
     const row = v.rows[i];
     row.li.classList.toggle('on', on);
@@ -277,8 +279,9 @@ function buildMarks(d) {
 // ---------- per-frame updates ----------
 
 function render() {
-  const d = S.data, pos = S.pos;
-  $('clock').textContent = hm(pos);
+  const d = S.data, pos = S.pos, all = pos >= DAY;
+  $('clock').textContent = all ? 'Whole day' : hm(pos);
+  $('whole-day').hidden = all;
   $('played').style.width = `${pos / DAY * 100}%`;
   $('timeline').setAttribute('aria-valuenow', Math.round(pos / 60));
   $('timeline').setAttribute('aria-valuetext', hm(pos));
@@ -287,14 +290,18 @@ function render() {
     const x = xOf(pos);
     part.veil.setAttribute('x', x); part.veil.setAttribute('width', Math.max(0, W - R - x + 2));
     part.head.setAttribute('x1', x); part.head.setAttribute('x2', x);
+    part.head.setAttribute('visibility', all ? 'hidden' : 'visible');
   }
 
-  $('now-w').textContent = watts(valueAt(d.whole, pos));
+  $('now-label').textContent = all ? 'Highest reading' : 'Using now';
+  $('now-w').textContent = watts(all ? d.whole.max : valueAt(d.whole, pos));
+  $('today-label').textContent = all ? 'Used that day' : 'Used today so far';
   $('today-kwh').textContent = kwh(energyTo(d.whole, pos));
+  $('top-label').textContent = all ? 'Biggest user' : 'Biggest user so far';
   let top = null, topWh = 0;
   d.appliances.forEach((a, r) => {
     const w = valueAt(a, pos);
-    const on = a.events.some(ev => ev.start <= pos && ev.end >= pos);
+    const on = !all && a.events.some(ev => ev.start <= pos && ev.end >= pos);
     S.view.lanes.nows[r].textContent = on ? `on · ${watts(w)}` : '';
     const e = energyTo(a, pos);
     if (e > topWh) { top = a; topWh = e; }
@@ -305,11 +312,11 @@ function render() {
 }
 
 function renderHistory() {
-  const d = S.data, pos = S.pos;
+  const d = S.data, pos = S.pos, all = pos >= DAY;
   const started = [];
   for (const a of d.appliances) {
     if (a.background) continue;
-    for (const ev of a.events) if (ev.start <= pos) started.push({ a, ev, on: ev.end >= pos });
+    for (const ev of a.events) if (ev.start <= pos) started.push({ a, ev, on: !all && ev.end >= pos });
   }
   started.sort((x, y) => y.ev.start - x.ev.start);
   const key = started.map(s => `${s.ev.start}${s.on ? '*' : ''}`).join(',');
@@ -331,7 +338,7 @@ function setPlaying(on) {
   S.playing = on;
   $('play').textContent = on ? 'Pause' : 'Play';
   $('play').setAttribute('aria-label', on ? 'Pause' : 'Play');
-  if (on) { if (S.pos >= DAY) S.pos = 0; S.last = performance.now(); requestAnimationFrame(tick); }
+  if (on) { if (S.pos >= DAY) { S.pos = 0; render(); } S.last = performance.now(); requestAnimationFrame(tick); }
 }
 function tick(now) {
   if (!S.playing) return;
@@ -350,8 +357,9 @@ async function loadDay(home, date) {
   const day = info.days.find(x => x.date === date) ?? info.days[0];
   const d = await (await fetch(`data/${day.file}`)).json();
   prepare(d.whole); d.appliances.forEach(prepare);
-  // A new home or day starts from midnight, paused.
-  setPlaying(false); S.pos = 0;
+  // A new home or day opens on the whole day; Play replays it from midnight.
+  setPlaying(false); S.pos = DAY;
+  d.whole.max = Math.max(...d.whole.w.filter(w => w != null));
   S.home = home; S.day = day.date; S.data = d; S.historyKey = '';
   $('date').textContent = `${longDate(day.date)} · Home ${home}`;
   for (const b of $('homes').children) b.setAttribute('aria-checked', String(+b.dataset.home === home));
@@ -384,6 +392,7 @@ async function main() {
   }, `Home ${x.home}`, h('small', {}, HOME_NOTES[x.home] ?? `${x.appliances.length} appliances`))));
 
   $('play').addEventListener('click', () => setPlaying(!S.playing));
+  $('whole-day').addEventListener('click', () => { setPlaying(false); seek(DAY); });
   $('speed').addEventListener('change', e => { S.speed = +e.target.value; });
   wireTimeline();
   document.addEventListener('keydown', e => {

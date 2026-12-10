@@ -81,6 +81,7 @@ h3 { margin: 18px 0 4px; font-size: 13px; font-weight: 600; }
   font: inherit; cursor: pointer; border-radius: 8px; padding: 6px 14px; min-width: 78px; font-weight: 600;
   background: var(--ink); color: var(--surface); border: 1px solid var(--ink);
 }
+.player .toggle { background: var(--surface); color: var(--ink-2); border: 1px solid var(--border); min-width: 0; font-weight: 400; }
 .player label { display: flex; gap: 6px; align-items: center; color: var(--ink-2); }
 select { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 4px 6px; }
 .clock-wrap { margin-left: auto; text-align: right; }

@@ -29,6 +29,7 @@
       <section class="panel">
         <div class="player">
           <button id="play" class="primary" aria-label="Play">Play</button>
+          <button id="whole-day" class="toggle" hidden>Show whole day</button>
           <label>Speed
             <select id="speed">
               <option value="60">1 minute per second</option>
@@ -48,7 +49,7 @@
             <div id="played" class="played"></div>
           </div>
           <div class="hours" aria-hidden="true"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
-          <p class="keys">Space play/pause · ← → 15 minutes · click a history entry to jump to it</p>
+          <p class="keys">The whole day shows first; Play replays it from midnight · Space play/pause · ← → 15 minutes · click a history entry to jump to it</p>
         </div>
       </section>
 
@@ -74,9 +75,9 @@
 
         <div id="lanes-view" hidden>
           <div class="now">
-            <div class="tile"><small>Using now</small><b id="now-w">–</b></div>
-            <div class="tile"><small>Used today so far</small><b id="today-kwh">–</b></div>
-            <div class="tile"><small>Biggest user so far</small><b id="top-user">–</b></div>
+            <div class="tile"><small id="now-label">Using now</small><b id="now-w">–</b></div>
+            <div class="tile"><small id="today-label">Used today so far</small><b id="today-kwh">–</b></div>
+            <div class="tile"><small id="top-label">Biggest user so far</small><b id="top-user">–</b></div>
           </div>
           <h3>Appliances</h3>
           <p class="hint">Bars show when each appliance was on. Grey rows switch themselves on and off, like a fridge’s cooling cycles, so they stay out of the history.</p>

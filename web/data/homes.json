@@ -1,0 +1,155 @@
+[
+ {
+  "home": 2,
+  "appliances": [
+   "Fridge-freezer",
+   "Washing machine",
+   "Dishwasher",
+   "TV site",
+   "Microwave",
+   "Toaster",
+   "Hi-fi",
+   "Kettle",
+   "Overhead fan"
+  ],
+  "days": [
+   {
+    "date": "2015-01-07",
+    "kwh": 15.547,
+    "file": "day_2_2015-01-07.json"
+   },
+   {
+    "date": "2015-01-08",
+    "kwh": 14.682,
+    "file": "day_2_2015-01-08.json"
+   },
+   {
+    "date": "2015-01-09",
+    "kwh": 17.213,
+    "file": "day_2_2015-01-09.json"
+   },
+   {
+    "date": "2015-01-10",
+    "kwh": 18.061,
+    "file": "day_2_2015-01-10.json"
+   },
+   {
+    "date": "2015-01-11",
+    "kwh": 17.315,
+    "file": "day_2_2015-01-11.json"
+   },
+   {
+    "date": "2015-01-12",
+    "kwh": 20.301,
+    "file": "day_2_2015-01-12.json"
+   },
+   {
+    "date": "2015-01-13",
+    "kwh": 17.076,
+    "file": "day_2_2015-01-13.json"
+   }
+  ]
+ },
+ {
+  "home": 19,
+  "appliances": [
+   "Fridge-freezer",
+   "Washing machine",
+   "TV site",
+   "Microwave",
+   "Kettle",
+   "Toaster",
+   "Bread maker",
+   "Games console",
+   "Hi-fi"
+  ],
+  "days": [
+   {
+    "date": "2014-10-19",
+    "kwh": 7.874,
+    "file": "day_19_2014-10-19.json"
+   },
+   {
+    "date": "2014-10-20",
+    "kwh": 8.249,
+    "file": "day_19_2014-10-20.json"
+   },
+   {
+    "date": "2014-10-21",
+    "kwh": 8.282,
+    "file": "day_19_2014-10-21.json"
+   },
+   {
+    "date": "2014-10-22",
+    "kwh": 6.704,
+    "file": "day_19_2014-10-22.json"
+   },
+   {
+    "date": "2014-10-23",
+    "kwh": 8.233,
+    "file": "day_19_2014-10-23.json"
+   },
+   {
+    "date": "2014-10-24",
+    "kwh": 9.714,
+    "file": "day_19_2014-10-24.json"
+   },
+   {
+    "date": "2014-10-25",
+    "kwh": 7.748,
+    "file": "day_19_2014-10-25.json"
+   }
+  ]
+ },
+ {
+  "home": 9,
+  "appliances": [
+   "Fridge-freezer",
+   "Washer-dryer",
+   "Washing machine",
+   "Dishwasher",
+   "TV site",
+   "Microwave",
+   "Kettle",
+   "Hi-fi",
+   "Electric heater"
+  ],
+  "days": [
+   {
+    "date": "2013-12-26",
+    "kwh": 37.813,
+    "file": "day_9_2013-12-26.json"
+   },
+   {
+    "date": "2013-12-27",
+    "kwh": 17.118,
+    "file": "day_9_2013-12-27.json"
+   },
+   {
+    "date": "2013-12-28",
+    "kwh": 18.241,
+    "file": "day_9_2013-12-28.json"
+   },
+   {
+    "date": "2013-12-29",
+    "kwh": 28.897,
+    "file": "day_9_2013-12-29.json"
+   },
+   {
+    "date": "2013-12-30",
+    "kwh": 14.731,
+    "file": "day_9_2013-12-30.json"
+   },
+   {
+    "date": "2013-12-31",
+    "kwh": 17.933,
+    "file": "day_9_2013-12-31.json"
+   },
+   {
+    "date": "2014-01-01",
+    "kwh": 27.337,
+    "file": "day_9_2014-01-01.json"
+   }
+  ]
+ }
+]

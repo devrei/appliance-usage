@@ -6,119 +6,223 @@
   <title>Appliance Usage · design system</title>
   <link rel="stylesheet" href="css/main.css">
   <link rel="stylesheet" href="css/pages/landing.css">
+  <link rel="stylesheet" href="css/pages/overview.css">
+  <link rel="stylesheet" href="css/pages/appliances.css">
   <link rel="stylesheet" href="css/pages/design.css">
 </head>
 <body>
   <site-header></site-header>
 
-  <main class="landing design">
-    <section class="hero">
-      <h1>Design system</h1>
-      <p>The tokens and components every page is built from. The token tables below are read from <code>css/tokens.css</code> when this page loads, so they always match what the pages use.</p>
-    </section>
+  <div class="ds">
+    <!-- Contents: a sticky side column from md, a sideways-scrolling bar on phones. -->
+    <nav class="ds-nav" aria-label="Design system contents">
+      <a href="#start">Start</a>
+      <a href="#anatomy">Page anatomy</a>
+      <b>Components</b>
+      <a href="#navigation">Navigation</a>
+      <a href="#controls">Controls</a>
+      <a href="#content">Content</a>
+      <a href="#charts">Charts</a>
+      <b>Foundations</b>
+      <a href="#colour">Colour</a>
+      <a href="#type">Type</a>
+      <a href="#space">Space</a>
+      <a href="#shape">Shape</a>
+      <a href="#breakpoints">Breakpoints</a>
+    </nav>
 
-    <section class="principles" aria-labelledby="principles-title">
-      <h2 id="principles-title">Principles</h2>
-      <ul>
-        <li><b>Mobile first.</b> Base styles are the phone layout; <code>min-width</code> queries add room at three breakpoints.</li>
-        <li><b>One source of values.</b> Raw sizes and colours live only in <code>tokens.css</code>; everything else uses their names.</li>
-        <li><b>Charts draw at their real width.</b> One SVG unit is one pixel, so chart text keeps its size; narrow charts move labels above the bars.</li>
-        <li><b>Touch sized.</b> Controls are at least 44px tall on phones; hover hints have a tap or scroll fallback.</li>
-        <li><b>Text stays text-coloured.</b> Values and labels use the ink colours; a coloured mark beside them carries the identity.</li>
-        <li><b>Plain parts.</b> Headers and footers are custom elements without shadow DOM, so these styles reach inside them.</li>
-      </ul>
-    </section>
+    <main class="ds-body">
+      <section id="start" class="ds-section">
+        <p class="ds-eyebrow">Design system</p>
+        <h1>How the pages are built</h1>
+        <p class="ds-lede">Read it top-down: how a page is laid out, the parts it is made from, then the values those parts use. Every example here is the real component with real data, and the values are read from <code>css/tokens.css</code> when the page loads, so nothing here can drift from the app.</p>
+        <ul class="ds-principles">
+          <li><b>Mobile first</b><span>Base styles are the phone layout; <code>min-width</code> queries add room at 600, 900 and 1200px.</span></li>
+          <li><b>One source of values</b><span>Raw sizes and colours live only in <code>tokens.css</code>; everything else uses their names.</span></li>
+          <li><b>Sections breathe more than their contents</b><span>The gap between sections is always larger than the space inside one, so each reads as a block.</span></li>
+          <li><b>Charts draw at their real width</b><span>One SVG unit is one pixel, so chart text keeps its size; narrow charts move labels above the bars.</span></li>
+          <li><b>Touch sized</b><span>Controls are at least 44px tall on phones; every hover hint has a tap fallback.</span></li>
+          <li><b>Text stays text-coloured</b><span>Values and labels use the ink colours; a coloured mark beside them carries the meaning.</span></li>
+        </ul>
+      </section>
 
-    <section aria-labelledby="tokens-title">
-      <h2 id="tokens-title">Tokens</h2>
-      <div id="tokens"><p class="hint">Reading css/tokens.css…</p></div>
-    </section>
-
-    <section aria-labelledby="bp-title">
-      <h2 id="bp-title">Breakpoints</h2>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Name</th><th>From</th><th>What changes</th></tr></thead>
-          <tbody>
-            <tr><th>base</th><td>0</td><td>Phone layout: one column, picker rows scroll sideways, labels above chart bars, 16px gutter.</td></tr>
-            <tr><th>sm</th><td>600px</td><td>24px gutter, pickers wrap, "View as" moves beside the brand, wider chart labels.</td></tr>
-            <tr><th>md</th><td>900px</td><td>Body text 14px, landing cards side by side, footer in columns.</td></tr>
-            <tr><th>lg</th><td>1200px</td><td>The replay history becomes a sticky side column.</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="hint">Charts switch to their phone layout by their own width (under 560px), not the window's, so a narrow panel on a wide screen still reads well.</p>
-    </section>
-
-    <section aria-labelledby="comp-title">
-      <h2 id="comp-title">Components</h2>
-      <div class="specimens">
-        <figure class="specimen">
-          <figcaption><b>Button</b><code>.button</code></figcaption>
-          <div><a class="button" href="replay.html">Open the app</a></div>
-        </figure>
-
-        <figure class="specimen">
-          <figcaption><b>View as switch</b><code>.role-switch</code> · in <code>&lt;app-header&gt;</code></figcaption>
-          <div class="row"><nav class="role-switch" aria-label="Example"><span>View as</span><a href="#" aria-current="page">Homeowner</a><a href="#">Energy supplier</a></nav></div>
-        </figure>
-
-        <figure class="specimen">
-          <figcaption><b>Tabs</b><code>.app-tabs</code> · in <code>&lt;app-header&gt;</code></figcaption>
-          <div><nav class="app-tabs flat" aria-label="Example"><a href="#" aria-current="page">Day replay</a><a href="#">Weeks and months</a></nav></div>
-        </figure>
-
-        <figure class="specimen wide">
-          <figcaption><b>Picker row</b><code>.seg</code> · radio buttons; scrolls sideways on phones</figcaption>
-          <div><div class="seg demo-radio" role="radiogroup" aria-label="Example">
-            <button role="radio" aria-checked="true">Home 2<small>Kettle, toaster, microwave</small></button>
-            <button role="radio" aria-checked="false">Home 19<small>Games console, bread maker</small></button>
-            <button role="radio" aria-checked="false">Home 9<small>Electric heater, washer-dryer</small></button>
-          </div></div>
-        </figure>
-
-        <figure class="specimen">
-          <figcaption><b>Chips</b><code>.chips</code></figcaption>
-          <div><div class="chips demo-radio" role="radiogroup" aria-label="Example">
-            <button role="radio" aria-checked="true">Thu 26 Dec<small>37.8 kWh</small></button>
-            <button role="radio" aria-checked="false">Fri 27 Dec<small>17.1 kWh</small></button>
-          </div></div>
-        </figure>
-
-        <figure class="specimen">
-          <figcaption><b>View switch, toggle</b><code>.view-switch</code> <code>.toggle</code></figcaption>
-          <div class="row">
-            <div class="view-switch" role="tablist" aria-label="Example"><button role="tab" aria-selected="true">Dial</button><button role="tab" aria-selected="false">Lanes</button></div>
-            <button class="toggle" id="demo-toggle" aria-pressed="false">Show as table</button>
+      <section id="anatomy" class="ds-section">
+        <h2>Page anatomy</h2>
+        <p class="ds-lede">Every app page has the same frame: a fixed header with the tabs, a page title with its picker row, then a stack of section panels. The gaps below are measured from the real classes at this window width; resize the window to see them change.</p>
+        <div class="anatomy">
+          <div id="anatomy-page" class="anatomy-page">
+            <div class="stack">
+              <section class="panel">
+                <h3 class="panel-title">Section title</h3>
+                <p class="hint">A one or two line hint says what the section shows.</p>
+                <div class="anatomy-content">Chart, list or tiles</div>
+              </section>
+              <section class="panel">
+                <h3 class="panel-title">Next section</h3>
+                <p class="hint">Hint.</p>
+                <div class="anatomy-content short">Content</div>
+              </section>
+            </div>
           </div>
-        </figure>
+          <ol id="anatomy-notes" class="anatomy-notes"></ol>
+        </div>
+        <p class="hint">Classes: <code>.stack</code> holds the sections, <code>.panel</code> is one section, <code>.panel-title</code> and <code>.hint</code> head it.</p>
+      </section>
 
-        <figure class="specimen">
-          <figcaption><b>Stepper</b><code>.stepper</code></figcaption>
-          <div><div class="stepper"><button aria-label="Earlier">‹</button><b>January 2015</b><button aria-label="Later" disabled>›</button></div></div>
-        </figure>
+      <section id="navigation" class="ds-section">
+        <h2>Navigation</h2>
+        <div class="specimens">
+          <figure class="specimen">
+            <figcaption><b>Tabs</b><code>.app-tabs</code><span>The homeowner pages. In the fixed header; the current page is underlined.</span><em>Every app page</em></figcaption>
+            <div class="stage"><nav class="app-tabs flat" aria-label="Example"><a href="#" aria-current="page">Overview</a><a href="#">Appliances</a><a href="#">Day replay</a></nav></div>
+          </figure>
+          <figure class="specimen">
+            <figcaption><b>View as switch</b><code>.role-switch</code><span>Swaps between the homeowner and energy supplier views.</span><em>Every app page</em></figcaption>
+            <div class="stage"><nav class="role-switch" aria-label="Example"><span>View as</span><a href="#" aria-current="page">Homeowner</a><a href="#">Energy supplier</a></nav></div>
+          </figure>
+          <figure class="specimen wide">
+            <figcaption><b>Appliance chips</b><code>.app-chip</code><span>Jump between one home's appliances without going back to the list. Scrolls sideways on phones.</span><em>Appliance page</em></figcaption>
+            <div class="stage"><nav id="spec-chips" class="app-chips" aria-label="Example"></nav></div>
+          </figure>
+        </div>
+      </section>
 
-        <figure class="specimen wide">
-          <figcaption><b>Panel and tiles</b><code>.panel</code> <code>.now</code> <code>.tile</code> · as many columns as fit</figcaption>
-          <div class="panel"><div class="now">
-            <div class="tile"><small>Used this month</small><b>504 kWh</b><small>29 of 31 days recorded</small></div>
-            <div class="tile"><small>Average day</small><b>16.5 kWh</b><small>on fully recorded days</small></div>
-            <div class="tile"><small>Busiest day</small><b>Sun 25 Jan</b><small>31.8 kWh</small></div>
-          </div></div>
-        </figure>
+      <section id="controls" class="ds-section">
+        <h2>Controls</h2>
+        <div class="specimens">
+          <figure class="specimen">
+            <figcaption><b>Buttons</b><code>.button</code> <code>.quiet</code><span>One filled button per area for the main action; quiet for the second.</span><em>Landing, replay</em></figcaption>
+            <div class="stage row"><a class="button" href="#">Play</a><a class="button quiet" href="#">Show whole day</a></div>
+          </figure>
+          <figure class="specimen">
+            <figcaption><b>Ask button</b><code>.ask-open</code><span>Opens the assistant drawer. Beside the page title from 600px, full width above it on phones.</span><em>Every homeowner page</em></figcaption>
+            <div class="stage"><button type="button" class="ask-open"><span aria-hidden="true">✦</span>Ask about this home</button></div>
+          </figure>
+          <figure class="specimen wide">
+            <figcaption><b>Picker row</b><code>.seg</code><span>Choose one of a few options, each with a second line that tells them apart.</span><em>Every app page</em></figcaption>
+            <div class="stage"><div class="seg demo-radio" role="radiogroup" aria-label="Example">
+              <button role="radio" aria-checked="true">Home 2<small>Kettle, toaster, microwave</small></button>
+              <button role="radio" aria-checked="false">Home 19<small>Games console, bread maker</small></button>
+              <button role="radio" aria-checked="false">Home 9<small>Electric heater, washer-dryer</small></button>
+            </div></div>
+          </figure>
+          <figure class="specimen">
+            <figcaption><b>Chips</b><code>.chips</code><span>Pick from a longer run, like days.</span><em>Replay</em></figcaption>
+            <div class="stage"><div class="chips demo-radio" role="radiogroup" aria-label="Example">
+              <button role="radio" aria-checked="true">Fri 9 Jan<small>17.2 kWh</small></button>
+              <button role="radio" aria-checked="false">Sat 10 Jan<small>18.1 kWh</small></button>
+            </div></div>
+          </figure>
+          <figure class="specimen">
+            <figcaption><b>View switch and toggle</b><code>.view-switch</code> <code>.toggle</code><span>Two ways to see the same thing; a toggle shows or hides an extra.</span><em>Replay, supplier</em></figcaption>
+            <div class="stage row">
+              <div class="view-switch" role="tablist" aria-label="Example"><button role="tab" aria-selected="true">Dial</button><button role="tab" aria-selected="false">Lanes</button></div>
+              <button class="toggle" id="demo-toggle" aria-pressed="false">Show as table</button>
+            </div>
+          </figure>
+          <figure class="specimen">
+            <figcaption><b>Stepper</b><code>.stepper</code><span>Move to the period before or after.</span><em>Weeks and months</em></figcaption>
+            <div class="stage"><div class="stepper"><button aria-label="Earlier">‹</button><b>January 2015</b><button aria-label="Later" disabled>›</button></div></div>
+          </figure>
+          <figure class="specimen">
+            <figcaption><b>Price input</b><code>.price-input</code><span>The visitor's own price per kWh; kept in this browser.</span><em>Overview, appliances</em></figcaption>
+            <div class="stage"><label class="price-input">Electricity price <input type="number" value="33" aria-label="Example price"><span>p per kWh</span></label></div>
+          </figure>
+        </div>
+      </section>
 
-        <figure class="specimen">
-          <figcaption><b>Legend</b><code>.legend</code> <code>.sw</code></figcaption>
-          <div><div class="legend"><span><i class="sw g-washing"></i>Washing and drying</span><span><i class="sw g-cold"></i>Fridges and freezers</span><span><i class="sw g-unmonitored"></i>Not on a monitored plug</span></div></div>
-        </figure>
+      <section id="content" class="ds-section">
+        <h2>Content</h2>
+        <div class="specimens">
+          <figure class="specimen wide">
+            <figcaption><b>Panel and tiles</b><code>.panel</code> <code>.now</code> <code>.tile</code><span>A row of headline numbers: label, number, one line of context. As many columns as fit.</span><em>Every app page</em></figcaption>
+            <div class="stage"><div class="panel"><div class="now">
+              <div class="tile"><small>Average day</small><b>11.1 kWh</b><small>£3.66 a day</small></div>
+              <div class="tile"><small>Among 20 homes</small><b>12th highest</b><small>the middle home used 11.4 kWh a day</small></div>
+              <div class="tile"><small>Used at peak time</small><b>19%</b><small>of its energy, between 16:00 and 19:00</small></div>
+            </div></div></div>
+          </figure>
+          <figure class="specimen">
+            <figcaption><b>Insight card</b><code>.insights</code><span>One finding, tagged, linking to the page with the detail. Green edge for good news.</span><em>Overview</em></figcaption>
+            <div class="stage"><ul class="insights">
+              <li><a href="#"><small>Biggest cost</small><span>The dishwasher costs £167 a year, 40% of what the measured appliances cost.</span><span class="chev" aria-hidden="true">›</span></a></li>
+              <li><a href="#" class="good"><small>Standby</small><span>Nothing here wastes money on standby: every appliance switches fully off between uses.</span><span class="chev" aria-hidden="true">›</span></a></li>
+            </ul></div>
+          </figure>
+          <figure class="specimen">
+            <figcaption><b>Appliance picture</b><code>photo()</code><span>One studio picture per kind of appliance, on its own grey, with room around it. Sized by where it sits.</span><em>Everywhere an appliance is named</em></figcaption>
+            <div class="stage row" id="spec-photos"></div>
+          </figure>
+          <figure class="specimen">
+            <figcaption><b>Legend</b><code>.legend</code> <code>.sw</code><span>Names every colour in a chart with two or more series.</span><em>Supplier, replay</em></figcaption>
+            <div class="stage"><div class="legend"><span><i class="sw g-washing"></i>Washing and drying</span><span><i class="sw g-cold"></i>Fridges and freezers</span><span><i class="sw g-unmonitored"></i>Not on a monitored plug</span></div></div>
+          </figure>
+          <figure class="specimen">
+            <figcaption><b>Tooltip and badge</b><code>showTip()</code> <code>.badge</code><span>Every chart mark explains itself on hover or tap; a badge marks a live state.</span><em>Every chart, replay</em></figcaption>
+            <div class="stage row"><button class="toggle" id="demo-tip">Hover or tap me</button><span class="badge">on now</span></div>
+          </figure>
+        </div>
+      </section>
 
-        <figure class="specimen">
-          <figcaption><b>Tooltip, badge</b><code>showTip()</code> <code>.badge</code></figcaption>
-          <div class="row"><button class="toggle" id="demo-tip">Hover or tap me</button><span class="badge">on now</span></div>
-        </figure>
-      </div>
-    </section>
-  </main>
+      <section id="charts" class="ds-section">
+        <h2>Charts</h2>
+        <div class="specimens">
+          <figure class="specimen">
+            <figcaption><b>24-hour clock</b><code>dayClock()</code><span>An appliance's average day: one bar per hour, midnight at the top, its yearly cost inside. Hover a bar.</span><em>Appliance page, landing</em></figcaption>
+            <div class="stage center"><div id="spec-clock" class="spec-clock"></div></div>
+          </figure>
+          <figure class="specimen">
+            <figcaption><b>Place among homes</b><code>.spectrum</code><span>Where this home sits among every home with the same kind of appliance. Shown only with 3 or more homes.</span><em>Appliance page</em></figcaption>
+            <div class="stage"><div id="spec-spectrum" class="spectrum"></div></div>
+          </figure>
+        </div>
+      </section>
+
+      <section id="colour" class="ds-section">
+        <h2>Colour</h2>
+        <p class="ds-lede">Each swatch shows light mode on the left and dark mode on the right. Dark mode is chosen colour by colour, not flipped.</p>
+        <div id="colours"><p class="hint">Reading css/tokens.css…</p></div>
+      </section>
+
+      <section id="type" class="ds-section">
+        <h2>Type</h2>
+        <p class="ds-lede">One system font in eight sizes. Body text is 15px on phones and 14px from 900px.</p>
+        <div id="type-scale" class="ladder"></div>
+      </section>
+
+      <section id="space" class="ds-section">
+        <h2>Space</h2>
+        <p class="ds-lede">Steps of 4px. Small steps sit inside a component, large steps sit between sections.</p>
+        <div id="space-scale" class="ladder"></div>
+      </section>
+
+      <section id="shape" class="ds-section">
+        <h2>Shape</h2>
+        <div id="shapes" class="shapes"></div>
+      </section>
+
+      <section id="breakpoints" class="ds-section">
+        <h2>Breakpoints</h2>
+        <p class="ds-lede">Four widths. The marker shows where this window is now.</p>
+        <div class="ruler" id="ruler">
+          <div class="ruler-track">
+            <div class="ruler-seg"><b>base</b><span>0</span></div>
+            <div class="ruler-seg"><b>sm</b><span>600px</span></div>
+            <div class="ruler-seg"><b>md</b><span>900px</span></div>
+            <div class="ruler-seg"><b>lg</b><span>1200px</span></div>
+            <i id="ruler-here" class="ruler-here"></i>
+          </div>
+          <ol class="ruler-notes">
+            <li data-bp="base">Phone layout: one column, picker rows scroll sideways, labels above chart bars, 16px page edge.</li>
+            <li data-bp="sm">24px page edge, pickers wrap, "View as" moves beside the brand, Ask beside the title.</li>
+            <li data-bp="md">Body text 14px, wider section gaps and panel padding, landing cards side by side.</li>
+            <li data-bp="lg">The replay history becomes a sticky side column.</li>
+          </ol>
+        </div>
+        <p class="hint">Charts switch to their phone layout by their own width (under 560px), not the window's, so a narrow panel on a wide screen still reads well.</p>
+      </section>
+    </main>
+  </div>
 
   <site-footer></site-footer>
   <script type="module" src="js/pages/design.js"></script>

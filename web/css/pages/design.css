@@ -1,36 +1,128 @@
-/* Design system page, mobile first: principles, token tables, component specimens. */
-.design h2 { font-size: var(--text-lg); margin: var(--space-10) 0 var(--space-3); }
-.design code { font: var(--text-xs) ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1px 5px; }
-.principles ul { margin: 0; padding-left: var(--space-5); max-width: 75ch; }
-.principles li { margin-bottom: var(--space-2); color: var(--ink-2); }
-.principles li b { color: var(--ink); }
+/* Design system page, mobile first: contents beside the body from md; anatomy, components, foundations. */
 
-/* Token groups: one column of rows on phones, two from md. */
-.tk-group h3 { font-size: var(--text-sm); margin: var(--space-6) 0 var(--space-2); }
-.tk-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 var(--space-6); }
-@media (min-width: 900px) { .tk-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.tk-row { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: var(--space-3); align-items: center; padding: var(--space-2) 0; border-bottom: 1px solid var(--grid); }
-.tk-row small { display: block; color: var(--ink-2); font-size: var(--text-xs); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.tk-row .tk-note { color: var(--ink-2); font-style: italic; }
-.tk-sample { min-height: 28px; display: flex; align-items: center; overflow: hidden; }
-.tk-text { white-space: nowrap; line-height: 1.1; }
-.tk-lines { font-size: var(--text-xs); }
-.tk-bar { display: block; height: 10px; border-radius: 2px; background: var(--series-1); }
-.tk-box { display: block; width: 36px; height: 28px; background: var(--surface); border: 1px solid var(--border); }
-.tk-swatch { display: block; width: 44px; height: 28px; border-radius: var(--radius-sm); border: 1px solid var(--border); }
+.ds { max-width: var(--content-max); padding: 0 var(--gutter) var(--space-10); }
+.ds code { font: var(--text-xs) ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1px 5px; }
+.ds h1 { font-size: clamp(30px, 6vw, 44px); line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 var(--space-4); }
+.ds h2 { font-size: var(--text-xl); line-height: var(--leading-tight); margin: 0 0 var(--space-3); }
+.ds h3 { font-size: var(--text-md); margin: 0 0 var(--space-3); }
+.ds-eyebrow { margin: 0 0 var(--space-2); color: var(--series-1); font-size: var(--text-xs); font-weight: var(--weight-strong); text-transform: uppercase; letter-spacing: 0.06em; }
+.ds-lede { color: var(--ink-2); max-width: 62ch; margin: 0 0 var(--space-6); }
+.ds-section { padding: var(--space-10) 0; border-top: 1px solid var(--border); scroll-margin-top: 64px; }
+.ds-section:first-child { border-top: 0; padding-top: var(--space-6); }
+.ds-section > .hint { margin-top: var(--space-4); }
 
-/* Specimens: stacked on phones, a two-column grid from md. */
-.specimens { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
-@media (min-width: 900px) { .specimens { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); } .specimen.wide { grid-column: 1 / -1; } }
-.specimen { margin: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: var(--space-4); min-width: 0; overflow: hidden; }
-.specimen figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); margin-bottom: var(--space-3); font-size: var(--text-sm); color: var(--ink-2); }
-.specimen figcaption b { color: var(--ink); }
-.specimen .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
-.specimen .panel { background: var(--page); }
-/* The picker row bleeds to the page edge in the app; inside a specimen card it bleeds to the card's edge. */
-.specimen { --gutter: var(--space-4); }
+/* ---------- contents ---------- */
+/* Phones: a sticky bar of links that scrolls sideways. From md: a sticky side column. */
+.ds-nav {
+  position: sticky; top: 0; z-index: 5; display: flex; gap: var(--space-1); overflow-x: auto; scrollbar-width: none;
+  margin: 0 calc(-1 * var(--gutter)); padding: var(--space-2) var(--gutter); background: var(--page); border-bottom: 1px solid var(--border);
+}
+.ds-nav::-webkit-scrollbar { display: none; }
+.ds-nav b { display: none; }
+.ds-nav a {
+  flex: none; display: inline-flex; align-items: center; min-height: 36px; padding: 0 var(--space-3);
+  color: var(--ink-2); text-decoration: none; font-size: var(--text-sm); border-radius: var(--radius-pill);
+}
+.ds-nav a:hover { color: var(--ink); }
+.ds-nav a[aria-current] { color: var(--ink); background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); font-weight: var(--weight-strong); }
+@media (min-width: 900px) {
+  .ds { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: var(--space-10); }
+  .ds-nav {
+    flex-direction: column; align-self: start; top: var(--space-6); margin: var(--space-6) 0 0; padding: 0;
+    overflow: visible; border: 0; background: none;
+  }
+  .ds-nav b { display: block; margin: var(--space-4) 0 var(--space-1); padding-left: var(--space-3); font-size: var(--text-xs); color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.05em; }
+  .ds-nav a { min-height: 32px; border-radius: var(--radius-md); }
+  .ds-section { scroll-margin-top: var(--space-6); }
+}
+
+/* ---------- principles ---------- */
+.ds-principles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+@media (min-width: 600px) { .ds-principles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1200px) { .ds-principles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.ds-principles li { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-4); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.ds-principles span { color: var(--ink-2); font-size: var(--text-sm); }
+
+/* ---------- page anatomy ---------- */
+.anatomy { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); align-items: start; }
+@media (min-width: 1200px) { .anatomy { grid-template-columns: minmax(0, 1fr) 260px; } }
+.anatomy-page { position: relative; padding: var(--space-5) var(--space-5) var(--space-5) 44px; background: var(--page); border: 1px dashed var(--axis); border-radius: var(--radius-lg); }
+.anatomy-content { display: grid; place-items: center; height: 72px; color: var(--ink-2); font-size: var(--text-xs); background: var(--wash); border-radius: var(--radius-md); }
+.anatomy-content.short { height: 40px; }
+/* A numbered mark beside each measured gap: a bracket the height of the gap. */
+.gap-mark { position: absolute; left: 12px; width: 10px; border: 2px solid var(--series-1); border-right: 0; border-radius: 3px 0 0 3px; }
+.gap-mark b {
+  position: absolute; left: -10px; top: 50%; transform: translate(-50%, -50%); display: grid; place-items: center;
+  width: 18px; height: 18px; border-radius: 50%; background: var(--series-1); color: #fff; font-size: 10px; line-height: 1;
+}
+.anatomy-notes { margin: 0; padding-left: var(--space-5); display: grid; gap: var(--space-3); }
+.anatomy-notes li::marker { color: var(--series-1); font-weight: var(--weight-strong); }
+.anatomy-notes b { font-variant-numeric: tabular-nums; font-size: var(--text-md); }
+
+/* ---------- component examples ---------- */
+.specimens { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+@media (min-width: 1200px) { .specimens { grid-template-columns: repeat(2, minmax(0, 1fr)); } .specimen.wide { grid-column: 1 / -1; } }
+.specimen { margin: 0; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; min-width: 0; }
+.specimen figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); padding: var(--space-4) var(--space-5); font-size: var(--text-sm); }
+.specimen figcaption b { font-size: var(--text-md); }
+.specimen figcaption span { flex-basis: 100%; color: var(--ink-2); }
+.specimen figcaption em { flex-basis: 100%; font-style: normal; font-size: var(--text-xs); color: var(--ink-2); }
+.specimen figcaption em::before { content: "Used on: "; font-weight: var(--weight-strong); color: var(--ink); }
+/* The stage: the live example on the page colour, so surface-coloured parts show their edges. */
+.stage { flex: 1; padding: var(--space-5); background: var(--page); border-top: 1px solid var(--border); --gutter: var(--space-5); min-width: 0; }
+.stage.row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.stage.center { display: grid; place-items: center; }
+.stage .panel { background: var(--surface); }
+.stage .insights a { background: var(--surface); }
+.stage .role-switch { margin-left: 0; }
+.stage .app-chips { margin-inline: 0; padding-inline: 0; }
 .app-tabs.flat { padding: 0; background: none; }
-/* The breakpoints table reads as prose: left-aligned, wrapping. */
-.design .table-wrap th, .design .table-wrap td { text-align: left; vertical-align: top; }
-.design .table-wrap td:last-child { white-space: normal; min-width: 220px; }
-.specimen .role-switch { margin-left: 0; }
+.spec-clock { width: 100%; max-width: 260px; }
+.photo-size { display: inline-flex; flex-direction: column; align-items: center; gap: var(--space-2); font-size: var(--text-xs); color: var(--ink-2); }
+.photo-size .photo { object-fit: cover; background: var(--surface); }
+.photo-size.s96 .photo { width: 96px; height: 96px; border-radius: 24px; }
+.photo-size.s48 .photo { width: 48px; height: 48px; border-radius: var(--radius-md); }
+.photo-size.s28 .photo { width: 28px; height: 28px; border-radius: 50%; }
+
+/* ---------- colour ---------- */
+.swatch-group + .swatch-group { margin-top: var(--space-8); }
+.swatches { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-5) var(--space-4); }
+.swatches li { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.swatch { display: flex; height: 64px; margin-bottom: var(--space-2); border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; }
+.swatch i { flex: 1; }
+.swatches code { align-self: flex-start; }
+.swatches small, .rung-name small, .shape small { display: block; color: var(--ink-2); font-size: var(--text-xs); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.ds .note { font-style: italic; }
+
+/* ---------- type and space ladders: one column, sample on the left ---------- */
+.ladder ol { list-style: none; margin: 0; padding: 0; }
+.ladder li { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); align-items: center; padding: var(--space-3) 0; border-bottom: 1px solid var(--grid); }
+@media (min-width: 600px) { .ladder li { grid-template-columns: 200px minmax(0, 1fr); gap: var(--space-5); } .ladder .rung-name { order: -1; } }
+.type-sample { line-height: 1.1; font-weight: var(--weight-strong); white-space: nowrap; }
+.space-bar { display: block; height: 16px; background: var(--series-1); border-radius: 3px; }
+
+/* ---------- shape ---------- */
+.shapes { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--space-5) var(--space-4); }
+.shape { margin: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.shape-box { display: block; width: 72px; height: 56px; background: var(--surface); border: 1px solid var(--border); }
+.shape figcaption code { align-self: flex-start; }
+
+/* ---------- breakpoint ruler: widths to scale, 0–1400px ---------- */
+.ruler-track, .ruler-notes { display: grid; grid-template-columns: 600fr 300fr 300fr 200fr; }
+.ruler-track { position: relative; border-bottom: 4px solid var(--grid); padding-bottom: var(--space-2); }
+.ruler-seg { display: flex; flex-direction: column; padding-left: var(--space-2); border-left: 2px solid var(--axis); }
+.ruler-seg span { font-size: var(--text-xs); color: var(--ink-2); }
+/* The window's width: a pill under the track, its point on the width; it hangs left near the right end. */
+.ruler-here {
+  position: absolute; top: calc(100% + 8px); transform: translateX(-50%); white-space: nowrap; font-style: normal;
+  padding: 2px var(--space-2); border-radius: var(--radius-pill); background: var(--series-1); color: #fff; font-size: var(--text-xs); font-weight: var(--weight-strong);
+}
+.ruler-here.end { transform: translateX(-100%); }
+.ruler-notes { list-style: none; margin: var(--space-10) 0 0; padding: 0; font-size: var(--text-sm); color: var(--ink-2); }
+.ruler-notes li { padding: 0 var(--space-3) 0 var(--space-2); }
+/* Phones: the four notes are too narrow side by side, so they stack under the ruler, each named. */
+@media (max-width: 899px) {
+  .ruler-notes { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+  .ruler-notes li { padding: 0; }
+  .ruler-notes li::before { content: attr(data-bp) " · "; font-weight: var(--weight-strong); color: var(--ink); }
+}

@@ -1,5 +1,5 @@
 /* Weeks and months report. */
 svg .replay-dot { fill: var(--series-1); }
-svg .no-data { font-size: 11px; fill: var(--ink-2); }
+svg .no-data { font-size: var(--text-2xs); fill: var(--ink-2); }
 svg .day.link { cursor: pointer; }
 svg .day:hover .bar { opacity: 0.8; }

@@ -15,7 +15,7 @@ class SiteHeader extends HTMLElement {
         h('a', { href: 'index.html#views' }, 'The views'),
         h('a', { href: 'index.html#data' }, 'The data'),
         h('a', { href: 'index.html#built' }, 'How it is built'),
-        h('a', { class: 'button', href: 'replay.html' }, 'Open the app'))));
+        h('a', { class: 'button', href: 'appliances.html' }, 'Open the app'))));
   }
 }
 

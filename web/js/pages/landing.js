@@ -1,15 +1,8 @@
 // Appliance Usage landing page: two small previews and a few facts, all from the real data files.
 
-const NS = 'http://www.w3.org/2000/svg';
-const DAY = 86400;
-const $ = id => document.getElementById(id);
-function el(tag, attrs = {}, parent) {
-  const n = document.createElementNS(NS, tag);
-  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
-  if (parent) parent.appendChild(n);
-  return n;
-}
-const hh = hr => `${String(hr % 24).padStart(2, '0')}:00`;
+import { $, el } from '../lib/dom.js';
+import { DAY, hh } from '../lib/format.js';
+import { fmt } from '../lib/dates.js';
 
 // A small dial of one real day: one ring per appliance, arcs where it was on.
 function miniDial(d) {
@@ -51,7 +44,7 @@ async function main() {
   const d = await fetch(`data/${day.file}`).then(r => r.json());
   $('art-home').replaceChildren(miniDial(d));
   const days = homes.reduce((n, x) => n + x.days.length, 0);
-  $('facts-home').textContent = `${homes.length} homes · ${days} real days · the preview is Home ${first.home} on ${new Date(day.date + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}`;
+  $('facts-home').textContent = `${homes.length} homes · ${days} real days · the preview is Home ${first.home} on ${fmt(day.date, { day: 'numeric', month: 'long', year: 'numeric' })}`;
 
   const all = sup.seasons.all;
   $('art-supplier').replaceChildren(miniBars(all, sup.peak));

@@ -2,6 +2,7 @@
 // measured from the real classes, and the token scales read from css/tokens.css.
 
 import { $, h } from '../lib/dom.js';
+import { loadData } from '../lib/data.js';
 import { showTip, hideTip } from '../lib/tooltip.js';
 import { energyWh, pounds } from '../lib/format.js';
 import { photo } from '../lib/photos.js';
@@ -10,7 +11,6 @@ import { dayClock } from '../lib/clock.js';
 import '../components/site-header.js';
 import '../components/site-footer.js';
 
-const json = f => fetch(`data/${f}`).then(r => r.json());
 const slug = name => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
 // ---------- tokens, read from the stylesheet itself ----------
@@ -100,7 +100,7 @@ function measureAnatomy() {
 // ---------- live examples with real data ----------
 
 async function realExamples() {
-  const [apps, kinds] = await Promise.all([json('appliances_2.json'), json('appliance_types.json')]);
+  const [apps, kinds] = await Promise.all([loadData('appliances_2.json'), loadData('appliance_types.json')]);
   const list = [...apps.appliances].sort((x, y) => y.kwh_day - x.kwh_day);
   const kettle = list.find(a => a.name === 'Kettle');
   $('spec-chips').replaceChildren(...list.slice(0, 5).map(a =>

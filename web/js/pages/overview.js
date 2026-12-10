@@ -3,6 +3,7 @@
 // and data/appliance_types.json. Every sentence is worked out from those files.
 
 import { $, el, h, revealChecked } from '../lib/dom.js';
+import { loadData } from '../lib/data.js';
 import { showTip, hideTip } from '../lib/tooltip.js';
 import { energyWh, hh, kwh, pct, pounds } from '../lib/format.js';
 import { fmt } from '../lib/dates.js';
@@ -207,8 +208,8 @@ function render() {
 
 async function loadHome(home) {
   [S.report, S.apps] = await Promise.all([
-    fetch(`data/report_${home}.json`).then(r => r.json()),
-    fetch(`data/appliances_${home}.json`).then(r => r.json()),
+    loadData(`report_${home}.json`),
+    loadData(`appliances_${home}.json`),
   ]);
   S.home = home;
   history.replaceState(null, '', `?home=${home}`);
@@ -216,7 +217,7 @@ async function loadHome(home) {
 }
 
 async function main() {
-  [S.homes, S.sup, S.kinds] = await Promise.all(['homes.json', 'supplier.json', 'appliance_types.json'].map(f => fetch(`data/${f}`).then(r => r.json())));
+  [S.homes, S.sup, S.kinds] = await Promise.all(['homes.json', 'supplier.json', 'appliance_types.json'].map(loadData));
   $('homes').replaceChildren(...homeButtons(S.homes, loadHome));
   const input = $('price');
   input.value = price();

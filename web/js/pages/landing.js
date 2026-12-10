@@ -2,6 +2,7 @@
 // as the app; the costs use the visitor's electricity price (33p per kWh until they set their own).
 
 import { $, el, h } from '../lib/dom.js';
+import { loadData } from '../lib/data.js';
 import { DAY, hh, pounds } from '../lib/format.js';
 import { fmt } from '../lib/dates.js';
 import { photo } from '../lib/photos.js';
@@ -12,7 +13,6 @@ import '../components/site-footer.js';
 
 const HOME = 2, DAY_SHOWN = '2015-01-09', FEATURED = 'Dishwasher';
 const YEAR = 365;
-const json = f => fetch(`data/${f}`).then(r => r.json());
 
 // The hero's game: three real pairs where the answer is not the obvious one. Which side wins is
 // worked out from the data at the visitor's price, never written down here.
@@ -123,8 +123,8 @@ const minutes = m => (m >= 60 ? `${Math.floor(m / 60)} h ${Math.round(m % 60)} m
 
 async function main() {
   const [apps, kinds, day, sup, apps9, apps19] = await Promise.all([
-    json(`appliances_${HOME}.json`), json('appliance_types.json'), json(`day_${HOME}_${DAY_SHOWN}.json`), json('supplier.json'),
-    json('appliances_9.json'), json('appliances_19.json'),
+    loadData(`appliances_${HOME}.json`), loadData('appliance_types.json'), loadData(`day_${HOME}_${DAY_SHOWN}.json`), loadData('supplier.json'),
+    loadData('appliances_9.json'), loadData('appliances_19.json'),
   ]);
 
   guess({ 2: apps, 9: apps9, 19: apps19 });

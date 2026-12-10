@@ -2,6 +2,7 @@
 // Plain SVG and DOM, no libraries; reads data/homes.json and data/report_<home>.json (built by usage/report.py).
 
 import { $, el, h, revealChecked } from '../lib/dom.js';
+import { loadData } from '../lib/data.js';
 import { showTip, hideTip } from '../lib/tooltip.js';
 import { energyWh, kwh } from '../lib/format.js';
 import { toDate, iso, addDays, fmt } from '../lib/dates.js';
@@ -171,7 +172,7 @@ function render() {
 
 async function loadHome(home, start) {
   const info = S.homes.find(x => x.home === home);
-  S.data = await (await fetch(`data/report_${home}.json`)).json();
+  S.data = await loadData(`report_${home}.json`);
   S.home = home;
   S.byDate = new Map(S.data.days.map(d => [d[0], d]));
   S.replay = new Set(info.days.map(d => d.date));
@@ -181,7 +182,7 @@ async function loadHome(home, start) {
 }
 
 async function main() {
-  S.homes = await (await fetch('data/homes.json')).json();
+  S.homes = await loadData('homes.json');
   $('homes').replaceChildren(...homeButtons(S.homes, loadHome));
   for (const b of $('periods').children) b.addEventListener('click', () => { S.period = b.dataset.period; render(); });
   $('prev').addEventListener('click', () => { S.start = shift(S.start, -1); render(); });

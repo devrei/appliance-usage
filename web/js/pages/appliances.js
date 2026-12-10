@@ -3,6 +3,7 @@
 // data/appliance_types.json (built by usage/appliances.py).
 
 import { $, el, h, revealChecked } from '../lib/dom.js';
+import { loadData } from '../lib/data.js';
 import { showTip, hideTip } from '../lib/tooltip.js';
 import { energyWh, hh, pct, pounds } from '../lib/format.js';
 import { fmt } from '../lib/dates.js';
@@ -288,7 +289,7 @@ function render() {
 }
 
 async function loadHome(home, pick = null) {
-  S.data = await (await fetch(`data/appliances_${home}.json`)).json();
+  S.data = await loadData(`appliances_${home}.json`);
   S.home = home;
   S.pick = S.data.appliances.some(x => slug(x.name) === pick) ? pick : null;
   history.replaceState(null, '', S.pick ? `?home=${home}&appliance=${S.pick}` : `?home=${home}`);
@@ -297,8 +298,8 @@ async function loadHome(home, pick = null) {
 
 async function main() {
   const [homes, kinds] = await Promise.all([
-    fetch('data/homes.json').then(r => r.json()),
-    fetch('data/appliance_types.json').then(r => r.json()),
+    loadData('homes.json'),
+    loadData('appliance_types.json'),
   ]);
   S.homes = homes; S.kinds = kinds;
   // A new home opens on its list of appliances.

@@ -2,6 +2,7 @@
 // Plain SVG and DOM, no libraries; reads data/supplier.json (built by usage/supplier.py).
 
 import { $, el, h, revealChecked } from '../lib/dom.js';
+import { loadData } from '../lib/data.js';
 import { showTip, hideTip } from '../lib/tooltip.js';
 import { hh, watts, pct } from '../lib/format.js';
 import { niceMax, widthOf, onWidthChange, NARROW } from '../lib/chart.js';
@@ -149,7 +150,7 @@ function render() {
 }
 
 async function main() {
-  S.data = await (await fetch('data/supplier.json')).json();
+  S.data = await loadData('supplier.json');
   // ?season=winter opens a given season.
   const q = new URLSearchParams(location.search);
   if (S.data.seasons[q.get('season')]) S.season = q.get('season');

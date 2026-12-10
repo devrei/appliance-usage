@@ -5,6 +5,7 @@
 //   <ask-drawer page="appliances"></ask-drawer>   (app-header adds it on the homeowner pages)
 
 import { h } from '../lib/dom.js';
+import { loadData } from '../lib/data.js';
 import { price } from '../lib/price.js';
 import { PROVIDERS } from '../lib/ask/providers.js';
 import { askAgent, describePlace } from '../lib/ask/agent.js';
@@ -27,12 +28,6 @@ function saveSettings(s) {
   } catch { /* storage blocked: the settings still last until the tab closes */ }
 }
 
-// The data files, fetched once each.
-const files = new Map();
-const load = f => {
-  if (!files.has(f)) files.set(f, fetch(`data/${f}`).then(r => { if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.json(); }));
-  return files.get(f);
-};
 
 /** What the visitor is looking at, from the page and its address. */
 function place(page) {
@@ -179,7 +174,7 @@ class AskDrawer extends HTMLElement {
     this.log.append(entry);
     entry.scrollIntoView({ block: 'nearest' });
 
-    const env = { load, price: price() };
+    const env = { load: loadData, price: price() };
     try {
       const out = await askAgent(this.settings, question, env, describePlace(place(this.page)), step => {
         shown.hidden = false;

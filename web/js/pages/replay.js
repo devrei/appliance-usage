@@ -2,6 +2,7 @@
 // Plain SVG and DOM, no libraries; reads data/homes.json and data/day_<home>_<date>.json.
 
 import { $, el, h, revealChecked } from '../lib/dom.js';
+import { loadData } from '../lib/data.js';
 import { showTip, hideTip } from '../lib/tooltip.js';
 import { DAY, hm, watts, energyWh as kwh, mins } from '../lib/format.js';
 import { longDate, shortDate } from '../lib/dates.js';
@@ -343,7 +344,7 @@ function seek(pos) { S.pos = Math.max(0, Math.min(DAY, pos)); render(); }
 async function loadDay(home, date) {
   const info = S.homes.find(x => x.home === home);
   const day = info.days.find(x => x.date === date) ?? info.days[0];
-  const d = await (await fetch(`data/${day.file}`)).json();
+  const d = await loadData(day.file);
   prepare(d.whole); d.appliances.forEach(prepare);
   // A new home or day opens on the whole day; Play replays it from midnight.
   setPlaying(false); S.pos = DAY;
@@ -374,7 +375,7 @@ function wireTimeline() {
 }
 
 async function main() {
-  S.homes = await (await fetch('data/homes.json')).json();
+  S.homes = await loadData('homes.json');
   $('homes').replaceChildren(...homeButtons(S.homes, loadDay));
 
   $('play').addEventListener('click', () => setPlaying(!S.playing));

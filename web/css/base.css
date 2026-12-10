@@ -1,8 +1,10 @@
-/* Page defaults: box model, body text, headings, form controls. */
+/* Page defaults: box model, body text, headings, form controls, focus. */
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
-h1 { margin: 0; font-size: 20px; font-weight: 600; }
-h3 { margin: 18px 0 4px; font-size: 13px; font-weight: 600; }
-.sub, .hint { color: var(--ink-2); margin: 4px 0 0; }
-.hint { font-size: 13px; max-width: 70ch; }
-select { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 4px 6px; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; background: var(--page); color: var(--ink); font: var(--text-base)/var(--leading) var(--font); }
+h1 { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-strong); line-height: var(--leading-tight); }
+h3 { margin: var(--space-4) 0 var(--space-1); font-size: var(--text-sm); font-weight: var(--weight-strong); }
+.sub, .hint { color: var(--ink-2); margin: var(--space-1) 0 0; }
+.hint { font-size: var(--text-sm); max-width: 70ch; }
+select { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: var(--space-1) var(--space-2); min-height: 36px; }
+:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }

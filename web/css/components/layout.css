@@ -1,13 +1,24 @@
-/* Page layout: picker rows, the two-column app grid, panels, headline tiles. */
-.pickers { display: flex; flex-wrap: wrap; gap: 10px 20px; padding: 0 24px 14px; align-items: center; }
-.layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; padding: 0 24px 16px; align-items: start; }
-@media (max-width: 1100px) { .layout { grid-template-columns: 1fr; } }
-.stack { display: grid; gap: 16px; }
-.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
-.now { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.tile small { display: block; color: var(--ink-2); font-size: 12px; }
-.tile b { font-size: 24px; font-weight: 600; }
-.page { padding: 0 24px 16px; }
-.tiles-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-@media (max-width: 900px) { .tiles-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Page layout, mobile first: picker rows, the app grid, panels, headline tiles. */
+
+/* Pickers stack on phones and sit side by side from sm. */
+.pickers { display: flex; flex-direction: column; gap: var(--space-3); padding: 0 var(--gutter) var(--space-3); }
+@media (min-width: 600px) { .pickers { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); } }
+
+.page { padding: 0 var(--gutter) var(--space-4); }
+.stack { display: grid; gap: var(--space-3); }
+
+/* One column; from lg a side column (the replay history). */
+.layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding: 0 var(--gutter) var(--space-4); align-items: start; }
+@media (min-width: 1200px) { .layout { grid-template-columns: minmax(0, 1fr) 360px; } }
+
+@media (min-width: 600px) { .stack, .layout { gap: var(--space-4); } }
+
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: var(--space-3); min-width: 0; }
+@media (min-width: 600px) { .panel { padding: var(--space-4); } }
 .panel-title { margin: 0; }
+
+/* Headline tiles: as many columns as fit, two on a phone. */
+.now { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 40%), 1fr)); gap: var(--space-3) var(--space-4); }
+.tile small { display: block; color: var(--ink-2); font-size: var(--text-xs); }
+.tile b { display: block; font-size: var(--text-lg); font-weight: var(--weight-strong); line-height: var(--leading-tight); margin: 2px 0; }
+@media (min-width: 600px) { .tile b { font-size: var(--text-xl); } }

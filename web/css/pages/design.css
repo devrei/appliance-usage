@@ -1,0 +1,36 @@
+/* Design system page, mobile first: principles, token tables, component specimens. */
+.design h2 { font-size: var(--text-lg); margin: var(--space-10) 0 var(--space-3); }
+.design code { font: var(--text-xs) ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1px 5px; }
+.principles ul { margin: 0; padding-left: var(--space-5); max-width: 75ch; }
+.principles li { margin-bottom: var(--space-2); color: var(--ink-2); }
+.principles li b { color: var(--ink); }
+
+/* Token groups: one column of rows on phones, two from md. */
+.tk-group h3 { font-size: var(--text-sm); margin: var(--space-6) 0 var(--space-2); }
+.tk-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 var(--space-6); }
+@media (min-width: 900px) { .tk-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tk-row { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: var(--space-3); align-items: center; padding: var(--space-2) 0; border-bottom: 1px solid var(--grid); }
+.tk-row small { display: block; color: var(--ink-2); font-size: var(--text-xs); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.tk-row .tk-note { color: var(--ink-2); font-style: italic; }
+.tk-sample { min-height: 28px; display: flex; align-items: center; overflow: hidden; }
+.tk-text { white-space: nowrap; line-height: 1.1; }
+.tk-lines { font-size: var(--text-xs); }
+.tk-bar { display: block; height: 10px; border-radius: 2px; background: var(--series-1); }
+.tk-box { display: block; width: 36px; height: 28px; background: var(--surface); border: 1px solid var(--border); }
+.tk-swatch { display: block; width: 44px; height: 28px; border-radius: var(--radius-sm); border: 1px solid var(--border); }
+
+/* Specimens: stacked on phones, a two-column grid from md. */
+.specimens { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+@media (min-width: 900px) { .specimens { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); } .specimen.wide { grid-column: 1 / -1; } }
+.specimen { margin: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: var(--space-4); min-width: 0; overflow: hidden; }
+.specimen figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); margin-bottom: var(--space-3); font-size: var(--text-sm); color: var(--ink-2); }
+.specimen figcaption b { color: var(--ink); }
+.specimen .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.specimen .panel { background: var(--page); }
+/* The picker row bleeds to the page edge in the app; inside a specimen card it bleeds to the card's edge. */
+.specimen { --gutter: var(--space-4); }
+.app-tabs.flat { padding: 0; background: none; }
+/* The breakpoints table reads as prose: left-aligned, wrapping. */
+.design .table-wrap th, .design .table-wrap td { text-align: left; vertical-align: top; }
+.design .table-wrap td:last-child { white-space: normal; min-width: 220px; }
+.specimen .role-switch { margin-left: 0; }

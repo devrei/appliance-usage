@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Appliance Usage · design system</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/pages/landing.css">
+  <link rel="stylesheet" href="css/pages/design.css">
+</head>
+<body>
+  <site-header></site-header>
+
+  <main class="landing design">
+    <section class="hero">
+      <h1>Design system</h1>
+      <p>The tokens and components every page is built from. The token tables below are read from <code>css/tokens.css</code> when this page loads, so they always match what the pages use.</p>
+    </section>
+
+    <section class="principles" aria-labelledby="principles-title">
+      <h2 id="principles-title">Principles</h2>
+      <ul>
+        <li><b>Mobile first.</b> Base styles are the phone layout; <code>min-width</code> queries add room at three breakpoints.</li>
+        <li><b>One source of values.</b> Raw sizes and colours live only in <code>tokens.css</code>; everything else uses their names.</li>
+        <li><b>Charts draw at their real width.</b> One SVG unit is one pixel, so chart text keeps its size; narrow charts move labels above the bars.</li>
+        <li><b>Touch sized.</b> Controls are at least 44px tall on phones; hover hints have a tap or scroll fallback.</li>
+        <li><b>Text stays text-coloured.</b> Values and labels use the ink colours; a coloured mark beside them carries the identity.</li>
+        <li><b>Plain parts.</b> Headers and footers are custom elements without shadow DOM, so these styles reach inside them.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="tokens-title">
+      <h2 id="tokens-title">Tokens</h2>
+      <div id="tokens"><p class="hint">Reading css/tokens.css…</p></div>
+    </section>
+
+    <section aria-labelledby="bp-title">
+      <h2 id="bp-title">Breakpoints</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>From</th><th>What changes</th></tr></thead>
+          <tbody>
+            <tr><th>base</th><td>0</td><td>Phone layout: one column, picker rows scroll sideways, labels above chart bars, 16px gutter.</td></tr>
+            <tr><th>sm</th><td>600px</td><td>24px gutter, pickers wrap, "View as" moves beside the brand, wider chart labels.</td></tr>
+            <tr><th>md</th><td>900px</td><td>Body text 14px, landing cards side by side, footer in columns.</td></tr>
+            <tr><th>lg</th><td>1200px</td><td>The replay history becomes a sticky side column.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="hint">Charts switch to their phone layout by their own width (under 560px), not the window's, so a narrow panel on a wide screen still reads well.</p>
+    </section>
+
+    <section aria-labelledby="comp-title">
+      <h2 id="comp-title">Components</h2>
+      <div class="specimens">
+        <figure class="specimen">
+          <figcaption><b>Button</b><code>.button</code></figcaption>
+          <div><a class="button" href="replay.html">Open the app</a></div>
+        </figure>
+
+        <figure class="specimen">
+          <figcaption><b>View as switch</b><code>.role-switch</code> · in <code>&lt;app-header&gt;</code></figcaption>
+          <div class="row"><nav class="role-switch" aria-label="Example"><span>View as</span><a href="#" aria-current="page">Homeowner</a><a href="#">Energy supplier</a></nav></div>
+        </figure>
+
+        <figure class="specimen">
+          <figcaption><b>Tabs</b><code>.app-tabs</code> · in <code>&lt;app-header&gt;</code></figcaption>
+          <div><nav class="app-tabs flat" aria-label="Example"><a href="#" aria-current="page">Day replay</a><a href="#">Weeks and months</a></nav></div>
+        </figure>
+
+        <figure class="specimen wide">
+          <figcaption><b>Picker row</b><code>.seg</code> · radio buttons; scrolls sideways on phones</figcaption>
+          <div><div class="seg demo-radio" role="radiogroup" aria-label="Example">
+            <button role="radio" aria-checked="true">Home 2<small>Kettle, toaster, microwave</small></button>
+            <button role="radio" aria-checked="false">Home 19<small>Games console, bread maker</small></button>
+            <button role="radio" aria-checked="false">Home 9<small>Electric heater, washer-dryer</small></button>
+          </div></div>
+        </figure>
+
+        <figure class="specimen">
+          <figcaption><b>Chips</b><code>.chips</code></figcaption>
+          <div><div class="chips demo-radio" role="radiogroup" aria-label="Example">
+            <button role="radio" aria-checked="true">Thu 26 Dec<small>37.8 kWh</small></button>
+            <button role="radio" aria-checked="false">Fri 27 Dec<small>17.1 kWh</small></button>
+          </div></div>
+        </figure>
+
+        <figure class="specimen">
+          <figcaption><b>View switch, toggle</b><code>.view-switch</code> <code>.toggle</code></figcaption>
+          <div class="row">
+            <div class="view-switch" role="tablist" aria-label="Example"><button role="tab" aria-selected="true">Dial</button><button role="tab" aria-selected="false">Lanes</button></div>
+            <button class="toggle" id="demo-toggle" aria-pressed="false">Show as table</button>
+          </div>
+        </figure>
+
+        <figure class="specimen">
+          <figcaption><b>Stepper</b><code>.stepper</code></figcaption>
+          <div><div class="stepper"><button aria-label="Earlier">‹</button><b>January 2015</b><button aria-label="Later" disabled>›</button></div></div>
+        </figure>
+
+        <figure class="specimen wide">
+          <figcaption><b>Panel and tiles</b><code>.panel</code> <code>.now</code> <code>.tile</code> · as many columns as fit</figcaption>
+          <div class="panel"><div class="now">
+            <div class="tile"><small>Used this month</small><b>504 kWh</b><small>29 of 31 days recorded</small></div>
+            <div class="tile"><small>Average day</small><b>16.5 kWh</b><small>on fully recorded days</small></div>
+            <div class="tile"><small>Busiest day</small><b>Sun 25 Jan</b><small>31.8 kWh</small></div>
+          </div></div>
+        </figure>
+
+        <figure class="specimen">
+          <figcaption><b>Legend</b><code>.legend</code> <code>.sw</code></figcaption>
+          <div><div class="legend"><span><i class="sw g-washing"></i>Washing and drying</span><span><i class="sw g-cold"></i>Fridges and freezers</span><span><i class="sw g-unmonitored"></i>Not on a monitored plug</span></div></div>
+        </figure>
+
+        <figure class="specimen">
+          <figcaption><b>Tooltip, badge</b><code>showTip()</code> <code>.badge</code></figcaption>
+          <div class="row"><button class="toggle" id="demo-tip">Hover or tap me</button><span class="badge">on now</span></div>
+        </figure>
+      </div>
+    </section>
+  </main>
+
+  <site-footer></site-footer>
+  <script type="module" src="js/pages/design.js"></script>
+</body>
+</html>

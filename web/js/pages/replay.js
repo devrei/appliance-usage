@@ -5,14 +5,8 @@ import { $, el, h } from '../lib/dom.js';
 import { showTip, hideTip } from '../lib/tooltip.js';
 import { DAY, hm, watts, energyWh as kwh, mins } from '../lib/format.js';
 import { longDate, shortDate } from '../lib/dates.js';
+import { homeButtons } from '../lib/homes.js';
 import { niceMax, svgX } from '../lib/chart.js';
-
-// What stands out in each home, taken only from its list of monitored appliances.
-const HOME_NOTES = {
-  2: 'Kettle, toaster, microwave, dishwasher',
-  19: 'Games console, bread maker, hi-fi',
-  9: 'Electric heater, washer-dryer, dishwasher',
-};
 
 // Pictures in img/appliances/, matched by words in the appliance name (first match wins).
 // See img/appliances/PROMPTS.md for how they were made.
@@ -369,9 +363,7 @@ function wireTimeline() {
 
 async function main() {
   S.homes = await (await fetch('data/homes.json')).json();
-  $('homes').replaceChildren(...S.homes.map(x => h('button', {
-    role: 'radio', 'data-home': x.home, 'aria-checked': 'false', onclick: () => loadDay(x.home),
-  }, `Home ${x.home}`, h('small', {}, HOME_NOTES[x.home] ?? `${x.appliances.length} appliances`))));
+  $('homes').replaceChildren(...homeButtons(S.homes, loadDay));
 
   $('play').addEventListener('click', () => setPlaying(!S.playing));
   $('whole-day').addEventListener('click', () => { setPlaying(false); seek(DAY); });

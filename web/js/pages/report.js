@@ -5,16 +5,10 @@ import { $, el, h } from '../lib/dom.js';
 import { showTip, hideTip } from '../lib/tooltip.js';
 import { kwh } from '../lib/format.js';
 import { toDate, iso, addDays, fmt } from '../lib/dates.js';
+import { homeButtons } from '../lib/homes.js';
 import { niceMax } from '../lib/chart.js';
 
 const FULL = 0.9; // a day with at least this share recorded counts as complete
-
-// What stands out in each home, taken only from its list of monitored appliances.
-const HOME_NOTES = {
-  2: 'Kettle, toaster, microwave, dishwasher',
-  19: 'Games console, bread maker, hi-fi',
-  9: 'Electric heater, washer-dryer, dishwasher',
-};
 
 const S = { homes: [], home: null, data: null, byDate: new Map(), replay: new Set(), period: 'week', start: null };
 
@@ -172,9 +166,7 @@ async function loadHome(home, start) {
 
 async function main() {
   S.homes = await (await fetch('data/homes.json')).json();
-  $('homes').replaceChildren(...S.homes.map(x => h('button', {
-    role: 'radio', 'data-home': x.home, 'aria-checked': 'false', onclick: () => loadHome(x.home),
-  }, `Home ${x.home}`, h('small', {}, HOME_NOTES[x.home] ?? `${x.appliances.length} appliances`))));
+  $('homes').replaceChildren(...homeButtons(S.homes, loadHome));
   for (const b of $('periods').children) b.addEventListener('click', () => { S.period = b.dataset.period; render(); });
   $('prev').addEventListener('click', () => { S.start = shift(S.start, -1); render(); });
   $('next').addEventListener('click', () => { S.start = shift(S.start, 1); render(); });

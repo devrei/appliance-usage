@@ -3,3 +3,6 @@ __pycache__/
 
 # Private planning notes, kept out of the repo
 /docs/PLAN.md
+
+# Full-size generated originals; the page uses the small .jpg copies
+/web/img/appliances/*.png

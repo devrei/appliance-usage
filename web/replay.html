@@ -8,22 +8,7 @@
   <link rel="stylesheet" href="css/pages/replay.css">
 </head>
 <body>
-  <header class="top">
-    <div>
-      <h1><a class="brand" href="index.html">Appliance Usage</a></h1>
-      <p class="sub">A real day in a real home, replayed: what was switched on, when, and how much power it used.</p>
-    </div>
-    <nav class="role-switch" aria-label="View as">
-      <span>View as</span>
-      <a href="replay.html" aria-current="page">Homeowner</a>
-      <a href="supplier.html">Energy supplier</a>
-    </nav>
-  </header>
-
-  <nav class="subnav" aria-label="Homeowner pages">
-    <a href="replay.html" aria-current="page">Day replay</a>
-    <a href="report.html">Weeks and months</a>
-  </nav>
+  <app-header page="replay"><p>A real day in a real home, replayed: what was switched on, when, and how much power it used.</p></app-header>
 
   <div class="pickers">
     <div id="homes" class="seg" role="radiogroup" aria-label="Home"></div>
@@ -102,12 +87,10 @@
     </aside>
   </div>
 
-  <footer class="credit" id="credit">
-    Data: <a href="https://doi.org/10.15129/9ab14b0e-19ac-4279-938f-27f643078cec">REFIT Electrical Load Measurements (cleaned)</a>,
-    University of Strathclyde, by Murray, Stankovic and Stankovic, licensed
-    <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Readings are from 2013–2015; this page shows them as recorded,
+  <app-footer>
+    Readings are from 2013–2015; this page shows them as recorded,
     reduced to the changes worth drawing. The homes are anonymous and no location beyond the Loughborough area is known.
-  </footer>
+  </app-footer>
 
   <div id="tooltip" role="tooltip" hidden></div>
   <script type="module" src="js/pages/replay.js"></script>

@@ -7,6 +7,8 @@ import { DAY, hm, watts, energyWh as kwh, mins } from '../lib/format.js';
 import { longDate, shortDate } from '../lib/dates.js';
 import { homeButtons } from '../lib/homes.js';
 import { niceMax, svgX } from '../lib/chart.js';
+import '../components/app-header.js';
+import '../components/app-footer.js';
 
 // Pictures in img/appliances/, matched by words in the appliance name (first match wins).
 // See img/appliances/PROMPTS.md for how they were made.

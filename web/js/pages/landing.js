@@ -47,7 +47,7 @@ function guess(homes) {
     const [win, lose] = yearCost(pair[0]) >= yearCost(pair[1]) ? pair : [pair[1], pair[0]];
     if (picked === win) right++;
     $('guess-pair').replaceChildren(...pair.map(a => h('div', { class: `guess-pick shown ${a === win ? 'win' : ''}` },
-      dayClock(a, data.peak, pounds(yearCost(a))),
+      dayClock(a, pounds(yearCost(a))),
       h('small', { class: 'guess-tag' }, a === picked ? 'Your pick' : '\u00a0'),
       h('b', {}, a.name),
       h('span', { class: 'guess-why' }, why(a)))));

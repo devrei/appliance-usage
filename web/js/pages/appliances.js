@@ -145,7 +145,7 @@ function story(a) {
 
 /** Its average day as a 24-hour clock, the yearly cost in the middle. */
 function drawClock(a) {
-  $('d-clock').replaceChildren(dayClock(a, S.data.peak, pounds(cost(kwhYear(a)))));
+  $('d-clock').replaceChildren(dayClock(a, pounds(cost(kwhYear(a)))));
 }
 
 /** Where this home sits among the homes with the same kind of appliance: one dot per home on a line. */

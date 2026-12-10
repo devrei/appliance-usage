@@ -48,6 +48,5 @@ svg .halo { paint-order: stroke; stroke: var(--surface); stroke-width: 10px; str
 svg .clock-face { fill: var(--page); }
 svg .clock-bar { stroke: var(--series-1); stroke-width: 7; stroke-linecap: round; }
 svg .clock-bar:hover { stroke: var(--ink); }
-svg .clock-peak { fill: none; stroke: var(--context); stroke-width: 4; stroke-linecap: round; }
 svg .clock-money { font-size: 28px; font-weight: var(--weight-strong); fill: var(--ink); }
 svg .clock-unit { font-size: var(--text-xs); fill: var(--ink-2); }

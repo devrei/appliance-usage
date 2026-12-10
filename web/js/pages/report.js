@@ -5,9 +5,10 @@ import { $, el, h } from '../lib/dom.js';
 import { loadData } from '../lib/data.js';
 import { showTip, hideTip } from '../lib/tooltip.js';
 import { energyWh, kwh } from '../lib/format.js';
-import { toDate, iso, addDays, fmt } from '../lib/dates.js';
+import { fmt } from '../lib/dates.js';
 import { homeButtons, markHome } from '../lib/homes.js';
 import { FULL, MIN_FULL_DAYS } from '../lib/rules.js';
+import { periodStart, periodDays as datesOf, shiftPeriod, summarisePeriod } from '../lib/periods.js';
 import { niceMax, widthOf, onWidthChange, NARROW } from '../lib/chart.js';
 import '../components/app-header.js';
 import '../components/app-footer.js';
@@ -15,42 +16,11 @@ import '../components/app-footer.js';
 
 const S = { homes: [], home: null, data: null, byDate: new Map(), replay: new Set(), period: 'week', start: null };
 
-// Weeks start on Monday (UK); months on the 1st.
-const weekStart = s => addDays(s, -((toDate(s).getUTCDay() + 6) % 7));
-const monthStart = s => `${s.slice(0, 7)}-01`;
-const startOf = s => S.period === 'week' ? weekStart(s) : monthStart(s);
-function periodDays(start) {
-  if (S.period === 'week') return Array.from({ length: 7 }, (_, i) => addDays(start, i));
-  const out = [];
-  for (let d = start; d.slice(0, 7) === start.slice(0, 7); d = addDays(d, 1)) out.push(d);
-  return out;
-}
-function shift(start, n) {
-  if (S.period === 'week') return addDays(start, 7 * n);
-  const d = toDate(start); d.setUTCMonth(d.getUTCMonth() + n); return iso(d);
-}
+const startOf = s => periodStart(S.period, s);
+const periodDays = start => datesOf(S.period, start);
+const shift = (start, n) => shiftPeriod(S.period, start, n);
 const periodName = () => S.period === 'week' ? 'week' : 'month';
-
-// ---------- numbers for one period ----------
-
-function summarise(start) {
-  const days = periodDays(start).map(date => ({ date, rec: S.byDate.get(date) }));
-  const recorded = days.filter(d => d.rec);
-  const full = recorded.filter(d => d.rec[1] >= FULL);
-  const n = S.data.appliances.length;
-  const apps = Array.from({ length: n }, () => ({ kwh: 0, runs: 0, runKwh: 0 }));
-  for (const { rec } of recorded) {
-    rec[3].forEach((x, i) => { apps[i].kwh += x; });
-    rec[4].forEach((x, i) => { if (x != null) apps[i].runs += x; });
-    rec[5].forEach((x, i) => { if (x != null) apps[i].runKwh += x; });
-  }
-  const total = recorded.reduce((t, d) => t + d.rec[2], 0);
-  return {
-    days, recorded, full, apps, total,
-    avg: full.length ? full.reduce((t, d) => t + d.rec[2], 0) / full.length : null,
-    top: full.reduce((b, d) => (!b || d.rec[2] > b.rec[2] ? d : b), null),
-  };
-}
+const summarise = start => summarisePeriod(periodDays(start), S.byDate, S.data.appliances.length);
 
 // ---------- drawing ----------
 

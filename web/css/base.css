@@ -8,3 +8,5 @@ h3 { margin: var(--space-4) 0 var(--space-1); font-size: var(--text-sm); font-we
 .hint { font-size: var(--text-sm); max-width: 70ch; }
 select { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: var(--space-1) var(--space-2); min-height: 36px; }
 :focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+/* Keyboard shortcuts mean nothing on a touch screen. */
+@media (hover: none) { .keyboard-only { display: none; } }

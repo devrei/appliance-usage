@@ -9,6 +9,7 @@ import { fmt } from '../lib/dates.js';
 import { photo } from '../lib/photos.js';
 import { cost } from '../lib/price.js';
 import { dayClock } from '../lib/chart-clock.js';
+import { dialArc } from '../lib/chart.js';
 import '../components/site-header.js';
 import '../components/site-footer.js';
 
@@ -85,15 +86,11 @@ function miniDial(d) {
   const S = 240, C = S / 2, R = 100; // room outside the rings for the hour labels
   const svg = el('svg', { viewBox: `0 0 ${S} ${S}` });
   const step = Math.min(10, 70 / d.appliances.length), sw = step - 2;
-  const polar = (t, r) => { const a = t / DAY * 2 * Math.PI - Math.PI / 2; return [C + r * Math.cos(a), C + r * Math.sin(a)]; };
   d.appliances.forEach((a, i) => {
     const r = R - i * step;
     el('circle', { class: 'track', cx: C, cy: C, r, 'stroke-width': sw }, svg);
     for (const ev of a.events) {
-      const t1 = Math.min(Math.max(ev.end, ev.start + 300), ev.start + DAY - 1);
-      const [x0, y0] = polar(ev.start, r), [x1, y1] = polar(t1, r);
-      el('path', { class: `arc${a.background ? ' bg' : ''}`, 'stroke-width': sw,
-        d: `M${x0},${y0}A${r},${r} 0 ${t1 - ev.start > DAY / 2 ? 1 : 0} 1 ${x1},${y1}` }, svg);
+      el('path', { class: `arc${a.background ? ' bg' : ''}`, 'stroke-width': sw, d: dialArc(C, ev.start, ev.end, r, 300) }, svg);
     }
   });
   for (const [t, label] of [[0, '00:00'], [DAY / 2, '12:00']]) {
@@ -117,7 +114,6 @@ function dayBars(s, peak) {
   }
   return svg;
 }
-
 
 async function main() {
   const [apps, kinds, day, sup, apps9, apps19] = await Promise.all([

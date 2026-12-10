@@ -6,13 +6,14 @@ import { el } from './dom.js';
 import { showTip, hideTip } from './tooltip.js';
 import { energyWh, hh } from './format.js';
 import { dayShape } from './appliance.js';
+import { onDial } from './chart.js';
 
 /** The clock as an <svg>. middle: the big text; unit: the small line under it. */
 export function dayClock(a, middle, unit = 'a year') {
   const SIZE = 320, C = SIZE / 2, R0 = 60, R1 = 108;
   const shape = dayShape(a), max = Math.max(...shape) || 1;
   const svg = el('svg', { class: 'clock', viewBox: `0 0 ${SIZE} ${SIZE}`, role: 'img', 'aria-label': `The ${a.name.toLowerCase()}'s average day by hour` });
-  const at = (hr, r) => { const t = hr / 24 * 2 * Math.PI - Math.PI / 2; return [C + r * Math.cos(t), C + r * Math.sin(t)]; };
+  const at = (hr, r) => onDial(C, hr * 3600, r);
   el('circle', { class: 'clock-face', cx: C, cy: C, r: R0 - 4 }, svg);
   shape.forEach((v, hr) => {
     const r = R0 + (R1 - R0) * Math.max(0.03, v / max);

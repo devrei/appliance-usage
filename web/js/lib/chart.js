@@ -1,9 +1,24 @@
 // Helpers for the hand-drawn SVG charts.
 
+import { DAY } from './format.js';
+
 /** A round number at or above v for the top of an axis: 1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6, 8 or 10 times a power of ten. */
 export function niceMax(v) {
   const mag = 10 ** Math.floor(Math.log10(v || 1));
   return [1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].map(m => m * mag).find(m => m >= v);
+}
+
+/** A point on a 24-hour dial centred at (c, c): t seconds after midnight (midnight at the top, clockwise), r out. */
+export function onDial(c, t, r) {
+  const a = t / DAY * 2 * Math.PI - Math.PI / 2;
+  return [c + r * Math.cos(a), c + r * Math.sin(a)];
+}
+
+/** An SVG path along a 24-hour dial from t0 to t1 seconds, at least minLength seconds long so a short use still shows. */
+export function dialArc(c, t0, t1, r, minLength) {
+  t1 = Math.min(Math.max(t1, t0 + minLength), t0 + DAY - 1);
+  const [x0, y0] = onDial(c, t0, r), [x1, y1] = onDial(c, t1, r);
+  return `M${x0.toFixed(1)},${y0.toFixed(1)}A${r},${r} 0 ${t1 - t0 > DAY / 2 ? 1 : 0} 1 ${x1.toFixed(1)},${y1.toFixed(1)}`;
 }
 
 /** The pointer's x in the SVG's own coordinates. */

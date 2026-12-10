@@ -8,7 +8,7 @@ import { DAY, hm, watts, energyWh, mins } from '../lib/format.js';
 import { longDate, shortDate } from '../lib/dates.js';
 import { homeButtons, markHome } from '../lib/homes.js';
 import { photo } from '../lib/photos.js';
-import { niceMax, svgX, widthOf, onWidthChange, NARROW } from '../lib/chart.js';
+import { dialArc, niceMax, onDial, svgX, widthOf, onWidthChange, NARROW } from '../lib/chart.js';
 import '../components/app-header.js';
 import '../components/app-footer.js';
 
@@ -148,15 +148,8 @@ function drawLanes(d) {
 
 const DS = 520, DC = DS / 2, R0 = 214; // size, centre, outermost ring radius
 
-function polar(t, r) {
-  const a = t / DAY * 2 * Math.PI - Math.PI / 2;
-  return [DC + r * Math.cos(a), DC + r * Math.sin(a)];
-}
-function arcPath(t0, t1, r) {
-  t1 = Math.min(Math.max(t1, t0 + 120), t0 + DAY - 1);
-  const [x0, y0] = polar(t0, r), [x1, y1] = polar(t1, r);
-  return `M${x0.toFixed(1)},${y0.toFixed(1)}A${r},${r} 0 ${t1 - t0 > DAY / 2 ? 1 : 0} 1 ${x1.toFixed(1)},${y1.toFixed(1)}`;
-}
+const polar = (t, r) => onDial(DC, t, r);
+const arcPath = (t0, t1, r) => dialArc(DC, t0, t1, r, 120);
 
 function drawDial(d) {
   const n = d.appliances.length;

@@ -7,7 +7,7 @@ import { showTip, hideTip } from '../lib/tooltip.js';
 import { energyWh, kwh } from '../lib/format.js';
 import { toDate, iso, addDays, fmt } from '../lib/dates.js';
 import { homeButtons } from '../lib/homes.js';
-import { FULL } from '../lib/rules.js';
+import { FULL, MIN_FULL_DAYS } from '../lib/rules.js';
 import { niceMax, widthOf, onWidthChange, NARROW } from '../lib/chart.js';
 import '../components/app-header.js';
 import '../components/app-footer.js';
@@ -61,13 +61,14 @@ function renderTiles(p, before) {
   $('t-total-note').textContent = `${p.full.length} of ${p.days.length} days recorded in full`;
   $('t-avg').textContent = p.avg != null ? kwh(p.avg) : '–';
   $('t-change-label').textContent = `Compared with the ${name} before`;
-  if (p.avg != null && before.avg != null) {
+  const need = MIN_FULL_DAYS[S.period];
+  if (p.full.length >= need && before.full.length >= need) {
     const ch = p.avg / before.avg - 1;
     $('t-change').textContent = Math.abs(ch) < 0.03 ? 'About the same' : `${ch > 0 ? '+' : '−'}${Math.round(Math.abs(ch) * 100)}%`;
     $('t-change-note').textContent = `${kwh(p.avg)} a day, against ${kwh(before.avg)}`;
   } else {
     $('t-change').textContent = '–';
-    $('t-change-note').textContent = `too few days recorded in full to compare`;
+    $('t-change-note').textContent = `needs ${need} days recorded in full in each ${name}`;
   }
   $('t-top').textContent = p.top ? fmt(p.top.date, { weekday: 'short', day: 'numeric', month: 'short' }) : '–';
   $('t-top-note').textContent = p.top ? kwh(p.top.rec[2]) : '';

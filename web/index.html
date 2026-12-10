@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Appliance Usage · day replay</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>Appliance Usage</h1>
+      <p class="sub">A real day in a real home, replayed: what was switched on, when, and how much power it used.</p>
+    </div>
+  </header>
+
+  <div class="pickers">
+    <div id="homes" class="seg" role="radiogroup" aria-label="Home"></div>
+    <div id="days" class="chips" role="radiogroup" aria-label="Day"></div>
+  </div>
+
+  <div class="layout">
+    <main class="stack">
+      <section class="panel">
+        <div class="player">
+          <button id="play" class="primary" aria-label="Play">Play</button>
+          <label>Speed
+            <select id="speed">
+              <option value="60">1 minute per second</option>
+              <option value="300">5 minutes per second</option>
+              <option value="900" selected>15 minutes per second</option>
+              <option value="3600">1 hour per second</option>
+            </select>
+          </label>
+          <div class="clock-wrap">
+            <span id="clock" class="clock">00:00</span>
+            <span id="date" class="sub"></span>
+          </div>
+        </div>
+        <div class="timeline-wrap">
+          <div id="marks" class="marks" aria-hidden="true"></div>
+          <div id="timeline" class="timeline" role="slider" tabindex="0" aria-label="Time of day" aria-valuemin="0" aria-valuemax="1440">
+            <div id="played" class="played"></div>
+          </div>
+          <div class="hours" aria-hidden="true"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
+          <p class="keys">Space play/pause · ← → 15 minutes · click a history entry to jump to it</p>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="now">
+          <div class="tile"><small>Using now</small><b id="now-w">–</b></div>
+          <div class="tile"><small>Used today so far</small><b id="today-kwh">–</b></div>
+          <div class="tile"><small>Biggest user so far</small><b id="top-user">–</b></div>
+        </div>
+        <h3>Whole home</h3>
+        <div id="whole"></div>
+        <h3>Appliances</h3>
+        <p class="hint">Bars show when each appliance was on. Grey rows switch themselves on and off, like a fridge’s cooling cycles, so they stay out of the history.</p>
+        <div id="lanes"></div>
+      </section>
+    </main>
+
+    <aside class="panel history-panel">
+      <h3>History</h3>
+      <p class="hint">Newest first.</p>
+      <ol id="history" class="history"></ol>
+    </aside>
+  </div>
+
+  <footer class="credit" id="credit">
+    Data: <a href="https://doi.org/10.15129/9ab14b0e-19ac-4279-938f-27f643078cec">REFIT Electrical Load Measurements (cleaned)</a>,
+    University of Strathclyde, by Murray, Stankovic and Stankovic, licensed
+    <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Readings are from 2013–2015; this page shows them as recorded,
+    reduced to the changes worth drawing. The homes are anonymous and no location beyond the Loughborough area is known.
+  </footer>
+
+  <div id="tooltip" role="tooltip" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>

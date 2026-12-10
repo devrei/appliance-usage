@@ -32,10 +32,16 @@ const link = a => `?home=${S.home}&appliance=${slug(a.name)}`;
 /** Its average day as 24 hourly Wh values, over all weekdays. */
 const dayShape = a => Array.from({ length: 24 }, (_, hr) => a.week.reduce((t, row) => t + (row[hr] ?? 0), 0) / 7);
 
+/** "1.3–1.5 kWh" rather than "1.3 kWh–1.5 kWh" when both ends share a unit. */
+function range(lo, hi) {
+  const a = energyWh(lo), b = energyWh(hi), unit = b.split(' ')[1];
+  return a.endsWith(` ${unit}`) ? `${a.split(' ')[0]}–${b}` : `${a}–${b}`;
+}
+
 /** One line on how it is used. */
 function usage(a) {
   if (a.background) return `always on · ${Math.round(a.kwh_day * 1000 / 24)} W on average`;
-  if (!a.runs_week || a.runs_week < 0.5) return hasIdle(a) ? `hardly ever switched on · idles at ${a.idle_w} W` : 'hardly ever switched on';
+  if (!a.runs_week || a.runs_week < 0.5) return hasIdle(a) ? `hardly ever switched on · ${a.idle_w} W on standby` : 'hardly ever switched on';
   return `${a.runs_week < 10 ? a.runs_week.toFixed(1) : Math.round(a.runs_week)} uses a week · ${energyWh(a.wh_per_run[1])} a use`;
 }
 
@@ -45,16 +51,16 @@ function renderList() {
   const apps = [...S.data.appliances].sort((x, y) => y.kwh_day - x.kwh_day);
   const total = apps.reduce((t, a) => t + kwhYear(a), 0);
   $('t-total').textContent = `${pounds(cost(total))} a year`;
-  $('t-total-note').textContent = `${kwhText(total)} across ${apps.length} plugs`;
+  $('t-total-note').textContent = `${apps.length} appliances · ${kwhText(total)} a year`;
   $('t-top').textContent = apps[0].name;
-  $('t-top-note').textContent = `${pounds(cost(kwhYear(apps[0])))} a year · ${pct(kwhYear(apps[0]) / total)} of the monitored total`;
+  $('t-top-note').textContent = `${pounds(cost(kwhYear(apps[0])))} a year · ${pct(kwhYear(apps[0]) / total)} of the total`;
   const idle = apps.filter(hasIdle);
   const idleKwh = idle.reduce((t, a) => t + idleYearKwh(a), 0);
-  $('t-idle').textContent = idle.length ? `${pounds(cost(idleKwh))} a year` : 'None to speak of';
-  $('t-idle-note').textContent = idle.length ? idle.map(a => `${a.name} ${a.idle_w} W`).join(' · ') : `every switched appliance idles below ${IDLE_MIN_W} W`;
+  $('t-idle').textContent = idle.length ? `${pounds(cost(idleKwh))} a year` : 'Nothing';
+  $('t-idle-note').textContent = idle.length ? idle.map(a => `${a.name} ${a.idle_w} W`).join(' · ') : 'everything switches fully off between uses';
   const peakKwh = apps.reduce((t, a) => t + a.kwh_day * (a.peak_share ?? 0), 0) / apps.reduce((t, a) => t + a.kwh_day, 0);
   $('t-peak').textContent = pct(peakKwh);
-  $('t-peak-note').textContent = `of their energy, ${hh(S.data.peak[0])}–${hh(S.data.peak[1])}`;
+  $('t-peak-note').textContent = `of their energy, between ${hh(S.data.peak[0])} and ${hh(S.data.peak[1])}, when the grid is busiest`;
   $('list-title').textContent = `Home ${S.home}'s appliances`;
 
   const max = kwhYear(apps[0]);
@@ -80,7 +86,7 @@ function renderDetail(a) {
   const year = kwhYear(a);
   $('d-photo').replaceChildren(photo(a.name, 64));
   $('d-name').textContent = a.name;
-  $('d-sub').textContent = `Home ${S.home} · ${S.data.complete_days} fully recorded days, ${fmt(S.data.first, { month: 'short', year: 'numeric' })} to ${fmt(S.data.last, { month: 'short', year: 'numeric' })}`;
+  $('d-sub').textContent = `Home ${S.home} · recorded on ${S.data.complete_days} full days, ${fmt(S.data.first, { month: 'short', year: 'numeric' })} to ${fmt(S.data.last, { month: 'short', year: 'numeric' })}`;
   $('d-cost').textContent = pounds(cost(year));
   $('d-cost-note').textContent = `${kwhText(year)} a year`;
   $('d-day').textContent = perDay(a.kwh_day);
@@ -93,12 +99,12 @@ function renderDetail(a) {
     $('d-uses-label').textContent = 'Uses a week';
     $('d-uses').textContent = a.runs_week ? (a.runs_week < 10 ? a.runs_week.toFixed(1) : String(Math.round(a.runs_week))) : '–';
     $('d-uses-note').textContent = a.wh_per_run
-      ? `${energyWh(a.wh_per_run[1])} a use (${pounds(cost(a.wh_per_run[1] / 1000))}); most ${energyWh(a.wh_per_run[0])}–${energyWh(a.wh_per_run[2])}`
+      ? `${energyWh(a.wh_per_run[1])} (${pounds(cost(a.wh_per_run[1] / 1000))}) a use, usually ${range(a.wh_per_run[0], a.wh_per_run[2])}`
       : 'no runs found';
   }
   $('d-idle').textContent = a.background ? '–' : hasIdle(a) ? `${a.idle_w} W` : `Under ${IDLE_MIN_W} W`;
-  $('d-idle-note').textContent = a.background ? 'not separate from its running' : hasIdle(a)
-    ? `${kwhText(idleYearKwh(a))} a year, ${pounds(cost(idleYearKwh(a)))}, while not in use` : 'switched off properly between uses';
+  $('d-idle-note').textContent = a.background ? 'always on, so it has no standby' : hasIdle(a)
+    ? `${pounds(cost(idleYearKwh(a)))} a year while not in use` : 'switches fully off between uses';
 
   const share = a.peak_share ?? 0;
   const later = SHIFTABLE.includes(a.kind) ? ` A ${a.kind.toLowerCase()} can usually start later: on a tariff that charges more at these hours, that is where it would save.` : '';
@@ -177,7 +183,7 @@ function drawCompare(a) {
   const rows = [...(S.kinds.kinds[a.kind] ?? [])].sort((x, y) => y.kwh_day - x.kwh_day);
   const mine = rows.find(r => r.home === S.home && r.name === a.name);
   if (!a.kind || rows.length < 2 || !mine) {
-    $('compare-note').textContent = 'None of the other homes had one of these monitored, so there is nothing to compare it with.';
+    $('compare-note').textContent = 'None of the other homes had one of these measured, so there is nothing to compare it with.';
     $('compare-chart').replaceChildren();
     return;
   }
@@ -186,7 +192,7 @@ function drawCompare(a) {
   const rank = rows.indexOf(mine) + 1;
   const ratio = mine.kwh_day / mid;
   const words = ratio > 1.25 ? `more than the middle home's ${perDay(mid)}` : ratio < 0.8 ? `less than the middle home's ${perDay(mid)}` : `close to the middle home's ${perDay(mid)}`;
-  $('compare-note').textContent = `${rows.length} homes had a ${a.kind.toLowerCase()} monitored. Home ${S.home}'s ${a.kind.toLowerCase()} uses ${perDay(mine.kwh_day)} a day, ${words}; it is ${rank === 1 ? 'the highest' : rank === rows.length ? 'the lowest' : `number ${rank} from the top`}. Averages are over each home's fully recorded days.`;
+  $('compare-note').textContent = `${rows.length} homes had a ${a.kind.toLowerCase()} measured. Home ${S.home}'s ${a.kind.toLowerCase()} uses ${perDay(mine.kwh_day)} a day, ${words}; it is ${rank === 1 ? 'the highest' : rank === rows.length ? 'the lowest' : `number ${rank} from the top`}.`;
 
   const W = widthOf($('compare-chart')), narrow = W < NARROW, R = 8;
   const RH = narrow ? 40 : 26, top = 22, HL = narrow ? 0 : 150, HR = narrow ? R : 120, HH = top + rows.length * RH + 24;

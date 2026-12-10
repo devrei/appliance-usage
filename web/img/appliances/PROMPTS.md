@@ -43,3 +43,8 @@ Tips:
 
 Tell Claude the files are in place. They will be shrunk to small web images
 (320 px JPEG) for the page; the full-size originals stay out of the repository.
+Each is shrunk to 250 px and padded to 320 px with its own backdrop grey, so the
+appliance has room around it in a small tile:
+
+    sips -Z 250 kettle.png -s format jpeg --out k.jpg
+    sips --padToHeightWidth 320 320 --padColor CECDCF -s formatOptions 85 k.jpg --out kettle.jpg

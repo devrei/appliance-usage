@@ -4,7 +4,7 @@ A real day in a real home, replayed: what was switched on, when, and how much po
 
 A landing page explains the app and leads to two views of the same real data:
 
-- **Homeowner** (`replay.html`): pick one of three homes and one of seven real days. The day opens whole: a 24-hour dial (or a lane per appliance), the whole home's power, and a history of everything switched on, with pictures of the appliances. Play replays it like a video, from 1 minute to 1 hour per second, with a live clock.
+- **Homeowner** (`replay.html`): pick one of three homes and one of seven real days. The day opens whole: a 24-hour dial (or a lane per appliance), the whole home's power, and a history of everything switched on, with pictures of the appliances. Play replays it like a video, from 1 minute to 1 hour per second, with a live clock. The **weeks and months** report (`report.html`) looks back over each home's 15 to 20 recorded months: energy per day, the average day compared with the period before, and what each appliance used and how many times it ran.
 - **Energy supplier** (`supplier.html`): all 20 homes together. When the average home uses electricity hour by hour (all year, winter or summer), which appliance groups make up the evening peak (16:00–19:00), how much of that peak is washing and drying that could run at another time, and how each home compares.
 
 Nothing is simulated: every reading, time and date comes from the recordings.
@@ -23,7 +23,10 @@ python3 -m usage.days
 # 3. Summarise all 20 homes for the supplier view (needs step 1)
 python3 -m usage.supplier
 
-# 4. View
+# 4. Summarise every recorded day of the replay homes for the report (needs data/raw/CLEAN_House{2,19,9}.csv.gz)
+python3 -m usage.report
+
+# 5. View
 python3 -m http.server --directory web 8000   # then open http://localhost:8000
 
 # Tests
@@ -42,7 +45,7 @@ Citation:
 
 > Murray, D., Stankovic, L. & Stankovic, V. An electrical load measurements dataset of United Kingdom households from a two-year longitudinal study. *Scientific Data* 4, 160122 (2017). https://doi.org/10.1038/sdata.2016.122
 
-The raw data is not included in this repository. Changes made to the data: the page files in `web/data/` keep three homes (2, 19 and 9) and seven days each, chosen by `usage.days` as the most complete and active week; each day keeps only the readings where power changed by 5 W or more, plus the on/off periods found in each appliance. `web/data/supplier.json` holds, for all 20 homes, average power by hour of day per appliance group and each home's average daily energy, from complete hours only (at least 54 minutes of readings). Appliance names come from the dataset's readme, without brands or models. These derived files are shared under the same CC BY 4.0 licence. The REFIT authors are not connected with this project and do not endorse it.
+The raw data is not included in this repository. Changes made to the data: the page files in `web/data/` keep three homes (2, 19 and 9) and seven days each, chosen by `usage.days` as the most complete and active week; each day keeps only the readings where power changed by 5 W or more, plus the on/off periods found in each appliance. `web/data/report_<home>.json` holds, for every recorded day of the three replay homes, how much of the day was recorded, the whole home's energy and each appliance's energy and number of runs. `web/data/supplier.json` holds, for all 20 homes, average power by hour of day per appliance group and each home's average daily energy, from complete hours only (at least 54 minutes of readings). Appliance names come from the dataset's readme, without brands or models. These derived files are shared under the same CC BY 4.0 licence. The REFIT authors are not connected with this project and do not endorse it.
 
 ## Limits
 
@@ -51,6 +54,8 @@ The raw data is not included in this repository. Changes made to the data: the p
 - In the supplier view, appliance groups only count monitored plugs, so they are a lower bound; "not on a monitored plug" is the whole-home meter minus the plugs (never below zero). Every home counts the same however long it was recorded.
 - Twenty homes in one area of the UK, recorded 2013–2015, is a small sample: the supplier view shows how this kind of data answers a supplier's questions, not figures for any real customer base.
 - The evening peak, 16:00–19:00, is the "red band" many UK distribution network operators use for their highest charges; bands differ by region and change over time.
+- Sometimes the recording froze and repeated one reading for minutes or hours (one day in home 2 shows the dishwasher at exactly 2163 W for ten hours). The report treats any stretch where every channel repeats exactly for 10 minutes or more as missing data; the supplier view's hourly summaries do not yet.
+- Days less than 90% recorded are shown in grey in the report and left out of its averages; period totals include them, so a period with grey days reads low.
 - The homes are anonymous; no location beyond the Loughborough area is known, so there is no map.
 
 ## Licence

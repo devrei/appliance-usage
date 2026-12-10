@@ -383,7 +383,7 @@ async function main() {
   wireTimeline();
   onWidthChange([$('whole'), $('dial')], () => { if (S.data) { buildViews(S.data); render(); } });
   document.addEventListener('keydown', e => {
-    if (e.target.closest('select, input, button')) return;
+    if (e.target.closest('select, input, textarea, button, dialog')) return; // typing, or inside the Ask drawer
     if (e.key === ' ') { e.preventDefault(); setPlaying(!S.playing); }
     else if (e.key === 'ArrowLeft') seek(S.pos - 900);
     else if (e.key === 'ArrowRight') seek(S.pos + 900);

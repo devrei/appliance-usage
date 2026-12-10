@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Appliance Usage · energy supplier view</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>Appliance Usage</h1>
+      <p class="sub">For an energy supplier: when 20 real homes use electricity, and how much of the evening peak could move.</p>
+    </div>
+  </header>
+
+  <div class="pickers">
+    <div id="seasons" class="seg" role="radiogroup" aria-label="Season">
+      <button role="radio" data-season="all" aria-checked="true">All year<small>every complete hour</small></button>
+      <button role="radio" data-season="winter" aria-checked="false">Winter<small>December to February</small></button>
+      <button role="radio" data-season="summer" aria-checked="false">Summer<small>June to August</small></button>
+    </div>
+  </div>
+
+  <main class="stack page">
+    <section class="panel">
+      <div class="now tiles-4">
+        <div class="tile"><small>Average home uses</small><b id="t-daily">–</b><small>a day</small></div>
+        <div class="tile"><small>Busiest hour</small><b id="t-peak-hour">–</b><small id="t-peak-hour-w"></small></div>
+        <div class="tile"><small>Evening peak, <span class="peak-label"></span></small><b id="t-peak-w">–</b><small>average per home</small></div>
+        <div class="tile"><small>Washing and drying in that peak</small><b id="t-wash">–</b><small id="t-wash-note"></small></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="view-bar">
+        <h3 class="panel-title">The average home through the day</h3>
+        <button id="table-toggle" class="toggle" aria-pressed="false" aria-controls="profile-table">Show as table</button>
+      </div>
+      <p class="hint">Average power per home in each hour, split by what the monitored plugs were running. Grey is everything else the meter saw: lights, cooker, shower and other appliances without a monitor. The shaded hours are the evening peak.</p>
+      <div id="legend" class="legend"></div>
+      <div id="profile"></div>
+      <div id="profile-table" class="table-wrap" hidden></div>
+    </section>
+  </main>
+
+  <footer class="credit">
+    Data: <a href="https://doi.org/10.15129/9ab14b0e-19ac-4279-938f-27f643078cec">REFIT Electrical Load Measurements (cleaned)</a>,
+    University of Strathclyde, by Murray, Stankovic and Stankovic, licensed
+    <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. 20 homes in the Loughborough area, recorded 2013–2015;
+    a small sample, not a forecast for any other area. The evening peak, 16:00–19:00, is the “red band” many UK network operators charge most for.
+  </footer>
+
+  <div id="tooltip" role="tooltip" hidden></div>
+  <script src="supplier.js"></script>
+</body>
+</html>

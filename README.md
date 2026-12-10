@@ -9,7 +9,7 @@ A landing page explains the app and leads to two views of the same real data:
 
 Nothing is simulated: every reading, time and date comes from the recordings.
 
-Everything runs offline. The Python side uses only the standard library; the page is plain HTML, CSS and JavaScript with no libraries.
+Everything runs offline unless you connect an AI to ask questions (below). The Python side uses only the standard library; the page is plain HTML, CSS and JavaScript with no libraries.
 
 ## Run it
 
@@ -34,7 +34,17 @@ python3 -m http.server --directory web 8000   # then open http://localhost:8000
 
 # Tests
 python3 -m unittest discover -s tests -t .
+node --test 'tests/js/*.test.mjs'   # the in-page assistant's tools and loop (Node 22+)
 ```
+
+## Ask on the page, with your own AI
+
+Every homeowner page has an **Ask about this home** button. It opens a drawer where you can ask questions in plain words, such as "Could the dishwasher run at a cheaper time?". You connect the AI yourself:
+
+- **Your own key** for Anthropic (Claude Haiku 5.5 by default), OpenAI or OpenRouter. The browser sends the request straight to that provider, so nothing is hosted. The key stays in the tab unless you tick "Remember on this device".
+- **Ollama on your own computer** (`gpt-oss:20b` by default), with no key. Nothing leaves your machine.
+
+The model can only act through seven tools (`web/js/lib/ask/tools.js`) that read the same JSON files as the pages: appliance costs at your price, when an appliance runs, the same appliance in other homes, a home over any dates, one day (with every use on replay days), and all 20 homes compared. It is told to take every number from a tool, and each answer lists what it looked up. Nothing is sent until you connect an AI and ask.
 
 ## Ask an AI assistant (MCP server)
 

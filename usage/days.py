@@ -103,21 +103,29 @@ def read_days(path, wanted):
 FROZEN = 600  # s; every channel repeating the exact same watts this long is a stuck recording
 
 
-def drop_frozen(rows, min_seconds=FROZEN):
-    """Rows without the stretches where every channel repeats exactly for min_seconds or more.
+def frozen_free(rows, min_seconds=FROZEN):
+    """Yield rows without the stretches where every channel repeats exactly for min_seconds or more.
 
     A real meter never holds a reading to the watt for long; the cleaned data does
     when the recording froze. Only the first reading of such a stretch is kept, so
-    the stretch reads as missing data (a gap) everywhere downstream.
+    the stretch reads as missing data (a gap) everywhere downstream. Rows are
+    (anything, unix seconds, [powers], ...); works on a stream, holding one stretch at a time.
     """
-    out, i = [], 0
-    while i < len(rows):
-        j = i
-        while j + 1 < len(rows) and rows[j + 1][2] == rows[i][2] and rows[j + 1][1] - rows[j][1] <= MAX_GAP:
-            j += 1
-        out.extend(rows[i:j + 1] if rows[j][1] - rows[i][1] < min_seconds else rows[i:i + 1])
-        i = j + 1
-    return out
+    run = []
+    for r in rows:
+        if run and r[2] == run[0][2] and r[1] - run[-1][1] <= MAX_GAP:
+            run.append(r)
+            continue
+        if run:
+            yield from (run if run[-1][1] - run[0][1] < min_seconds else run[:1])
+        run = [r]
+    if run:
+        yield from (run if run[-1][1] - run[0][1] < min_seconds else run[:1])
+
+
+def drop_frozen(rows, min_seconds=FROZEN):
+    """frozen_free as a list."""
+    return list(frozen_free(rows, min_seconds))
 
 
 def changes(rows, c):

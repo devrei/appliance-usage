@@ -1,26 +1,19 @@
 // Appliance Usage landing page: two small previews and a few facts, all from the real data files.
+// The homeowner card previews the Appliances page, so its numbers use the visitor's price.
 
 import { $, el } from '../lib/dom.js';
-import { DAY, hh } from '../lib/format.js';
-import { fmt } from '../lib/dates.js';
+import { hh, pounds } from '../lib/format.js';
+import { cost, price } from '../lib/price.js';
 import '../components/site-header.js';
 import '../components/site-footer.js';
 
-// A small dial of one real day: one ring per appliance, arcs where it was on.
-function miniDial(d) {
-  const S = 160, C = S / 2, R = 72;
-  const svg = el('svg', { viewBox: `0 0 ${S} ${S}` });
-  const step = Math.min(8, 52 / d.appliances.length), sw = step - 2;
-  const polar = (t, r) => { const a = t / DAY * 2 * Math.PI - Math.PI / 2; return [C + r * Math.cos(a), C + r * Math.sin(a)]; };
-  d.appliances.forEach((a, i) => {
-    const r = R - i * step;
-    el('circle', { class: 'track', cx: C, cy: C, r, 'stroke-width': sw }, svg);
-    for (const ev of a.events) {
-      const t1 = Math.min(Math.max(ev.end, ev.start + 300), ev.start + DAY - 1);
-      const [x0, y0] = polar(ev.start, r), [x1, y1] = polar(t1, r);
-      el('path', { class: `arc${a.background ? ' bg' : ''}`, 'stroke-width': sw,
-        d: `M${x0},${y0}A${r},${r} 0 ${t1 - ev.start > DAY / 2 ? 1 : 0} 1 ${x1},${y1}` }, svg);
-    }
+// One home's appliances as bars, longest first: what each costs in a year (always-on ones in grey).
+function miniRanking(apps) {
+  const W = 160, rowH = 20, top = apps.slice(0, 6), H = top.length * rowH;
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}` });
+  const max = top[0].kwh_day;
+  top.forEach((a, i) => {
+    el('rect', { class: a.background ? 'bar bg' : 'bar', x: 0, y: i * rowH + 4, width: Math.max(4, a.kwh_day / max * W), height: rowH - 8, rx: 3 }, svg);
   });
   return svg;
 }
@@ -42,11 +35,10 @@ async function main() {
     fetch('data/homes.json').then(r => r.json()),
     fetch('data/supplier.json').then(r => r.json()),
   ]);
-  const first = homes[0], day = first.days[0];
-  const d = await fetch(`data/${day.file}`).then(r => r.json());
-  $('art-home').replaceChildren(miniDial(d));
-  const days = homes.reduce((n, x) => n + x.days.length, 0);
-  $('facts-home').textContent = `${homes.length} homes · ${days} real days · the preview is Home ${first.home} on ${fmt(day.date, { day: 'numeric', month: 'long', year: 'numeric' })}`;
+  const first = homes[0].home;
+  const apps = (await fetch(`data/appliances_${first}.json`).then(r => r.json())).appliances.sort((x, y) => y.kwh_day - x.kwh_day);
+  $('art-home').replaceChildren(miniRanking(apps));
+  $('facts-home').textContent = `${homes.length} homes · Home ${first}'s ${apps[0].name.toLowerCase()} costs ${pounds(cost(apps[0].kwh_day * 365))} a year at ${price()}p per kWh`;
 
   const all = sup.seasons.all;
   $('art-supplier').replaceChildren(miniBars(all, sup.peak));

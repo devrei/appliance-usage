@@ -187,7 +187,7 @@ async function main() {
   $('prev').addEventListener('click', () => { S.start = shift(S.start, -1); render(); });
   $('next').addEventListener('click', () => { S.start = shift(S.start, 1); render(); });
   document.addEventListener('keydown', e => {
-    if (e.target.closest('select, input')) return;
+    if (e.target.closest('select, input, textarea, dialog')) return; // typing, or inside the Ask drawer
     if (e.key === 'ArrowLeft' && !$('prev').disabled) $('prev').click();
     else if (e.key === 'ArrowRight' && !$('next').disabled) $('next').click();
   });

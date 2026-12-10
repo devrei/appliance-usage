@@ -6,7 +6,7 @@ import { $, el, h, revealChecked } from '../lib/dom.js';
 import { loadData } from '../lib/data.js';
 import { kwhYear, perDay, slug, standbyKwhYear } from '../lib/appliance.js';
 import { showTip, hideTip } from '../lib/tooltip.js';
-import { energyWh, hh, pct, pounds } from '../lib/format.js';
+import { energyWh, hh, kwh, pct, pounds } from '../lib/format.js';
 import { fmt } from '../lib/dates.js';
 import { niceMax, widthOf, onWidthChange, NARROW } from '../lib/chart.js';
 import { homeButtons } from '../lib/homes.js';
@@ -25,7 +25,6 @@ const SHIFTABLE = ['Washing machine', 'Washer-dryer', 'Tumble dryer', 'Dishwashe
 
 const S = { homes: [], home: null, data: null, kinds: null, pick: null };
 
-const kwhText = x => `${x >= 100 ? Math.round(x) : x.toFixed(1)} kWh`;
 const idleYearKwh = a => standbyKwhYear(a.idle_w);
 const hasIdle = a => !a.background && a.idle_w >= IDLE_MIN_W;
 const link = a => `?home=${S.home}&appliance=${slug(a.name)}`;
@@ -51,7 +50,7 @@ function renderList() {
   const apps = [...S.data.appliances].sort((x, y) => y.kwh_day - x.kwh_day);
   const total = apps.reduce((t, a) => t + kwhYear(a), 0);
   $('t-total').textContent = `${pounds(cost(total))} a year`;
-  $('t-total-note').textContent = `${apps.length} appliances · ${kwhText(total)} a year`;
+  $('t-total-note').textContent = `${apps.length} appliances · ${kwh(total)} a year`;
   $('t-top').textContent = apps[0].name;
   $('t-top-note').textContent = `${pounds(cost(kwhYear(apps[0])))} a year · ${pct(kwhYear(apps[0]) / total)} of the total`;
   const idle = apps.filter(hasIdle);
@@ -74,7 +73,7 @@ function renderList() {
         h('span', { class: 'app-strip', 'aria-hidden': 'true' }, ...shape.map(v => h('i', { style: `opacity:${(0.08 + 0.92 * v / top).toFixed(2)}` })))),
       h('span', { class: 'app-cost' },
         h('b', {}, pounds(cost(kwhYear(a)))),
-        h('small', {}, `${kwhText(kwhYear(a))} a year`),
+        h('small', {}, `${kwh(kwhYear(a))} a year`),
         h('span', { class: 'app-share', 'aria-hidden': 'true' }, h('i', { class: a.background ? 'bg' : '', style: `width:${Math.max(2, kwhYear(a) / max * 100)}%` }))),
       h('span', { class: 'chev', 'aria-hidden': 'true' }, h('span', { class: 'chev-text' }, 'Details'), ' ›')));
   }));

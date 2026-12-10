@@ -1,21 +1,42 @@
-/* Buttons and switches: segmented pickers, chips, view switch, toggles, period stepper. */
-.seg { display: flex; gap: 6px; flex-wrap: wrap; }
-.seg button, .chips button {
-  font: inherit; color: var(--ink); background: var(--surface); cursor: pointer;
-  border: 1px solid var(--border); border-radius: 10px; padding: 6px 12px; text-align: left;
+/* Buttons and switches, mobile first: segmented pickers, chips, view switch, toggles, period stepper. */
+
+/* Picker rows (.seg, .chips): on phones one row that scrolls sideways to the screen edges; from sm they wrap. */
+.seg, .chips {
+  display: flex; gap: var(--space-2);
+  overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity;
+  margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter);
 }
-.seg button small, .chips button small { display: block; color: var(--ink-2); font-size: 12px; }
+.seg::-webkit-scrollbar, .chips::-webkit-scrollbar { display: none; }
+.seg > button, .chips > button { flex: none; scroll-snap-align: start; }
+@media (min-width: 600px) {
+  .seg, .chips { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; gap: 6px; }
+}
+.seg button, .chips button {
+  font: inherit; color: var(--ink); background: var(--surface); cursor: pointer; text-align: left;
+  border: 1px solid var(--border); border-radius: var(--radius-md); padding: var(--space-2) var(--space-3); min-height: var(--tap);
+}
+.seg button small, .chips button small { display: block; color: var(--ink-2); font-size: var(--text-xs); }
 .seg button[aria-checked="true"], .chips button[aria-checked="true"] { border-color: var(--focus); box-shadow: inset 0 0 0 1px var(--focus); }
-.chips { display: flex; gap: 6px; flex-wrap: wrap; }
-.chips button { padding: 4px 10px; font-variant-numeric: tabular-nums; }
-.view-switch { display: inline-flex; gap: 2px; padding: 2px; border-radius: 9px; background: var(--page); border: 1px solid var(--border); margin-bottom: 8px; }
-.view-switch button { font: inherit; color: var(--ink-2); background: none; border: 0; border-radius: 7px; padding: 5px 14px; cursor: pointer; }
-.view-switch button[aria-selected="true"] { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
-.view-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; flex-wrap: wrap; }
+.chips button { padding: var(--space-1) 10px; font-variant-numeric: tabular-nums; }
+
+/* View switch (Dial / Lanes) */
+.view-switch { display: inline-flex; gap: 2px; padding: 2px; border-radius: var(--radius-md); background: var(--page); border: 1px solid var(--border); margin-bottom: var(--space-2); }
+.view-switch button { font: inherit; color: var(--ink-2); background: none; border: 0; border-radius: var(--radius-sm); padding: var(--space-2) var(--space-4); cursor: pointer; }
+.view-switch button[aria-selected="true"] { background: var(--surface); color: var(--ink); font-weight: var(--weight-strong); box-shadow: var(--shadow-sm); }
+.view-bar { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); margin-bottom: var(--space-2); flex-wrap: wrap; }
 .view-bar .view-switch { margin-bottom: 0; }
-.toggle { font: inherit; font-size: 13px; color: var(--ink-2); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 5px 12px; cursor: pointer; }
+
+/* Toggle buttons (Show ring list, Show as table) */
+.toggle { font: inherit; font-size: var(--text-sm); color: var(--ink-2); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: var(--space-1) var(--space-3); min-height: 36px; cursor: pointer; }
 .toggle[aria-pressed="true"] { color: var(--ink); border-color: var(--focus); }
-.stepper { display: inline-flex; align-items: center; gap: 10px; }
-.stepper b { min-width: 190px; text-align: center; font-variant-numeric: tabular-nums; }
-.stepper button { font: inherit; font-size: 18px; line-height: 1; width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); cursor: pointer; }
+
+/* Period stepper: full width on phones, compact from sm. */
+.stepper { display: flex; align-items: center; gap: var(--space-3); }
+.stepper b { flex: 1; text-align: center; font-variant-numeric: tabular-nums; }
+.stepper button { font: inherit; font-size: 18px; line-height: 1; width: var(--tap); height: var(--tap); border-radius: var(--radius-md); border: 1px solid var(--border); background: var(--surface); color: var(--ink); cursor: pointer; flex: none; }
 .stepper button:disabled { color: var(--axis); cursor: default; }
+@media (min-width: 600px) {
+  .stepper { display: inline-flex; }
+  .stepper b { flex: none; min-width: 190px; }
+  .stepper button { width: 36px; height: 36px; }
+}

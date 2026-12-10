@@ -11,13 +11,18 @@
 .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); padding: 0 var(--gutter) var(--space-10); align-items: start; }
 @media (min-width: 1200px) { .layout { grid-template-columns: minmax(0, 1fr) 360px; } }
 
-@media (min-width: 600px) { .stack, .layout { gap: var(--space-6); } }
+/* Sections sit further apart than anything inside them, so each reads as its own block. */
+@media (min-width: 600px) { .stack, .layout { gap: var(--space-8); } }
+@media (min-width: 900px) { .stack, .layout { gap: var(--space-10); } }
 
 .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: var(--space-5) var(--space-4); min-width: 0; }
 @media (min-width: 600px) { .panel { padding: var(--space-6); } }
-.panel-title { margin: 0; font-size: var(--text-md); }
+@media (min-width: 900px) { .panel { padding: var(--space-8); } }
+.panel-title { margin: 0; font-size: var(--text-md); line-height: var(--leading-tight); }
+@media (min-width: 600px) { .panel-title { font-size: var(--text-lg); } }
 .panel .hint { margin-top: var(--space-2); }
 .panel .hint + :is(div, svg, ul, ol) { margin-top: var(--space-5); }
+@media (min-width: 900px) { .panel .hint + :is(div, svg, ul, ol) { margin-top: var(--space-6); } }
 
 /* Headline tiles: as many columns as fit, two on a phone. */
 .now { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 40%), 1fr)); gap: var(--space-6) var(--space-5); }

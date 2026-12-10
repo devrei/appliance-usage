@@ -5,8 +5,8 @@
 // env: { load(file) -> Promise<parsed JSON from web/data>, price: pence per kWh }.
 
 import { YEAR, standbyKwhYear } from '../appliance.js';
+import { FULL } from '../rules.js';
 
-const FULL = 0.9; // share of a day that must be recorded for it to count, as on the pages
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 

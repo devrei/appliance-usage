@@ -10,12 +10,12 @@ import { hh, kwh, pct, pounds } from '../lib/format.js';
 import { fmt } from '../lib/dates.js';
 import { niceMax, widthOf, onWidthChange, NARROW } from '../lib/chart.js';
 import { homeButtons } from '../lib/homes.js';
+import { FULL } from '../lib/rules.js';
 import { photo } from '../lib/photos.js';
 import { price, setPrice, cost, DEFAULT_P, DEFAULT_SOURCE } from '../lib/price.js';
 import '../components/app-header.js';
 import '../components/app-footer.js';
 
-const FULL = 0.9; // share of a day that must be recorded for it to count
 const MONTH_DAYS = 10; // days recorded in full a month needs before it gets a bar
 const STANDBY_WORTH = 1; // £ a year below which standby is not worth a mention
 const FAR_ABOVE = 1.5; // times the middle home's use that counts as far above

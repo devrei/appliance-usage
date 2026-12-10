@@ -7,11 +7,11 @@ import { showTip, hideTip } from '../lib/tooltip.js';
 import { energyWh, kwh } from '../lib/format.js';
 import { toDate, iso, addDays, fmt } from '../lib/dates.js';
 import { homeButtons } from '../lib/homes.js';
+import { FULL } from '../lib/rules.js';
 import { niceMax, widthOf, onWidthChange, NARROW } from '../lib/chart.js';
 import '../components/app-header.js';
 import '../components/app-footer.js';
 
-const FULL = 0.9; // a day with at least this share recorded counts as complete
 
 const S = { homes: [], home: null, data: null, byDate: new Map(), replay: new Set(), period: 'week', start: null };
 

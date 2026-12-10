@@ -350,6 +350,8 @@ async function loadDay(home, date) {
   const day = info.days.find(x => x.date === date) ?? info.days[0];
   const d = await (await fetch(`data/${day.file}`)).json();
   prepare(d.whole); d.appliances.forEach(prepare);
+  // A new home or day starts from midnight, paused.
+  setPlaying(false); S.pos = 0;
   S.home = home; S.day = day.date; S.data = d; S.historyKey = '';
   $('date').textContent = `${longDate(day.date)} · Home ${home}`;
   for (const b of $('homes').children) b.setAttribute('aria-checked', String(+b.dataset.home === home));

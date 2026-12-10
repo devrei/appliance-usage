@@ -4,9 +4,7 @@
 
 import { h } from './dom.js';
 import { perDay } from './appliance.js';
-
-/** Fewer homes than this and a "spread" says nothing, so nothing is drawn. */
-export const MIN_HOMES = 3;
+import { MIN_HOMES } from './rules.js';
 
 /**
  * The line's parts for one appliance, or [] when it cannot be placed.

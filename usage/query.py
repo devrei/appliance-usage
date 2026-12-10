@@ -15,7 +15,7 @@ from datetime import date, timedelta
 from functools import lru_cache
 from pathlib import Path
 
-from .rules import FULL
+from .rules import FULL, MIN_HOMES
 
 DATA = Path(__file__).resolve().parents[1] / "web" / "data"
 
@@ -303,9 +303,9 @@ def compare_appliance(home, appliance):
     types = _json("appliance_types.json")
     rows = sorted(types["kinds"].get(a["kind"], []) if a["kind"] else [], key=lambda r: -r["kwh_day"])
     mine = next((r for r in rows if r["home"] == home), None)
-    if mine is None or len(rows) < 2:
+    if mine is None or len(rows) < MIN_HOMES:
         return {"home": home, "appliance": a["name"], "kind": a["kind"],
-                "note": "no other home had this kind of appliance monitored, so there is nothing to compare it with"}
+                "note": f"fewer than {MIN_HOMES} homes had this kind of appliance monitored, so there is nothing to compare it with"}
     v = sorted(r["kwh_day"] for r in rows)
     n = len(v)
     middle = v[n // 2] if n % 2 else (v[n // 2 - 1] + v[n // 2]) / 2

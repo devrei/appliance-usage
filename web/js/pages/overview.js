@@ -10,7 +10,7 @@ import { hh, kwh, pct, pounds } from '../lib/format.js';
 import { fmt } from '../lib/dates.js';
 import { niceMax, widthOf, onWidthChange, NARROW } from '../lib/chart.js';
 import { homeButtons } from '../lib/homes.js';
-import { FULL } from '../lib/rules.js';
+import { FULL, MIN_HOMES } from '../lib/rules.js';
 import { photo } from '../lib/photos.js';
 import { price, setPrice, cost, DEFAULT_P, DEFAULT_SOURCE } from '../lib/price.js';
 import '../components/app-header.js';
@@ -93,7 +93,7 @@ function insights() {
   const far = apps.filter(a => a.kind).map(a => {
     const rows = S.kinds.kinds[a.kind] ?? [];
     const mine = rows.find(r => r.home === S.home);
-    return rows.length >= 3 && mine ? { a, mine: mine.kwh_day, mid: median(rows.map(r => r.kwh_day)), n: rows.length } : null;
+    return rows.length >= MIN_HOMES && mine ? { a, mine: mine.kwh_day, mid: median(rows.map(r => r.kwh_day)), n: rows.length } : null;
   }).filter(Boolean).sort((x, y) => y.mine / y.mid - x.mine / x.mid)[0];
   out.push(far && far.mine / far.mid >= FAR_ABOVE
     ? { tag: 'Compared with others', href: appLink(far.a.name),

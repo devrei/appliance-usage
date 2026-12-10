@@ -12,6 +12,7 @@ import { niceMax, widthOf, onWidthChange, NARROW } from '../lib/chart.js';
 import { homeButtons } from '../lib/homes.js';
 import { dayClock, dayShape } from '../lib/clock.js';
 import { placeAmongHomes } from '../lib/spectrum.js';
+import { MIN_HOMES } from '../lib/rules.js';
 import { photo } from '../lib/photos.js';
 import { price, setPrice, cost, DEFAULT_P, DEFAULT_SOURCE } from '../lib/price.js';
 import '../components/app-header.js';
@@ -217,8 +218,8 @@ function drawWeeks(a) {
 function drawCompare(a) {
   const rows = [...(S.kinds.kinds[a.kind] ?? [])].sort((x, y) => y.kwh_day - x.kwh_day);
   const mine = rows.find(r => r.home === S.home);
-  if (!a.kind || rows.length < 2 || !mine) {
-    $('compare-note').textContent = 'None of the other homes had one of these measured, so there is nothing to compare it with.';
+  if (!a.kind || rows.length < MIN_HOMES || !mine) {
+    $('compare-note').textContent = `Fewer than ${MIN_HOMES} homes had one of these measured, so there is nothing to compare it with.`;
     $('compare-chart').replaceChildren();
     return;
   }

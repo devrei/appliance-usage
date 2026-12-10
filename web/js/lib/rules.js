@@ -3,3 +3,6 @@
 
 /** A day with at least this share of it recorded counts as complete; averages use complete days only. */
 export const FULL = 0.9;
+
+/** Fewer homes than this with a kind of appliance and comparing across homes says nothing. */
+export const MIN_HOMES = 3;

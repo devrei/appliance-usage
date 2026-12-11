@@ -1,3 +1,4 @@
+// @ts-check
 // Appliance Usage, energy supplier view: all 20 REFIT homes, averaged by hour of day.
 // Plain SVG and DOM, no libraries; reads data/supplier.json (built by usage/supplier.py).
 
@@ -13,9 +14,18 @@ import '../components/app-footer.js';
 // Bottom to top on the stacked chart. Colours are --g-<key> in css/tokens.css.
 const STACK = ['cold', 'screens', 'washing', 'cooking', 'heating', 'other', 'unmonitored'];
 
-const S = { data: null, season: 'all' };
+/**
+ * @typedef {import('../lib/data-types.js').Supplier} Supplier
+ * @typedef {keyof Supplier['seasons']} SeasonKey
+ */
 
-const groupName = key => S.data.groups.find(g => g.key === key).name;
+/** The page's state. main loads data before anything is drawn, so it is typed as always there. */
+const S = { data: /** @type {Supplier} */ (/** @type {any} */ (null)), season: /** @type {SeasonKey} */ ('all') };
+
+/** A season from an address or a button: 'winter', 'summer', or else the whole year. */
+const seasonOf = (/** @type {string | null | undefined} */ v) => (v === 'winter' || v === 'summer' ? v : 'all');
+
+const groupName = key => S.data.groups.find(g => g.key === key)?.name ?? key;
 
 // ---------- headline numbers ----------
 
@@ -121,7 +131,7 @@ function drawHomes(s) {
 
 function render() {
   const s = S.data.seasons[S.season];
-  for (const b of document.querySelectorAll('#seasons button')) b.setAttribute('aria-checked', String(b.dataset.season === S.season));
+  for (const b of $('seasons').querySelectorAll('button')) b.setAttribute('aria-checked', String(b.dataset.season === S.season));
   revealChecked($('seasons'));
   renderTiles(s);
   drawProfile(s);
@@ -133,9 +143,9 @@ async function main() {
   S.data = await loadData('supplier.json');
   // ?season=winter opens a given season.
   const q = new URLSearchParams(location.search);
-  if (S.data.seasons[q.get('season')]) S.season = q.get('season');
-  for (const b of document.querySelectorAll('#seasons button')) b.addEventListener('click', () => {
-    S.season = b.dataset.season;
+  S.season = seasonOf(q.get('season'));
+  for (const b of $('seasons').querySelectorAll('button')) b.addEventListener('click', () => {
+    S.season = seasonOf(b.dataset.season);
     const u = new URLSearchParams(location.search);
     if (S.season === 'all') u.delete('season'); else u.set('season', S.season);
     history.replaceState(null, '', `?${u}`.replace(/\?$/, location.pathname));

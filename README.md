@@ -167,12 +167,14 @@ The raw data is not included in this repository. Changes made to the data: the p
 ## Limits
 
 - Only the appliances the study plugged monitors into are named; everything else (lights, showers, cookers) shows only in the whole-home line.
-- On/off periods are found with a simple rule (15 W above the appliance's standby level), so a few short blips or joined runs are possible.
+- On/off periods are found with a simple rule (15 W above the appliance's standby level), so a few short blips or joined runs are possible. A use still running at midnight counts once, on the day it started; the replay still shows each day from midnight to midnight.
+- Times are UK clock time, as recorded. The day the clocks go forward has 23 hours. On the night they go back, the files hold two hours of readings under one hour's times, so that day counts an hour short.
 - In the supplier view, appliance groups only count monitored plugs, so they are a lower bound; "not on a monitored plug" is the whole-home meter minus the plugs (never below zero). Every home counts the same however long it was recorded.
 - Twenty homes in one area of the UK, recorded 2013–2015, is a small sample: the supplier view shows how this kind of data answers a supplier's questions, not figures for any real customer base.
 - The evening peak, 16:00–19:00, is the "red band" many UK distribution network operators use for their highest charges; bands differ by region and change over time.
 - Sometimes the recording froze and repeated one reading for minutes or hours (one day in home 2 shows the dishwasher at exactly 2163 W for ten hours). Every page treats any stretch where every channel repeats exactly for 10 minutes or more as missing data.
-- Days less than 90% recorded are shown in grey in the report and left out of its averages; period totals include them, so a period with grey days reads low.
+- Days less than 90% recorded are shown in grey in the report and left out of its averages; period totals include them, so a period with grey days reads low. A week is compared with the one before only when both have at least 4 complete days, and a month when both have at least 10.
+- Comparing an appliance across homes needs at least 3 homes that had that kind monitored.
 - The homes are anonymous; no location beyond the Loughborough area is known, so there is no map.
 
 ## Licence

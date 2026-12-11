@@ -98,14 +98,17 @@ def events(rows, c, name, morning=()):
     powers = sorted(w[c] for _, _, w in rows)
     if not powers:
         return []
+    # Standby is the low end of the day: the reading 10% of the day's readings fall below. Using the
+    # day's own level, not a fixed one, lets an appliance with a 5 W standby and one with 0 W both work.
     standby = powers[len(powers) // 10]
     on_level = standby + 15
-    runs, cur = [], None
+    runs, cur = [], None  # finished runs; the run in progress, if any
     prev = None
     for t, unix, w in chain(rows, morning):
         if t >= DAY and cur is None:
-            break
+            break  # past midnight only to finish a run; nothing is running now
         p = w[c]
+        # Each reading's power holds until the next one, unless the gap is long enough to be missing data.
         dt = (unix - prev[1]) if prev else 0
         if prev and 0 < dt <= MAX_GAP and cur:
             cur["wh"] += prev[2][c] * dt / 3600
@@ -115,6 +118,7 @@ def events(rows, c, name, morning=()):
             cur["end"] = t
             cur["peak"] = max(cur["peak"], p)
         elif cur is not None and t - cur["end"] > join_gap(name):
+            # Off for longer than a pause inside one use: the run is over.
             runs.append(cur); cur = None
         prev = (t, unix, w)
     if cur:
@@ -141,12 +145,15 @@ def uses_by_day(days, names):
             runs = events(rows, c, n, morning)
             until = carry.pop(c, None)
             if until is not None:
+                # This morning's first run may be the end of yesterday's use, already counted there.
                 runs = [r for r in runs if r["start"] > until]
             if runs and runs[-1]["end"] >= DAY:
                 carry[c] = runs[-1]["end"] - DAY
             found[c] = runs
         return day, rows, found
 
+    # One day is held back until the next arrives, so it can be finished with that day's morning.
+    # Only a day that follows straight on lends its morning; after a missing day a use just stops.
     held = None
     for day, rows in days:
         if held:

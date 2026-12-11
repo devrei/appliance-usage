@@ -90,3 +90,4 @@ button.guess-pick:hover { border-color: var(--series-1); transform: translateY(-
 @media (min-width: 900px) { .about { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); } }
 .about h3 { margin-top: 0; }
 .about p { color: var(--ink-2); margin: 0; font-size: var(--text-sm); }
+.about a { color: var(--ink); text-decoration-color: var(--series-1); text-underline-offset: 2px; }

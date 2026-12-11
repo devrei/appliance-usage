@@ -32,7 +32,7 @@ function saveSettings(s) {
 /** What the visitor is looking at, from the page and its address. */
 function place(page) {
   const q = new URLSearchParams(location.search);
-  const home = +q.get('home') || null;
+  const home = Number(q.get('home')) || null;
   return { page, home, appliance: q.get('appliance'), date: q.get('day'), period: q.get('period') ?? 'week', start: q.get('start') };
 }
 

@@ -72,14 +72,20 @@ def render(name: str, text: str) -> str:
     if not blocks[0].startswith("# "):
         raise ValueError(f"{name}.md must start with a '# ' title")
     title = plain(blocks[0][2:].strip())
+    # The description is the first ordinary paragraph after the title: not a heading, list, table or note.
     first = next((b for b in blocks[1:] if not b.startswith(("#", "-", "|", ">")) and not re.match(r"\d+\. ", b)), "")
     description = " ".join(plain(first).split())
+    # Indented to sit inside <article> in the template, so the committed HTML reads tidily in a diff.
     body = "".join(f"      {line}\n" if line else "\n" for line in to_html(text).splitlines())
     return PAGE.format(name=name, title=html.escape(title), description=html.escape(description), site=SITE, body=body)
 
 
 def build(src: Path, out: Path, check: bool = False) -> list[str]:
-    """Write (or, with check, only compare) every page; returns the names that were out of date."""
+    """Write (or, with check, only compare) every page; returns the names that were out of date.
+
+    A page is only rewritten when it differs, so running this changes nothing when nothing changed.
+    The test in tests/test_visitor_pages.py runs it with check=True to catch a page left stale.
+    """
     stale = []
     for md in sorted(src.glob("*.md")):
         page = out / f"{md.stem}.html"

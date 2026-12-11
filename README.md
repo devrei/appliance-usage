@@ -55,6 +55,21 @@ flowchart LR
 The derived JSON files are committed, so viewing the site or using the MCP
 server does not require the raw REFIT recordings.
 
+## Where the code is
+
+- `usage/`: the Python that turns the recordings into the JSON files, and the MCP server.
+  - `readings.py` reads the 8-second files and leaves out frozen stretches; `hourly.py` writes the hourly files and `hourly_files.py` reads them.
+  - `days.py` finds each appliance's uses and writes the replay days; `report.py`, `appliances.py` and `supplier.py` write the other files.
+  - `rules.py` holds the counting rules every figure follows (a complete day, the evening peak, how many homes or days a comparison needs); `homes.py` names each home's appliances and their groups.
+  - `query.py` answers questions from the JSON files; `mcp_server.py` serves those answers to an assistant.
+- `web/`: the site, one HTML file per page.
+  - `js/pages/` holds each page's script; `js/components/` the header and footer elements and the Ask drawer.
+  - `js/lib/` is shared: the charts (`chart.js`, `chart-bars.js`, `chart-clock.js`, `chart-spectrum.js`), the same counting rules as `rules.py` (`rules.js`), weeks and months (`periods.js`), a day's power over time (`series.js`), and formats, dates and the electricity price.
+  - `js/lib/ask/` is the in-page assistant: its tools, its loop and the AI providers.
+  - `css/tokens.css` holds the design tokens; `css/components/` the shared styles; `css/pages/` each page's own.
+  - `og-card.html` draws the link-preview image, `og-image.png`, from real figures.
+- `tests/`: Python tests, and JavaScript tests in `tests/js/`.
+
 ## Run it
 
 ```sh

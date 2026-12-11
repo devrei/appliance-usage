@@ -17,6 +17,7 @@ import { MIN_HOMES, SHIFTABLE } from '../lib/rules.js';
 import { median } from '../lib/stats.js';
 import { photo } from '../lib/photos.js';
 import { cost, priceNote, wirePriceInput } from '../lib/price.js';
+import { howLink } from '../lib/how.js';
 import '../components/app-header.js';
 import '../components/app-footer.js';
 
@@ -251,7 +252,7 @@ function render() {
   $('back').href = `?home=${S.home}`;
   document.title = a ? `${a.name} in home ${S.home} · Appliance Usage` : `Home ${S.home}'s appliances and what they cost · Appliance Usage`;
   if (a) renderDetail(a); else renderList();
-  $('price-note').textContent = priceNote();
+  $('price-note').replaceChildren(priceNote(), ' ', howLink('what-it-costs'));
 }
 
 async function loadHome(home, pick = null) {

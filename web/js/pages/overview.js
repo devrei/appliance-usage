@@ -14,6 +14,7 @@ import { FULL, MIN_FULL_DAYS, MIN_HOMES, SHIFTABLE } from '../lib/rules.js';
 import { median } from '../lib/stats.js';
 import { photo } from '../lib/photos.js';
 import { price, cost, priceNote, wirePriceInput } from '../lib/price.js';
+import { howLink } from '../lib/how.js';
 import '../components/app-header.js';
 import '../components/app-footer.js';
 
@@ -200,7 +201,7 @@ function render() {
   renderSplit();
   drawMonths();
   renderDays();
-  $('price-note').textContent = priceNote();
+  $('price-note').replaceChildren(priceNote(), ' ', howLink('what-it-costs'));
 }
 
 async function loadHome(home) {

@@ -19,6 +19,7 @@ class SiteFooter extends HTMLElement {
       h('nav', { 'aria-label': 'Project' },
         h('b', {}, 'Project'),
         h('a', { href: 'index.html' }, 'About'),
+        h('a', { href: 'how-the-numbers-work.html' }, 'How the numbers work'),
         h('a', { href: 'design.html' }, 'Design system')),
       h('p', { class: 'site-credit' }, credit(),
         ' Readings are shown as recorded. The homes are anonymous; no location beyond the Loughborough area is known.')));

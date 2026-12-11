@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Made by python3 -m usage.visitor_pages from docs/visitors/how-the-numbers-work.md: edit that file, not this one. -->
+  <!-- A portfolio demo, not a public service: keep it out of search results. -->
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <title>How the numbers are worked out · Appliance Usage</title>
+  <meta name="description" content="Every figure on these pages comes from real power readings, taken about every 8 seconds in 20 homes near Loughborough between 2013 and 2015. Nothing is simulated or estimated by a model. This page sets out the few rules that turn those readings into the numbers you see.">
+  <!-- Link previews (LinkedIn, Slack, messages). The image is made from og-card.html. -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Appliance Usage">
+  <meta property="og:title" content="How the numbers are worked out · Appliance Usage">
+  <meta property="og:description" content="Every figure on these pages comes from real power readings, taken about every 8 seconds in 20 homes near Loughborough between 2013 and 2015. Nothing is simulated or estimated by a model. This page sets out the few rules that turn those readings into the numbers you see.">
+  <meta property="og:url" content="https://devrei.github.io/appliance-usage/how-the-numbers-work.html">
+  <meta property="og:image" content="https://devrei.github.io/appliance-usage/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Which costs more to run for a year? A fridge-freezer at £103 against a dishwasher at £167, each drawn as a 24-hour clock of its average day.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/pages/doc.css">
+</head>
+<body>
+  <site-header></site-header>
+
+  <main class="doc">
+    <article class="prose">
+      <h1>How the numbers are worked out</h1>
+      <p>Every figure on these pages comes from real power readings, taken about every 8 seconds in 20 homes near Loughborough between 2013 and 2015. Nothing is simulated or estimated by a model. This page sets out the few rules that turn those readings into the numbers you see.</p>
+      <h2 id="where-the-readings-come-from">Where the readings come from</h2>
+      <p>The readings are from <a href="https://doi.org/10.15129/9ab14b0e-19ac-4279-938f-27f643078cec">REFIT Electrical Load Measurements</a>, a study by the University of Strathclyde. Each home had a meter on its whole supply and monitors on nine of its plugs. Anything not on a monitored plug (lights, the cooker, an electric shower) shows only in the whole home's total.</p>
+      <p>Times are UK clock time, as the homes recorded them.</p>
+      <h2 id="a-complete-day">A complete day</h2>
+      <p>A day counts as <strong>complete</strong> when at least 90% of it was recorded. Every average (an average day, energy a day, uses a week) uses complete days only.</p>
+      <p>Totals for a week or a month add up every recorded day, complete or not, so a period with gaps reads low. The weeks and months page shows days that are not complete in grey.</p>
+      <p>Two things count as missing readings rather than real ones:</p>
+      <ul>
+      <li><strong>Gaps.</strong> When readings stop for more than 2 minutes, that time counts as missing, not as the last reading carrying on.</li>
+      <li><strong>Frozen stretches.</strong> Sometimes the recording froze and repeated the same reading on every channel; one day in home 2 shows the dishwasher at exactly 2163 W for ten hours. A stretch where every channel repeats exactly for 10 minutes or more counts as missing.</li>
+      </ul>
+      <h2 id="a-use">A use</h2>
+      <p>An appliance is <strong>in use</strong> when it draws at least 15 W more than its standby level. Its standby level is the low end of its readings that day (the reading that 10% of the day's readings fall below).</p>
+      <ul>
+      <li>Short pauses inside a use are joined into it: up to 90 seconds, or up to 20 minutes for appliances that run programmes (washing machines, washer-dryers, tumble dryers, dishwashers and bread makers), so a pause between washing and spinning does not count as a second use.</li>
+      <li>Very short blips are left out, and so is anything under 50 Wh on a programme appliance: that is the door, a pump or a fan, not a programme.</li>
+      <li>A use still running at midnight counts once, on the day it started. The day replay still shows each day from midnight to midnight.</li>
+      <li>Fridges, freezers and other appliances that switch themselves on and off all day have no uses: they show as always on.</li>
+      </ul>
+      <p><strong>Energy per use</strong> counts only the energy drawn during uses, not standby in between. <strong>Idle draw</strong> is the standby level, as a typical value over all complete days.</p>
+      <h2 id="what-it-costs">What it costs</h2>
+      <p>Costs use one price per kWh at every hour of the day: 33p until you change it, which is about Ofgem's price cap unit rate from January 2027, rounded. Your own price stays in your browser. The standing charge is left out.</p>
+      <p>A year is 365 average days. Idle draw for a year is that many watts, all day, every day. These are today's prices applied to use recorded in 2013–2015.</p>
+      <h2 id="compared-with-other-homes">Compared with other homes</h2>
+      <p>An appliance is compared with the same kind of appliance in every REFIT home that had one monitored for at least 30 complete days. Kinds are matched by name, so a "Chest freezer" and a "Freezer 2" are both freezers.</p>
+      <ul>
+      <li>A home with two of a kind, such as two freezers, counts once, with their energy added together.</li>
+      <li>A comparison needs at least 3 homes; with fewer, nothing is compared.</li>
+      <li>The <strong>middle home</strong> is the median: as many homes use more as use less.</li>
+      </ul>
+      <p>A home's rank among all 20 homes uses its whole-home energy a day worked out from complete hours (at least 54 minutes recorded), the same way for every home. It can differ slightly from the home's average complete day elsewhere; for home 2 it is 11.1 kWh against 10.9 kWh.</p>
+      <h2 id="weeks-and-months">Weeks and months</h2>
+      <p>Weeks run Monday to Sunday and months are calendar months. A week is compared with the one before only when both have at least 4 complete days, and a month only when both have at least 10. A month needs 10 complete days to get a bar in the month-by-month chart.</p>
+      <h2 id="the-evening-peak">The evening peak</h2>
+      <p>The evening peak is 16:00 to 19:00, the "red band" in which many UK electricity network operators charge the most. Bands differ by region and change over time.</p>
+      <p>In the energy supplier view, every home counts the same however long it was recorded, and a home needs at least a week of complete hours to count in a season. Winter is December to February and summer is June to August. Appliance groups only count monitored plugs, so they are a lower bound; "not on a monitored plug" is the whole-home meter minus the plugs, never below zero.</p>
+      <h2 id="when-the-clocks-change">When the clocks change</h2>
+      <p>On the day the clocks go forward there are only 23 hours. On the night they go back, the recordings hold two hours of readings under one hour's times, so that day counts an hour short.</p>
+      <h2 id="what-it-cannot-tell-you">What it cannot tell you</h2>
+      <aside class="note"><p>Twenty homes in one area of the UK, recorded 2013–2015, is a small sample. These pages show what this kind of data can answer, not figures for homes today or for any real customers.</p></aside>
+      <p>The rule for finding uses is simple, so a few short blips or joined uses are possible. The homes are anonymous: nothing about where they are is known beyond the Loughborough area.</p>
+    </article>
+  </main>
+
+  <site-footer></site-footer>
+  <script type="module" src="js/pages/doc.js"></script>
+</body>
+</html>

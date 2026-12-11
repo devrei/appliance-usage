@@ -14,7 +14,11 @@ MAX_GAP = 120  # s; a longer gap between readings is missing data, not a reading
 
 
 def read_days(path, wanted):
-    """Yield (day, [(seconds since midnight, unix, [10 powers])]) for the wanted days (None: every day)."""
+    """Yield (day, [(seconds since midnight, unix, [10 powers])]) for the wanted days (None: every day).
+
+    A row of the file is: time, unix time, then 10 powers in watts, the whole home first and the 9 plugs
+    after it. The file is in time order, so each day is yielded as soon as the next one starts.
+    """
     wanted = None if wanted is None else set(wanted)
     cur, rows = None, []
     with gzip.open(path, "rt", newline="") as f:

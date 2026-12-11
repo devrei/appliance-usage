@@ -1,3 +1,4 @@
+// @ts-check
 // Appliance Usage landing page. Every preview, number and fact on it comes from the same data files
 // as the app; the costs use the visitor's electricity price (33p per kWh until they set their own).
 

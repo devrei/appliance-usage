@@ -14,6 +14,7 @@ class AppHeader extends HTMLElement {
     this.drawn = true;
     const page = this.getAttribute('page');
     const view = viewOf(page), here = pageOf(page);
+    if (!view || !here) throw new Error(`app-header: no page called "${page}"`);
     const current = on => (on ? { 'aria-current': 'page' } : {});
     const intro = takeChildren(this);
 

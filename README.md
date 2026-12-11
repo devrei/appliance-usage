@@ -19,6 +19,8 @@ From there, two views of the same real data:
   - **Weeks and months** (`report.html`): each home's 15 to 20 recorded months, a week or a month at a time: energy per day, the average day compared with the period before, and what each appliance used and how many times it ran.
 - **Energy supplier** (`supplier.html`): all 20 homes together. When the average home uses electricity hour by hour (all year, winter or summer), which appliance groups make up the evening peak (16:00–19:00), how much of that peak is washing and drying that could run at another time, and how each home compares.
 
+[How the numbers are worked out](web/how-the-numbers-work.html) (`how-the-numbers-work.html`) explains, for visitors, the rules behind every figure: complete days, uses, costs and comparisons.
+
 `design.html` shows the design system the pages are built from: colours, type, spacing and every chart and control, each with the pages that use it.
 
 | One appliance | Day replay |
@@ -62,6 +64,7 @@ server does not require the raw REFIT recordings.
   - `days.py` finds each appliance's uses and writes the replay days; `report.py`, `appliances.py` and `supplier.py` write the other files.
   - `rules.py` holds the counting rules every figure follows (a complete day, the evening peak, how many homes or days a comparison needs); `homes.py` names each home's appliances and their groups.
   - `query.py` answers questions from the JSON files; `mcp_server.py` serves those answers to an assistant.
+  - `visitor_pages.py` makes the site's reading pages from the Markdown in `docs/visitors/`, with `markdown.py`.
 - `web/`: the site, one HTML file per page.
   - `js/pages/` holds each page's script; `js/components/` the header and footer elements and the Ask drawer.
   - `js/lib/` is shared: the charts (`chart.js`, `chart-bars.js`, `chart-clock.js`, `chart-spectrum.js`), the same counting rules as `rules.py` (`rules.js`), weeks and months (`periods.js`), a day's power over time (`series.js`), and formats, dates and the electricity price.
@@ -88,7 +91,10 @@ python3 -m usage.report
 # 5. Per-appliance pages and the comparison across homes (needs steps 1 and 4)
 python3 -m usage.appliances
 
-# 6. View
+# 6. The reading pages, after editing docs/visitors/*.md (the HTML is committed; a test fails if it is stale)
+python3 -m usage.visitor_pages
+
+# 7. View
 python3 -m http.server --directory web 8000   # then open http://localhost:8000
 
 # Tests

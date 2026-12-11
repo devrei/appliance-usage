@@ -8,6 +8,9 @@ h1 { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-strong); li
 h3 { margin: var(--space-4) 0 var(--space-1); font-size: var(--text-sm); font-weight: var(--weight-strong); }
 .sub, .hint { color: var(--ink-2); margin: var(--space-1) 0 0; }
 .hint { font-size: var(--text-sm); max-width: 70ch; }
+/* "How is this worked out?": a quiet link to the page that explains a figure. Under a row of tiles it sits on a line of its own. */
+.how { color: inherit; text-decoration-color: var(--series-1); text-underline-offset: 2px; white-space: nowrap; }
+.how-line { margin: var(--space-5) 0 0; font-size: var(--text-xs); color: var(--ink-2); }
 select { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: var(--space-1) var(--space-2); min-height: 36px; }
 :focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
 /* Keyboard shortcuts mean nothing on a touch screen. */

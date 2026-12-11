@@ -5,7 +5,7 @@ import { DAY } from './format.js';
 /** A round number at or above v for the top of an axis: 1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6, 8 or 10 times a power of ten. */
 export function niceMax(v) {
   const mag = 10 ** Math.floor(Math.log10(v || 1));
-  return [1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].map(m => m * mag).find(m => m >= v);
+  return [1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].map(m => m * mag).find(m => m >= v) ?? 10 * mag;
 }
 
 /** A point on a 24-hour dial centred at (c, c): t seconds after midnight (midnight at the top, clockwise), r out. */

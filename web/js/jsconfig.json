@@ -1,0 +1,20 @@
+// Type checking for the site's JavaScript, read by VS Code and by the "Types" step in
+// .github/workflows/tests.yml. It is opt-in per file: only files that start with // @ts-check are
+// checked, so a page can join once its own state is typed. The types of the data files are in
+// lib/data-types.js. Nothing is built: the browser still runs the files as written.
+{
+  "compilerOptions": {
+    "checkJs": false,
+    "noEmit": true,
+    "target": "es2022",
+    "module": "es2022",
+    "moduleResolution": "bundler",
+    "lib": ["es2022", "dom", "dom.iterable"],
+    "strict": true,
+    // Parameters without a type are allowed; the shared helpers carry types where the data's shape matters.
+    "noImplicitAny": false,
+    // Only this folder's own files, never type packages from a node_modules above it.
+    "types": []
+  },
+  "include": ["**/*.js"]
+}

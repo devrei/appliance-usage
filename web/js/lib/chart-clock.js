@@ -8,7 +8,15 @@ import { energyWh, hh } from './format.js';
 import { dayShape } from './appliance.js';
 import { onDial } from './chart.js';
 
-/** The clock as an <svg>. middle: the big text; unit: the small line under it. */
+/** @typedef {import('./data-types.js').Appliance} Appliance */
+
+/**
+ * The clock as an <svg>.
+ * @param {Appliance} a
+ * @param {string} middle  the big text
+ * @param {string} [unit]  the small line under it
+ * @returns {SVGSVGElement}
+ */
 export function dayClock(a, middle, unit = 'a year') {
   // Drawn in a 320-unit square and scaled by CSS. Bars start at R0, just outside the middle label,
   // and the busiest hour reaches R1, leaving room outside for the hour labels.

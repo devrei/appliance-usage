@@ -7,11 +7,20 @@ import { perDay } from './appliance.js';
 import { MIN_HOMES } from './rules.js';
 
 /**
+ * @typedef {import('./data-types.js').KindsFile} KindsFile
+ * @typedef {import('./data-types.js').Appliance} Appliance
+ */
+
+/**
  * The line's parts for one appliance, or [] when it cannot be placed.
- * kinds: appliance_types.json; home: the home's number; a: the appliance from appliances_<home>.json.
+ * @param {KindsFile} kinds  appliance_types.json
+ * @param {number} home
+ * @param {Appliance} a  the appliance, from appliances_<home>.json
+ * @returns {HTMLElement[]}
  */
 export function placeAmongHomes(kinds, home, a) {
-  const rows = a.kind ? kinds.kinds[a.kind] ?? [] : [];
+  if (!a.kind) return [];
+  const rows = kinds.kinds[a.kind] ?? [];
   const mine = rows.find(r => r.home === home);
   if (!mine || rows.length < MIN_HOMES) return [];
   const lo = Math.min(...rows.map(r => r.kwh_day)), hi = Math.max(...rows.map(r => r.kwh_day));

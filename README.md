@@ -19,6 +19,8 @@ From there, two views of the same real data:
   - **Weeks and months** (`report.html`): each home's 15 to 20 recorded months, a week or a month at a time: energy per day, the average day compared with the period before, and what each appliance used and how many times it ran.
 - **Energy supplier** (`supplier.html`): all 20 homes together. When the average home uses electricity hour by hour (all year, winter or summer), which appliance groups make up the evening peak (16:00–19:00), how much of that peak is washing and drying that could run at another time, and how each home compares.
 
+`design.html` shows the design system the pages are built from: colours, type, spacing and every chart and control, each with the pages that use it.
+
 | One appliance | Day replay |
 |---|---|
 | ![Home 2's dishwasher: its picture, one line on how it was used, where it sits among 15 homes' dishwashers, and a 24-hour clock of its average day with £167 a year in the middle](docs/screenshots/appliance-detail.png) | ![Home 2 at 19:30 on Friday 9 January 2015 on a 24-hour dial, with a history of everything switched on and the dishwasher running](docs/screenshots/replay.png) |

@@ -2,6 +2,8 @@
 
 What each appliance in a real home costs, when it runs and how it compares with other homes, from power readings taken every 8 seconds.
 
+**Site:** <https://devrei.github.io/appliance-usage/>
+
 ![The Appliances page: Home 2's monitored appliances ranked by yearly cost, with a strip of when each runs](docs/screenshots/appliances.png)
 
 The landing page opens with a quick guess: which of two real appliances in the same home cost more to run for a year. Tap one and both show their average day as a 24-hour clock with the answer. It leads to two views of the same real data:

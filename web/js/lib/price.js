@@ -11,7 +11,7 @@ const ok = p => Number.isFinite(p) && p > 0 && p < 500;
 /** The price in pence per kWh. */
 export function price() {
   try {
-    const p = parseFloat(localStorage.getItem(KEY));
+    const p = parseFloat(localStorage.getItem(KEY) ?? '');
     return ok(p) ? p : DEFAULT_P;
   } catch { return DEFAULT_P; }
 }

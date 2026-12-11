@@ -1,3 +1,4 @@
+// @ts-check
 // Appliance Usage, homeowner report: one real home's weeks and months.
 // Plain SVG and DOM, no libraries; reads data/homes.json and data/report_<home>.json (built by usage/report.py).
 
@@ -14,7 +15,24 @@ import '../components/app-header.js';
 import '../components/app-footer.js';
 
 
-const S = { homes: [], home: null, data: null, byDate: new Map(), replay: new Set(), period: 'week', start: null };
+/**
+ * @typedef {import('../lib/data-types.js').ReplayHome} ReplayHome
+ * @typedef {import('../lib/data-types.js').Report} Report
+ * @typedef {import('../lib/data-types.js').ReportDay} ReportDay
+ * @typedef {import('../lib/periods.js').Period} Period
+ * @typedef {ReturnType<typeof summarisePeriod>} Summary
+ */
+
+/**
+ * The page's state. loadHome sets home, data and start before anything is drawn, so they are
+ * typed as always there.
+ * @type {{ homes: ReplayHome[], home: number, data: Report, byDate: Map<string, ReportDay>,
+ *   replay: Set<string>, period: Period, start: string, shown?: Summary }}
+ */
+const S = { homes: [], home: 0, data: /** @type {any} */ (null), byDate: new Map(), replay: new Set(), period: 'week', start: '' };
+
+// The buttons that step to the period before or after.
+const prev = /** @type {HTMLButtonElement} */ ($('prev')), next = /** @type {HTMLButtonElement} */ ($('next'));
 
 const startOf = s => periodStart(S.period, s);
 const periodDays = start => datesOf(S.period, start);
@@ -130,10 +148,10 @@ function render() {
   $('period-label').textContent = S.period === 'week'
     ? `${fmt(S.start, { day: 'numeric', month: 'short' })} – ${fmt(end, { day: 'numeric', month: 'short', year: 'numeric' })}`
     : fmt(S.start, { month: 'long', year: 'numeric' });
-  $('prev').disabled = S.start <= startOf(first);
-  $('next').disabled = shift(S.start, 1) > last;
+  prev.disabled = S.start <= startOf(first);
+  next.disabled = shift(S.start, 1) > last;
   markHome($('homes'), S.home);
-  for (const b of $('periods').children) b.setAttribute('aria-checked', String(b.dataset.period === S.period));
+  for (const b of $('periods').querySelectorAll('button')) b.setAttribute('aria-checked', String(b.dataset.period === S.period));
   history.replaceState(null, '', `?home=${S.home}&period=${S.period}&start=${S.start}`);
   renderTiles(p, before);
   S.shown = p;
@@ -143,6 +161,7 @@ function render() {
 
 async function loadHome(home, start) {
   const info = S.homes.find(x => x.home === home);
+  if (!info) throw new Error(`no replay home ${home}`);
   S.data = await loadData(`report_${home}.json`);
   S.home = home;
   S.byDate = new Map(S.data.days.map(d => [d[0], d]));
@@ -155,13 +174,15 @@ async function loadHome(home, start) {
 async function main() {
   S.homes = await loadData('homes.json');
   $('homes').replaceChildren(...homeButtons(S.homes, loadHome));
-  for (const b of $('periods').children) b.addEventListener('click', () => { S.period = b.dataset.period; render(); });
-  $('prev').addEventListener('click', () => { S.start = shift(S.start, -1); render(); });
-  $('next').addEventListener('click', () => { S.start = shift(S.start, 1); render(); });
+  for (const b of $('periods').querySelectorAll('button')) {
+    b.addEventListener('click', () => { S.period = b.dataset.period === 'month' ? 'month' : 'week'; render(); });
+  }
+  prev.addEventListener('click', () => { S.start = shift(S.start, -1); render(); });
+  next.addEventListener('click', () => { S.start = shift(S.start, 1); render(); });
   document.addEventListener('keydown', e => {
-    if (e.target.closest('select, input, textarea, dialog')) return; // typing, or inside the Ask drawer
-    if (e.key === 'ArrowLeft' && !$('prev').disabled) $('prev').click();
-    else if (e.key === 'ArrowRight' && !$('next').disabled) $('next').click();
+    if (e.target instanceof Element && e.target.closest('select, input, textarea, dialog')) return; // typing, or inside the Ask drawer
+    if (e.key === 'ArrowLeft' && !prev.disabled) prev.click();
+    else if (e.key === 'ArrowRight' && !next.disabled) next.click();
   });
 
   onWidthChange([$('days-chart'), $('apps-chart')], () => { if (S.shown) { drawDays(S.shown); drawApps(S.shown); } });
@@ -169,7 +190,7 @@ async function main() {
   // ?home=2&period=month&start=2015-01-01 opens a given period.
   const q = new URLSearchParams(location.search);
   if (q.get('period') === 'month') S.period = 'month';
-  const home = +q.get('home');
+  const home = Number(q.get('home'));
   const start = /^\d{4}-\d\d-\d\d$/.test(q.get('start') ?? '') ? q.get('start') : undefined;
   await loadHome(S.homes.some(x => x.home === home) ? home : S.homes[0].home, start);
 }

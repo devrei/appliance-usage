@@ -218,7 +218,7 @@ function drawCompare(a) {
   const rows = [...(S.kinds.kinds[a.kind] ?? [])].sort((x, y) => y.kwh_day - x.kwh_day);
   const mine = rows.find(r => r.home === S.home);
   if (!a.kind || rows.length < MIN_HOMES || !mine) {
-    $('compare-note').textContent = `Fewer than ${MIN_HOMES} homes had one of these measured, so there is nothing to compare it with.`;
+    $('compare-note').replaceChildren(`Fewer than ${MIN_HOMES} homes had one of these measured, so there is nothing to compare it with. `, howLink('compared-with-other-homes'));
     $('compare-chart').replaceChildren();
     return;
   }
@@ -226,7 +226,7 @@ function drawCompare(a) {
   const rank = rows.indexOf(mine) + 1;
   const ratio = mine.kwh_day / mid;
   const words = ratio > 1.25 ? `more than the middle home's ${perDay(mid)}` : ratio < 0.8 ? `less than the middle home's ${perDay(mid)}` : `close to the middle home's ${perDay(mid)}`;
-  $('compare-note').textContent = `${rows.length} homes had a ${a.kind.toLowerCase()} measured. Home ${S.home}'s ${a.kind.toLowerCase()} uses ${perDay(mine.kwh_day)} a day, ${words}; it is ${rank === 1 ? 'the highest' : rank === rows.length ? 'the lowest' : `number ${rank} from the top`}.`;
+  $('compare-note').replaceChildren(`${rows.length} homes had a ${a.kind.toLowerCase()} measured. Home ${S.home}'s ${a.kind.toLowerCase()} uses ${perDay(mine.kwh_day)} a day, ${words}; it is ${rank === 1 ? 'the highest' : rank === rows.length ? 'the lowest' : `number ${rank} from the top`}. `, howLink('compared-with-other-homes'));
 
   const label = r => r.plugs > 1 ? `Home ${r.home} · ${r.plugs} plugs` : r.name === a.kind ? `Home ${r.home}` : `Home ${r.home} · ${r.name}`;
   $('compare-chart').replaceChildren(rankedBars(widthOf($('compare-chart')), rows, {

@@ -35,6 +35,7 @@ export function systemPrompt(place, price) {
 /**
  * Answers one question. settings: { provider, key, model }; env: the tools' env; place: describePlace(...)
  * output; onStep(step) is called after each tool runs. Returns { answer, steps }.
+ * @param {(step: { tool: string, args: object, ok: boolean, result: string }) => void} [onStep]
  */
 export async function askAgent(settings, question, env, place, onStep = () => {}, start = startConversation) {
   const convo = start(settings, systemPrompt(place, env.price), question, TOOLS);

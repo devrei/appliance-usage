@@ -1,0 +1,24 @@
+/* Reading pages made from Markdown (usage/visitor_pages.py): one column of text at a readable width. */
+.doc { padding: var(--space-6) var(--gutter) var(--space-10); max-width: var(--content-max); }
+.prose { max-width: 68ch; font-size: var(--text-md); }
+
+.prose h1 { font-size: var(--text-2xl); margin: 0 0 var(--space-5); }
+@media (min-width: 600px) { .prose h1 { font-size: var(--text-3xl); } }
+.prose h2 { font-size: var(--text-lg); line-height: var(--leading-tight); margin: var(--space-10) 0 var(--space-3); scroll-margin-top: var(--space-4); }
+.prose h3 { font-size: var(--text-md); margin: var(--space-6) 0 var(--space-2); }
+
+.prose p, .prose ul, .prose ol { margin: 0 0 var(--space-4); }
+.prose ul, .prose ol { padding-left: var(--space-5); }
+.prose li + li { margin-top: var(--space-2); }
+.prose a { color: inherit; text-decoration-color: var(--series-1); text-underline-offset: 2px; }
+.prose a:hover { text-decoration-thickness: 2px; }
+.prose code { font: 0.9em ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--wash); padding: 1px 4px; border-radius: var(--radius-sm); }
+
+/* A note set apart: a green rule on the card colour. */
+.prose .note { margin: 0 0 var(--space-4); padding: var(--space-3) var(--space-4); background: var(--surface); border-left: 3px solid var(--series-1); border-radius: 0 var(--radius-md) var(--radius-md) 0; }
+.prose .note p { margin: 0; }
+
+/* Tables of words, not numbers: left-aligned and allowed to wrap (the shared .table-wrap is for figures). */
+.prose .table-wrap { margin: 0 0 var(--space-4); }
+.prose .table-wrap table { font-size: var(--text-sm); font-variant-numeric: normal; }
+.prose .table-wrap th, .prose .table-wrap td { text-align: left; white-space: normal; vertical-align: top; padding: var(--space-2) var(--space-3) var(--space-2) 0; }

@@ -15,6 +15,7 @@ export function placeAmongHomes(kinds, home, a) {
   const mine = rows.find(r => r.home === home);
   if (!mine || rows.length < MIN_HOMES) return [];
   const lo = Math.min(...rows.map(r => r.kwh_day)), hi = Math.max(...rows.map(r => r.kwh_day));
+  // Each dot's place along the line, 0% (uses least) to 100% (uses most); if every home uses the same, all sit in the middle.
   const pos = v => (hi > lo ? (v - lo) / (hi - lo) : 0.5) * 100;
   return [
     h('p', { class: 'spectrum-label' }, `Among ${rows.length} homes with a ${a.kind.toLowerCase()}`),

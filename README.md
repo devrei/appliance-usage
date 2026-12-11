@@ -115,7 +115,7 @@ The model can only act through seven tools (`web/js/lib/ask/tools.js`) that read
 
 ![The Ask drawer on the dishwasher's page, answered by gpt-oss:20b running in Ollama, with the lookup it made](docs/screenshots/ask.png)
 
-The answer above is a real one from `gpt-oss:20b` in Ollama on the developer's computer; its figures (31% of uses starting in the evening peak, 43% before it, 26% after) come from the `appliance_timing` lookup shown under it.
+The answer above is a real one from `gpt-oss:20b` in Ollama on the developer's computer; its figures (41% of uses starting before the evening peak, 32% in it, 26% after, and 47p a use) come from the `appliance_timing` lookup shown under it.
 
 ## Ask an AI assistant (MCP server)
 

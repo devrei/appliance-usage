@@ -93,7 +93,7 @@ python3 -m http.server --directory web 8000   # then open http://localhost:8000
 
 # Tests
 python3 -m unittest discover -s tests -t .
-node --test 'tests/js/*.test.mjs'   # the in-page assistant's tools and loop (Node 22+)
+node --test 'tests/js/*.test.mjs'   # the in-page assistant, weeks and months, and the replay's sums (Node 22+)
 ```
 
 GitHub Actions runs these Python and JavaScript tests on pushes and pull requests.

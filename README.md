@@ -96,7 +96,7 @@ python3 -m unittest discover -s tests -t .
 node --test 'tests/js/*.test.mjs'   # the in-page assistant, weeks and months, and the replay's sums (Node 22+)
 ```
 
-GitHub Actions runs these Python and JavaScript tests on pushes and pull requests.
+GitHub Actions runs these Python and JavaScript tests on pushes and pull requests, and publishes `web/` to GitHub Pages when they pass on `main`.
 
 ## Ask on the page, with your own AI
 

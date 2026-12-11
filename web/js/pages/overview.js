@@ -1,3 +1,4 @@
+// @ts-check
 // Appliance Usage, homeowner Overview: one home at a glance. Reads data/homes.json, data/supplier.json
 // (every home's average day), data/report_<home>.json (each recorded day), data/appliances_<home>.json
 // and data/appliance_types.json. Every sentence is worked out from those files.
@@ -21,7 +22,21 @@ import '../components/app-footer.js';
 const STANDBY_WORTH = 1; // £ a year below which standby is not worth a mention
 const FAR_ABOVE = 1.5; // times the middle home's use that counts as far above
 
-const S = { homes: [], sup: null, kinds: null, home: null, report: null, apps: null };
+/**
+ * @typedef {import('../lib/data-types.js').ReplayHome} ReplayHome
+ * @typedef {import('../lib/data-types.js').Supplier} Supplier
+ * @typedef {import('../lib/data-types.js').KindsFile} KindsFile
+ * @typedef {import('../lib/data-types.js').Report} Report
+ * @typedef {import('../lib/data-types.js').ApplianceFile} ApplianceFile
+ * @typedef {import('../lib/data-types.js').Appliance} Appliance
+ * @typedef {{ month: string, n: number, avg: number | null }} Month  avg: null with too few complete days
+ */
+
+/**
+ * The page's state. main and loadHome fill it before anything is drawn, so it is typed as always there.
+ * @type {{ homes: ReplayHome[], sup: Supplier, kinds: KindsFile, home: number, report: Report, apps: ApplianceFile }}
+ */
+const S = { homes: [], sup: /** @type {any} */ (null), kinds: /** @type {any} */ (null), home: 0, report: /** @type {any} */ (null), apps: /** @type {any} */ (null) };
 
 const appLink = name => applianceHref(S.home, name);
 const ordinal = n => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
@@ -43,6 +58,7 @@ function reportAverage() {
 function renderSummary() {
   const all = S.sup.seasons.all.homes;
   const me = all.find(x => x.home === S.home);
+  if (!me) throw new Error(`home ${S.home} is not in supplier.json`);
   const day = me.kwh_day;
   const ranked = [...all].sort((a, b) => b.kwh_day - a.kwh_day);
   const rank = ranked.indexOf(me) + 1;
@@ -73,7 +89,7 @@ function insights() {
   out.push({ tag: 'Biggest cost', href: appLink(top.name),
     text: `The ${lower(top.name)} costs ${pounds(cost(kwhYear(top)))} a year, ${pct(top.kwh_day / total)} of what the measured appliances cost.` });
 
-  const later = apps.filter(a => SHIFTABLE.includes(a.kind) && a.peak_share)
+  const later = apps.filter(/** @returns {a is Appliance & { peak_share: number }} */ a => SHIFTABLE.includes(a.kind ?? '') && !!a.peak_share)
     .sort((a, b) => b.kwh_day * b.peak_share - a.kwh_day * a.peak_share)[0];
   if (later) {
     const peakYear = later.kwh_day * later.peak_share * YEAR;
@@ -81,7 +97,7 @@ function insights() {
       text: `${pct(later.peak_share)} of the ${lower(later.name)}'s energy (${pounds(cost(peakYear))} a year) is used between ${hh(S.sup.peak[0])} and ${hh(S.sup.peak[1])}, when the grid is busiest. Starting it later would move that out of peak time.` });
   }
 
-  const standby = apps.filter(a => !a.background && a.idle_w >= 1);
+  const standby = apps.filter(/** @returns {a is Appliance & { idle_w: number }} */ a => !a.background && a.idle_w != null && a.idle_w >= 1);
   const standbyCost = cost(standby.reduce((t, a) => t + standbyKwhYear(a.idle_w), 0));
   out.push(standbyCost >= STANDBY_WORTH
     ? { tag: 'Standby', href: appLink(standby.sort((a, b) => b.idle_w - a.idle_w)[0].name),
@@ -89,14 +105,14 @@ function insights() {
     : { tag: 'Standby', good: true, href: 'appliances.html?home=' + S.home,
         text: 'Nothing here wastes money on standby: every appliance switches fully off between uses.' });
 
-  const far = apps.filter(a => a.kind).map(a => {
-    const rows = S.kinds.kinds[a.kind] ?? [];
+  const far = apps.flatMap(a => {
+    const rows = a.kind ? S.kinds.kinds[a.kind] ?? [] : [];
     const mine = rows.find(r => r.home === S.home);
-    return rows.length >= MIN_HOMES && mine ? { a, mine: mine.kwh_day, mid: median(rows.map(r => r.kwh_day)), n: rows.length } : null;
-  }).filter(Boolean).sort((x, y) => y.mine / y.mid - x.mine / x.mid)[0];
+    return a.kind && rows.length >= MIN_HOMES && mine ? [{ a, kind: a.kind, mine: mine.kwh_day, mid: median(rows.map(r => r.kwh_day)), n: rows.length }] : [];
+  }).sort((x, y) => y.mine / y.mid - x.mine / x.mid)[0];
   out.push(far && far.mine / far.mid >= FAR_ABOVE
     ? { tag: 'Compared with others', href: appLink(far.a.name),
-        text: `The ${lower(far.a.name)} uses ${(far.mine / far.mid).toFixed(1)} times what the middle home's ${far.a.kind.toLowerCase()} uses: ${perDay(far.mine)} a day against ${perDay(far.mid)}, among the ${far.n} homes that had one measured.` }
+        text: `The ${lower(far.a.name)} uses ${(far.mine / far.mid).toFixed(1)} times what the middle home's ${far.kind.toLowerCase()} uses: ${perDay(far.mine)} a day against ${perDay(far.mid)}, among the ${far.n} homes that had one measured.` }
     : { tag: 'Compared with others', good: true, href: 'appliances.html?home=' + S.home,
         text: 'No appliance here uses far more than the same kind of appliance in other homes.' });
   return out;
@@ -123,11 +139,12 @@ function renderSplit() {
     photo(a.name, 40),
     h('span', {}, h('b', {}, a.name), h('small', {}, `${pct(a.kwh_day / home)} of the home's energy`)),
     h('b', { class: 'money' }, pounds(cost(kwhYear(a))), h('small', {}, ' a year'))))));
-  $('all-apps').href = `appliances.html?home=${S.home}`;
+  $('all-apps').setAttribute('href', `appliances.html?home=${S.home}`);
 }
 
 // ---------- month by month ----------
 
+/** @returns {Month[]} */
 function months() {
   const by = new Map();
   for (const d of S.report.days) {
@@ -137,7 +154,7 @@ function months() {
     by.get(m).push(d[2]);
   }
   // Every calendar month from the first recorded day to the last, so gaps in the recording show as gaps.
-  const first = S.report.days[0][0], last = S.report.days.at(-1)[0];
+  const first = S.report.days[0][0], last = S.report.days[S.report.days.length - 1][0];
   const out = [];
   for (let y = +first.slice(0, 4), m = +first.slice(5, 7); `${y}-${String(m).padStart(2, '0')}` <= last.slice(0, 7); m === 12 ? (y++, m = 1) : m++) {
     const key = `${y}-${String(m).padStart(2, '0')}`, v = by.get(key) ?? [];
@@ -150,7 +167,7 @@ function drawMonths() {
   const ms = months();
   const W = widthOf($('months-chart')), narrow = W < NARROW;
   const L = 52, R = 4, H = narrow ? 180 : 220, top = 22, bottom = H - 24;
-  const shown = ms.filter(m => m.avg != null);
+  const shown = ms.filter(/** @returns {m is Month & { avg: number }} */ m => m.avg != null);
   const hi = shown.reduce((a, b) => (b.avg > a.avg ? b : a)), lo = shown.reduce((a, b) => (b.avg < a.avg ? b : a));
   const max = niceMax(hi.avg);
   const y = v => bottom - v / max * (bottom - top);
@@ -188,6 +205,7 @@ function drawMonths() {
 
 function renderDays() {
   const info = S.homes.find(x => x.home === S.home);
+  if (!info) throw new Error(`no replay home ${S.home}`);
   $('days').replaceChildren(...info.days.map(d => h('a', { href: `replay.html?home=${S.home}&day=${d.date}` },
     fmt(d.date, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }), h('small', {}, kwh(d.kwh)))));
 }
@@ -220,7 +238,7 @@ async function main() {
   $('homes').replaceChildren(...homeButtons(S.homes, loadHome));
   wirePriceInput($('price'), render);
   onWidthChange([$('months-chart')], () => { if (S.report) drawMonths(); });
-  const home = +new URLSearchParams(location.search).get('home');
+  const home = Number(new URLSearchParams(location.search).get('home'));
   await loadHome(S.homes.some(x => x.home === home) ? home : S.homes[0].home);
 }
 

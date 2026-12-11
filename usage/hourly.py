@@ -18,6 +18,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 from .readings import MAX_GAP, frozen_free
+
 CHANNELS = 10  # Aggregate + Appliance1..9
 
 

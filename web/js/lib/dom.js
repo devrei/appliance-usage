@@ -21,7 +21,11 @@ export function h(tag, attrs = {}, ...kids) {
   return n;
 }
 
-export const $ = id => document.getElementById(id);
+/**
+ * The element with this id. Pages only ask for ids in their own HTML, so it is always there.
+ * @type {(id: string) => HTMLElement}
+ */
+export const $ = id => /** @type {HTMLElement} */ (document.getElementById(id));
 
 /** In a sideways-scrolling picker row, scroll (the row only, never the page) so the chosen button shows. */
 export function revealChecked(row) {

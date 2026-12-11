@@ -1,3 +1,4 @@
+// @ts-check
 // Number and time formats shared by the pages.
 
 export const DAY = 86400; // seconds

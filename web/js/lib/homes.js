@@ -1,3 +1,4 @@
+// @ts-check
 // The three replay homes: a short note on each, and the picker buttons the replay and report share.
 
 import { h, revealChecked } from './dom.js';

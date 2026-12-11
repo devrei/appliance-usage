@@ -1,3 +1,4 @@
+// @ts-check
 // Small facts about appliances that several pages and the Ask tools share: its average day by hour,
 // how a daily average or a standby draw becomes a year, how an amount a day is written, and the
 // address of an appliance's own page.

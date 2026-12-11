@@ -1,3 +1,4 @@
+// @ts-check
 // <app-header>: the header inside the app. A bar with the brand and the "View as" switch,
 // tabs for the view's pages when it has more than one, then the page's title and its own intro
 // (and, on the homeowner pages, the "Ask about this home" button).

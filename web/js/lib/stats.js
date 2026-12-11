@@ -1,3 +1,4 @@
+// @ts-check
 // Small statistics shared by the pages and the Ask tools.
 
 /** The middle value (the mean of the two middle ones when the count is even); NaN for an empty list. */

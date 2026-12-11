@@ -1,3 +1,4 @@
+// @ts-check
 // An appliance's average day as a 24-hour clock: a bar out from the centre for each hour, and a
 // short label (its yearly cost) in the middle. Used on the appliance pages, the homepage game,
 // the design system page and the link-preview card (og-card.html).

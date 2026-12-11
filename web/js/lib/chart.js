@@ -1,3 +1,4 @@
+// @ts-check
 // Helpers for the hand-drawn SVG charts.
 
 import { DAY } from './format.js';

@@ -1,3 +1,4 @@
+// @ts-check
 // <app-footer>: the compact footer inside the app. The data credit, the page's own note, how the
 // numbers are worked out, and a way back out.
 //

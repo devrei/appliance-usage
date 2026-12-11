@@ -1,3 +1,4 @@
+// @ts-check
 // The assistant's tools. The model can only act through these, over the same JSON files the pages
 // draw from, so every number in its answer comes from the recordings rather than its memory.
 // Every argument is checked first; anything wrong goes back to the model in words, so it can retry.

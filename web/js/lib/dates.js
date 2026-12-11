@@ -1,3 +1,4 @@
+// @ts-check
 // Dates as ISO strings ("2015-01-07"). Arithmetic is in UTC so clock changes never shift a day.
 
 export const toDate = iso => new Date(`${iso}T00:00:00Z`);

@@ -1,3 +1,4 @@
+// @ts-check
 // The counting rules every page and the Ask tools share, so a figure means the same thing everywhere.
 // usage/rules.py holds the same values for the Python side. The evening peak is not here; the pages
 // read the "peak" in supplier.json and appliances_<home>.json, which the builders copy from usage/rules.py.

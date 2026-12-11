@@ -1,3 +1,4 @@
+// @ts-check
 // <site-footer>: the public footer on the landing page. What the project is, every page, and the full credit.
 //
 //   <site-footer></site-footer>

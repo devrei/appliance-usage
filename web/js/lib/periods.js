@@ -1,3 +1,4 @@
+// @ts-check
 // Weeks and months of the day-by-day report: where one starts, its days, the one before or after,
 // and its totals. period is 'week' (Monday to Sunday, as in the UK) or 'month' (calendar month).
 

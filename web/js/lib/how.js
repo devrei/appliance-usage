@@ -1,3 +1,4 @@
+// @ts-check
 // Links from a figure to the part of "How the numbers are worked out" that explains it.
 // Sections are the page's ## headings as ids (see docs/visitors/how-the-numbers-work.md).
 

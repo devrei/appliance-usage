@@ -1,3 +1,4 @@
+// @ts-check
 // The electricity price that turns energy into money. REFIT has no prices, so this is an input the
 // visitor can change; it is kept in this browser only (localStorage), never sent anywhere.
 

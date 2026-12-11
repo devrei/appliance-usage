@@ -1,3 +1,4 @@
+// @ts-check
 // <ask-drawer>: "Ask about this home", a question box answered by the visitor's own AI (their key,
 // or Ollama on their own computer). A button that opens a side drawer (a sheet from the bottom on
 // phones). Nothing is sent anywhere until the visitor connects an AI and asks.

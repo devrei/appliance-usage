@@ -1,3 +1,4 @@
+// @ts-check
 // The one hover tooltip every chart shares. It uses #tooltip if the page has one, or adds it.
 
 let tip = null;

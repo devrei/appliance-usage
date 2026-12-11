@@ -1,3 +1,4 @@
+// @ts-check
 // <site-header>: the public header on the landing page. Brand, section links and the way into the app.
 //
 //   <site-header></site-header>

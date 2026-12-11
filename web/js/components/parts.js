@@ -1,3 +1,4 @@
+// @ts-check
 // Pieces the headers and footers share: the brand, the app's pages, the data credit.
 
 import { el, h } from '../lib/dom.js';

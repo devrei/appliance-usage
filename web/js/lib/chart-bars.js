@@ -1,3 +1,4 @@
+// @ts-check
 // Ranked bars: one row per item, highest first, with a dashed line at the middle value.
 // Wide: name | bar | value. Narrow (a phone): name and value on one line, the bar under them.
 // Used for the homes on the supplier page and for one kind of appliance across homes.

@@ -1,3 +1,4 @@
+// @ts-check
 // The agent loop: ask the model, run the tools it calls, hand back the results, repeat until it
 // answers in words (or runs out of rounds).
 

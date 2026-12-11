@@ -1,3 +1,4 @@
+// @ts-check
 // Tiny DOM helpers shared by every page.
 
 export const NS = 'http://www.w3.org/2000/svg';

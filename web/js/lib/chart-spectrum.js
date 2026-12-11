@@ -1,3 +1,4 @@
+// @ts-check
 // Where one home's appliance sits among every home with the same kind of appliance: one dot per
 // home on a line from least to most energy a day, this home's dot larger and coloured. Styled by
 // .spectrum in css/components/chart.css. Used on the appliance pages and the design system page.

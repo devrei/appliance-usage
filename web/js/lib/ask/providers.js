@@ -1,3 +1,4 @@
+// @ts-check
 // Talking to the visitor's chosen AI, straight from the browser with the visitor's own key (or a model
 // running on their own computer). Nothing here runs until the visitor asks a question. Two wire formats
 // cover every provider offered: Anthropic's Messages API, and the OpenAI-style chat API (OpenAI,

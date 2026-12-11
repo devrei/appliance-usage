@@ -1,3 +1,4 @@
+// @ts-check
 // Appliance pictures in img/appliances/, matched by words in the appliance name (first match wins).
 // See img/appliances/PROMPTS.md for how they were made.
 

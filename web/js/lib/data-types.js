@@ -1,3 +1,4 @@
+// @ts-check
 // The shapes of the JSON files in web/data, written as JSDoc types. Nothing here runs: other files
 // refer to these names in their comments, e.g. /** @param {import('./data-types.js').Appliance} a */,
 // and an editor that checks JSDoc (VS Code does) can then warn about a wrong field.

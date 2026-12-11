@@ -1,3 +1,4 @@
+// @ts-check
 // A day's power as change points, the shape of the replay files: t (seconds since midnight, rising)
 // and w (watts from that moment until the next point; null = no reading). Used by the day replay.
 

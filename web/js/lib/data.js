@@ -1,3 +1,4 @@
+// @ts-check
 // The JSON files in web/data, written by the Python side (usage/). Each is fetched once per page
 // and shared: switching back to a home, or the Ask drawer reading what the page already loaded,
 // costs nothing. A missing file fails loudly with its name instead of as a JSON parse error.

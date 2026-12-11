@@ -1,3 +1,4 @@
+// @ts-check
 // Appliance Usage: replays one real day of one real home (REFIT data).
 // Plain SVG and DOM, no libraries; reads data/homes.json and data/day_<home>_<date>.json.
 
@@ -13,14 +14,37 @@ import { energyTo, prepare, valueAt } from '../lib/series.js';
 import '../components/app-header.js';
 import '../components/app-footer.js';
 
+/**
+ * @typedef {import('../lib/data-types.js').ReplayHome} ReplayHome
+ * @typedef {import('../lib/data-types.js').Day} Day
+ * @typedef {import('../lib/data-types.js').DayAppliance} DayAppliance
+ * @typedef {import('../lib/data-types.js').Series} Series
+ * @typedef {import('../lib/data-types.js').Prepared} Prepared
+ * @typedef {'dial' | 'lanes'} Mode
+ */
+
+/**
+ * A day as the replay holds it: every series prepared, the whole home with its total and highest reading.
+ * @typedef {{ home: number, date: string, whole: Series & { kwh: number } & Prepared, appliances: (DayAppliance & Prepared)[] }} LoadedDay
+ * @typedef {{ whole: ReturnType<typeof drawWhole>, lanes: ReturnType<typeof drawLanes>, dial: ReturnType<typeof drawDial> }} Views
+ */
+
+/**
+ * The page's state. loadDay sets home, day, data and view before anything is drawn, so they are typed as always there.
+ * @type {{ homes: ReplayHome[], home: number, day: string, data: LoadedDay, pos: number, playing: boolean, speed: number,
+ *   last: number, mode: Mode, showRings: boolean, historyKey: string, view: Views }}
+ */
 const S = {
-  homes: [], home: null, day: null, data: null,
+  homes: [], home: 0, day: '', data: /** @type {any} */ (null),
   pos: 0, playing: false, speed: 900, last: 0,
   mode: 'dial', // dial | lanes
   showRings: false, // the ring list beside the dial, hidden until asked for
   historyKey: '',
-  view: null, // handles to the drawn charts for quick per-frame updates
+  view: /** @type {any} */ (null), // handles to the drawn charts for quick per-frame updates
 };
+
+/** The dial / lanes switch. */
+const viewButtons = () => /** @type {NodeListOf<HTMLButtonElement>} */ (document.querySelectorAll('.view-switch button'));
 
 // ---------- drawing (once per day) ----------
 
@@ -60,7 +84,7 @@ function drawWhole(d) {
   }
 
   // Step line: each reading holds until the next change; gaps break the line.
-  let line = '', area = '', open = false, startX = 0;
+  let line = '', area = '', open = false, startX = '';
   const { t, w } = d.whole;
   for (let k = 0; k < t.length; k++) {
     const x = xOf(t[k]).toFixed(1);
@@ -209,9 +233,10 @@ function updateDial(pos) {
   v.arcs.replaceChildren(...paths);
 }
 
+/** @param {Mode} mode */
 function setMode(mode) {
   S.mode = mode;
-  for (const b of document.querySelectorAll('.view-switch button')) b.setAttribute('aria-selected', String(b.dataset.mode === mode));
+  for (const b of viewButtons()) b.setAttribute('aria-selected', String(b.dataset.mode === mode));
   $('dial-view').hidden = mode !== 'dial';
   $('ring-toggle').hidden = mode !== 'dial';
   $('lanes-view').hidden = mode !== 'lanes';
@@ -241,7 +266,7 @@ function render() {
   $('clock').textContent = all ? 'Whole day' : hm(pos);
   $('whole-day').hidden = all;
   $('played').style.width = `${pos / DAY * 100}%`;
-  $('timeline').setAttribute('aria-valuenow', Math.round(pos / 60));
+  $('timeline').setAttribute('aria-valuenow', String(Math.round(pos / 60)));
   $('timeline').setAttribute('aria-valuetext', hm(pos));
 
   for (const part of [S.view.whole, S.view.lanes]) {
@@ -256,7 +281,7 @@ function render() {
   $('today-label').textContent = all ? 'Used that day' : 'Used today so far';
   $('today-kwh').textContent = energyWh(energyTo(d.whole, pos));
   $('top-label').textContent = all ? 'Biggest user' : 'Biggest user so far';
-  let top = null, topWh = 0;
+  let top = /** @type {DayAppliance | null} */ (null), topWh = 0;
   d.appliances.forEach((a, r) => {
     const w = valueAt(a, pos);
     const on = !all && a.events.some(ev => ev.start <= pos && ev.end >= pos);
@@ -311,8 +336,13 @@ function seek(pos) { S.pos = Math.max(0, Math.min(DAY, pos)); render(); }
 
 // ---------- choosing a home and day ----------
 
+/**
+ * @param {number} home
+ * @param {string | null} [date]  one of its replay days; otherwise its first
+ */
 async function loadDay(home, date) {
   const info = S.homes.find(x => x.home === home);
+  if (!info) throw new Error(`no replay home ${home}`);
   const day = info.days.find(x => x.date === date) ?? info.days[0];
   const d = await loadData(day.file);
   prepare(d.whole); d.appliances.forEach(prepare);
@@ -351,11 +381,12 @@ async function main() {
 
   $('play').addEventListener('click', () => setPlaying(!S.playing));
   $('whole-day').addEventListener('click', () => { setPlaying(false); seek(DAY); });
-  $('speed').addEventListener('change', e => { S.speed = +e.target.value; });
+  const speed = /** @type {HTMLSelectElement} */ ($('speed'));
+  speed.addEventListener('change', () => { S.speed = Number(speed.value); });
   wireTimeline();
   onWidthChange([$('whole'), $('dial')], () => { if (S.data) { buildViews(S.data); render(); } });
   document.addEventListener('keydown', e => {
-    if (e.target.closest('select, input, textarea, button, dialog')) return; // typing, or inside the Ask drawer
+    if (e.target instanceof Element && e.target.closest('select, input, textarea, button, dialog')) return; // typing, or inside the Ask drawer
     if (e.key === ' ') { e.preventDefault(); setPlaying(!S.playing); }
     else if (e.key === 'ArrowLeft') seek(S.pos - 900);
     else if (e.key === 'ArrowRight') seek(S.pos + 900);
@@ -363,18 +394,18 @@ async function main() {
 
   // ?home=2&day=2015-01-09&t=07:30&view=lanes opens a given moment.
   const q = new URLSearchParams(location.search);
-  for (const b of document.querySelectorAll('.view-switch button')) b.addEventListener('click', () => setMode(b.dataset.mode));
+  for (const b of viewButtons()) b.addEventListener('click', () => setMode(b.dataset.mode === 'lanes' ? 'lanes' : 'dial'));
   $('ring-toggle').addEventListener('click', () => {
     S.showRings = !S.showRings;
     $('ring-toggle').setAttribute('aria-pressed', String(S.showRings));
     $('ring-toggle').textContent = S.showRings ? 'Hide ring list' : 'Show ring list';
     $('ring-list').hidden = !S.showRings;
-    document.querySelector('.dial-grid').classList.toggle('with-list', S.showRings);
+    document.querySelector('.dial-grid')?.classList.toggle('with-list', S.showRings);
     render();
   });
   if (q.get('view') === 'lanes') setMode('lanes');
   if (q.get('rings') === '1') $('ring-toggle').click();
-  const home = +q.get('home') || S.homes[0].home;
+  const home = Number(q.get('home')) || S.homes[0].home;
   await loadDay(S.homes.some(x => x.home === home) ? home : S.homes[0].home, q.get('day'));
   const t = /^(\d\d):(\d\d)$/.exec(q.get('t') ?? '');
   if (t) seek(+t[1] * 3600 + +t[2] * 60);

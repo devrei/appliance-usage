@@ -18,3 +18,6 @@ jobs:
           node-version: "22"
       - run: python -m unittest discover -s tests -t .
       - run: node --test 'tests/js/*.test.mjs'
+      # The files marked // @ts-check; TypeScript is fetched here only, the site itself installs nothing.
+      - name: Types
+        run: npx --yes --package typescript@5.9.3 tsc -p web/js/jsconfig.json

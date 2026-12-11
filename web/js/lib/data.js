@@ -4,7 +4,12 @@
 
 const files = new Map();
 
-/** The parsed contents of data/<file>, e.g. loadData('homes.json'). */
+/**
+ * The parsed contents of data/<file>, e.g. loadData('homes.json'). Each file's shape is a type in
+ * data-types.js (Report, ApplianceFile, ...): name it in a type comment where the result is used.
+ * @param {string} file
+ * @returns {Promise<any>}
+ */
 export function loadData(file) {
   if (!files.has(file)) {
     files.set(file, fetch(`data/${file}`).then(r => {

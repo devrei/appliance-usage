@@ -1,3 +1,4 @@
+// @ts-check
 // Appliance Usage, design system page: live component examples with real data, the page's spacing
 // measured from the real classes, and the token scales read from css/tokens.css.
 
@@ -125,7 +126,7 @@ function wireExamples() {
   for (const a of document.querySelectorAll('.specimen nav:not(.app-chips) a, .insights a, .stage > a.button')) a.addEventListener('click', e => {
     e.preventDefault();
     if (!a.closest('nav')) return;
-    for (const x of a.parentElement.querySelectorAll('a')) x.removeAttribute('aria-current');
+    for (const x of a.parentElement?.querySelectorAll('a') ?? []) x.removeAttribute('aria-current');
     a.setAttribute('aria-current', 'page');
   });
   const t = $('demo-toggle');
@@ -141,7 +142,7 @@ function wireExamples() {
 
 /** Marks the contents link for the section in view. */
 function trackContents() {
-  const links = new Map([...document.querySelectorAll('.ds-nav a')].map(a => [a.hash.slice(1), a]));
+  const links = new Map([.../** @type {NodeListOf<HTMLAnchorElement>} */ (document.querySelectorAll('.ds-nav a'))].map(a => [a.hash.slice(1), a]));
   const seen = new IntersectionObserver(entries => {
     for (const e of entries) if (e.isIntersecting) {
       for (const a of links.values()) a.removeAttribute('aria-current');

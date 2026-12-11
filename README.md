@@ -76,7 +76,7 @@ server does not require the raw REFIT recordings.
 # 1. Hourly energy for every home (needs the unpacked REFIT CSVs)
 python3 -m usage.hourly --src path/to/CLEAN_REFIT_081116
 
-# 2. Pick a week in each replay home and write the day files (needs data/raw/CLEAN_House{2,19,9}.csv.gz)
+# 2. Pick a week in each replay home and write the day files (needs step 1 and data/raw/CLEAN_House{2,19,9}.csv.gz)
 python3 -m usage.days
 
 # 3. Summarise all 20 homes for the supplier view (needs step 1)

@@ -1,3 +1,4 @@
+// @ts-check
 // Appliance Usage, homeowner Appliances page: every monitored appliance of a real home, then one at a time.
 // Plain SVG and DOM, no libraries; reads data/homes.json, data/appliances_<home>.json and
 // data/appliance_types.json (built by usage/appliances.py).
@@ -25,7 +26,19 @@ const IDLE_MIN_W = 1; // idle draw below this is not worth a mention
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const WEEKDAYS_LONG = ['Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays', 'Sundays'];
 
-const S = { homes: [], home: null, data: null, kinds: null, pick: null };
+/**
+ * @typedef {import('../lib/data-types.js').ReplayHome} ReplayHome
+ * @typedef {import('../lib/data-types.js').ApplianceFile} ApplianceFile
+ * @typedef {import('../lib/data-types.js').KindsFile} KindsFile
+ * @typedef {import('../lib/data-types.js').Appliance} Appliance
+ */
+
+/**
+ * The page's state. main and loadHome fill it before anything is drawn, so it is typed as always there.
+ * pick: the slug of the appliance shown, or null for the list.
+ * @type {{ homes: ReplayHome[], home: number, data: ApplianceFile, kinds: KindsFile, pick: string | null }}
+ */
+const S = { homes: [], home: 0, data: /** @type {any} */ (null), kinds: /** @type {any} */ (null), pick: null };
 
 const idleYearKwh = a => standbyKwhYear(a.idle_w);
 const hasIdle = a => !a.background && a.idle_w >= IDLE_MIN_W;
@@ -249,12 +262,16 @@ function render() {
   const a = S.pick && S.data.appliances.find(x => slug(x.name) === S.pick);
   $('list-view').hidden = !!a;
   $('detail-view').hidden = !a;
-  $('back').href = `?home=${S.home}`;
+  $('back').setAttribute('href', `?home=${S.home}`);
   document.title = a ? `${a.name} in home ${S.home} · Appliance Usage` : `Home ${S.home}'s appliances and what they cost · Appliance Usage`;
   if (a) renderDetail(a); else renderList();
   $('price-note').replaceChildren(priceNote(), ' ', howLink('what-it-costs'));
 }
 
+/**
+ * @param {number} home
+ * @param {string | null} [pick]
+ */
 async function loadHome(home, pick = null) {
   S.data = await loadData(`appliances_${home}.json`);
   S.home = home;
@@ -276,12 +293,13 @@ async function main() {
 
   // Opening an appliance or going back to the list changes the address, so Back in the browser works.
   document.addEventListener('click', e => {
-    const a = e.target.closest('a.app-row, a.app-chip, a#back');
+    const a = e.target instanceof Element ? e.target.closest('a.app-row, a.app-chip, a#back') : null;
     if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
-    const q = new URLSearchParams(a.getAttribute('href'));
+    const href = a.getAttribute('href') ?? '';
+    const q = new URLSearchParams(href);
     S.pick = q.get('appliance');
-    history.pushState(null, '', a.getAttribute('href'));
+    history.pushState(null, '', href);
     render();
     scrollTo({ top: 0 });
   });
@@ -290,7 +308,7 @@ async function main() {
 
   // ?home=2&appliance=kettle opens one appliance.
   const q = new URLSearchParams(location.search);
-  const home = +q.get('home');
+  const home = Number(q.get('home'));
   await loadHome(S.homes.some(x => x.home === home) ? home : S.homes[0].home, q.get('appliance'));
 }
 

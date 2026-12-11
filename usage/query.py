@@ -15,7 +15,7 @@ from datetime import date, timedelta
 from functools import lru_cache
 from pathlib import Path
 
-from .rules import FULL, MIN_FULL_DAYS, MIN_HOMES
+from .rules import FULL, MIN_FULL_DAYS, MIN_HOMES, PEAK
 
 DATA = Path(__file__).resolve().parents[1] / "web" / "data"
 
@@ -230,7 +230,6 @@ def appliance_usage(home, appliance, first, last):
 DEFAULT_P = 33
 PRICE_SOURCE = "Ofgem's average price-cap unit rate from 1 January 2027 (Great Britain, Direct Debit), rounded"
 YEAR = 365
-PEAK = (16, 19)
 
 
 def _price(price_p):

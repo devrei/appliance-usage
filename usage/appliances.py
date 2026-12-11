@@ -30,9 +30,8 @@ from .days import is_background, uses_by_day
 from .homes import APPLIANCES, REPLAY_HOMES
 from .hourly_files import daily_totals
 from .readings import MAX_GAP, drop_frozen, read_days
-from .rules import FULL
+from .rules import FULL, PEAK
 
-PEAK = (16, 19)  # the evening peak, as on the supplier page
 MIN_DAYS = 30  # complete days a home needs before its appliance joins the comparison
 WEEK_DAYS = 4  # complete days a week needs before it gets a point
 

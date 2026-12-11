@@ -17,9 +17,10 @@ from pathlib import Path
 
 from .homes import APPLIANCES, CATEGORIES, SHIFTABLE, category
 from .hourly_files import read_hourly
+from .rules import PEAK
 
+PEAK_HOURS = range(*PEAK)  # 16, 17 and 18
 MIN_SECONDS = 3240  # an hour with less than this is left out as incomplete
-PEAK = range(16, 19)  # 16:00-19:00, the evening "red band" used by many UK network operators
 SEASONS = {"all": None, "winter": {12, 1, 2}, "summer": {6, 7, 8}}
 GROUPS = [key for key, _, _ in CATEGORIES] + ["unmonitored"]
 
@@ -60,9 +61,9 @@ def summarise(profiles):
 
     daily_kwh = sum(a["total"] for a in avg) / 1000
     peak_hour = max(range(24), key=lambda h: avg[h]["total"])
-    peak_w = sum(avg[h]["total"] for h in PEAK) / len(PEAK)
-    wash_peak_w = sum(avg[h][SHIFTABLE] for h in PEAK) / len(PEAK)
-    wash_peak_kwh = sum(avg[h][SHIFTABLE] for h in PEAK) / 1000
+    peak_w = sum(avg[h]["total"] for h in PEAK_HOURS) / len(PEAK_HOURS)
+    wash_peak_w = sum(avg[h][SHIFTABLE] for h in PEAK_HOURS) / len(PEAK_HOURS)
+    wash_peak_kwh = sum(avg[h][SHIFTABLE] for h in PEAK_HOURS) / 1000
     wash_day_kwh = sum(a[SHIFTABLE] for a in avg) / 1000
 
     rows = []
@@ -71,7 +72,7 @@ def summarise(profiles):
         rows.append({
             "home": home,
             "kwh_day": round(total / 1000, 2),
-            "peak_share": round(sum(p[h]["total"] for h in PEAK) / total, 3) if total else 0,
+            "peak_share": round(sum(p[h]["total"] for h in PEAK_HOURS) / total, 3) if total else 0,
             "days": round(profiles[home][0] / 24),
         })
     return {
@@ -99,7 +100,7 @@ def main(argv=None):
 
     rows = {home: list(read_hourly(Path(a.hourly) / f"house_{home}.csv.gz")) for home in APPLIANCES}
     out = {
-        "peak": [PEAK.start, PEAK.stop],
+        "peak": list(PEAK),
         "groups": [{"key": k, "name": name} for k, name, _ in CATEGORIES]
                   + [{"key": "unmonitored", "name": "Not on a monitored plug"}],
         "shiftable": SHIFTABLE,

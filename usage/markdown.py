@@ -18,13 +18,18 @@ from __future__ import annotations
 import html
 import re
 
-_CODE = re.compile(r"`([^`]+)`")
-_LINK = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
-_BOLD = re.compile(r"\*\*(.+?)\*\*")
+# Inside text.
+_CODE = re.compile(r"`([^`]+)`")                      # `code`
+_LINK = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")      # [words](address); the address has no spaces
+_BOLD = re.compile(r"\*\*(.+?)\*\*")                  # **bold**, the shortest run
+# *italic*: a single star that is not part of ** and not inside a word, with no space just inside
+# either star, so "2 * 3 * 4" stays as it is.
 _ITALIC = re.compile(r"(?<![*\w])\*(?!\s)(.+?)(?<!\s)\*(?![*\w])")
-_HEADING = re.compile(r"(#{1,3}) (.+)")
-_BULLET = re.compile(r"- (.*)")
-_NUMBER = re.compile(r"\d+\. (.*)")
+
+# The first line of a block.
+_HEADING = re.compile(r"(#{1,3}) (.+)")               # "## Text": the number of # is the level
+_BULLET = re.compile(r"- (.*)")                       # "- item"
+_NUMBER = re.compile(r"\d+\. (.*)")                   # "1. item"; the numbers themselves are not kept
 
 
 def slug(text: str) -> str:
@@ -49,10 +54,15 @@ def inline(text: str) -> str:
 
 
 def _cells(line: str) -> list[str]:
+    """The cells of one table row: "| a | b |" -> ["a", "b"]."""
     return [c.strip() for c in line.strip().strip("|").split("|")]
 
 
 def _table(lines: list[str]) -> str:
+    """A table: the first line is the header, the second the | --- | line (skipped), the rest are rows.
+
+    It goes in the same scrolling .table-wrap the charts' table views use, so a wide table scrolls on a phone.
+    """
     head, body = _cells(lines[0]), [_cells(l) for l in lines[2:]]
     th = "".join(f"<th>{inline(c)}</th>" for c in head)
     rows = "".join("<tr>" + "".join(f"<td>{inline(c)}</td>" for c in r) + "</tr>\n" for r in body)
@@ -60,6 +70,7 @@ def _table(lines: list[str]) -> str:
 
 
 def _list(lines: list[str], tag: str, item: re.Pattern) -> str:
+    """A <ul> or <ol>: each line that starts an item begins a new one; any other line joins the item above."""
     items: list[str] = []
     for line in lines:
         m = item.fullmatch(line)
@@ -71,12 +82,15 @@ def _list(lines: list[str], tag: str, item: re.Pattern) -> str:
 
 
 def _block(lines: list[str]) -> str:
+    """One block (the lines between blank lines) as HTML, its kind told by its first line."""
     first = lines[0]
     if m := _HEADING.fullmatch(first):
         level, text = len(m[1]), m[2].strip()
         ident = f' id="{slug(text)}"' if level > 1 else ""
         heading = f"<h{level}{ident}>{inline(text)}</h{level}>"
+        # Text written straight under a heading, with no blank line, is its own block.
         return heading if len(lines) == 1 else heading + "\n" + _block(lines[1:])
+    # A table needs its | --- | line second: a line of only |, -, : and spaces.
     if first.startswith("|") and len(lines) >= 2 and set(lines[1].replace("|", "").strip()) <= set("-: "):
         return _table(lines)
     if _BULLET.fullmatch(first):

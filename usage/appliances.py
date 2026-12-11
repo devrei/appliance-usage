@@ -113,7 +113,7 @@ def from_readings(path, names):
     for day, rows, uses in uses_by_day(clean, [(c, n) for c, n in names if not is_background(n)]):
         secs = sum(b[1] - a[1] for a, b in zip(rows, rows[1:]) if 0 < b[1] - a[1] <= MAX_GAP)
         if secs < FULL * 86400:
-            continue
+            continue  # complete days only, as for every other average
         wd = date.fromisoformat(day).weekday()
         weekdays[wd] += 1
         for a, b in zip(rows, rows[1:]):

@@ -1,5 +1,7 @@
 # Appliance Usage
 
+[![Tests](https://github.com/devrei/appliance-usage/actions/workflows/tests.yml/badge.svg)](https://github.com/devrei/appliance-usage/actions/workflows/tests.yml) [![CodeQL](https://github.com/devrei/appliance-usage/actions/workflows/codeql.yml/badge.svg)](https://github.com/devrei/appliance-usage/actions/workflows/codeql.yml) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
+
 What each appliance in a real home costs, when it runs and how it compares with other homes, from power readings taken every 8 seconds.
 
 **Site:** <https://devrei.github.io/appliance-usage/>

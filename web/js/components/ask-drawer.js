@@ -8,7 +8,7 @@
 import { h } from '../lib/dom.js';
 import { loadData } from '../lib/data.js';
 import { price } from '../lib/price.js';
-import { PROVIDERS } from '../lib/ask/providers.js';
+import { MAX_KEY_LENGTH, MAX_MODEL_LENGTH, MAX_QUESTION_LENGTH, PROVIDERS } from '../lib/ask/providers.js';
 import { askAgent, describePlace } from '../lib/ask/agent.js';
 
 const LEGACY_STORE = 'appliance-usage.ask';
@@ -86,9 +86,9 @@ class AskDrawer extends HTMLElement {
       o.selected = id === s.provider;
       return o;
     }));
-    const key = h('input', { id: 'ask-key', type: 'password', autocomplete: 'off', spellcheck: 'false', placeholder: 'Paste your API key' });
+    const key = h('input', { id: 'ask-key', type: 'password', maxlength: MAX_KEY_LENGTH, autocomplete: 'off', spellcheck: 'false', placeholder: 'Paste your API key' });
     key.value = s.key;
-    const model = h('input', { id: 'ask-model', type: 'text', autocomplete: 'off', spellcheck: 'false', placeholder: 'Model name' });
+    const model = h('input', { id: 'ask-model', type: 'text', maxlength: MAX_MODEL_LENGTH, autocomplete: 'off', spellcheck: 'false', placeholder: 'Model name' });
     model.value = s.model;
     const keyRow = h('label', { class: 'ask-field' }, 'API key', key);
     const privacy = h('p', { class: 'ask-privacy' });
@@ -113,7 +113,7 @@ class AskDrawer extends HTMLElement {
       h('label', { class: 'ask-field' }, 'Model', model),
       privacy);
 
-    const q = h('textarea', { id: 'ask-q', rows: 2, placeholder: 'Ask about this home…', 'aria-label': 'Your question' });
+    const q = h('textarea', { id: 'ask-q', rows: 2, maxlength: MAX_QUESTION_LENGTH, placeholder: 'Ask about this home…', 'aria-label': 'Your question' });
     q.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); this.ask(q.value); } });
     this.askButton = h('button', { type: 'submit', class: 'button' }, 'Ask');
     const form = h('form', { class: 'ask-form' }, q, this.askButton);

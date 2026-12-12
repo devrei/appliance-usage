@@ -11,6 +11,9 @@ export const PROVIDERS = {
   ollama: { name: 'Ollama (on this computer)', baseUrl: 'http://localhost:11434/v1', model: 'gpt-oss:20b', needsKey: false },
 };
 
+export const MAX_QUESTION_LENGTH = 600;
+export const MAX_KEY_LENGTH = 256;
+export const MAX_MODEL_LENGTH = 128;
 const MAX_TOKENS = 1024;
 
 async function post(url, headers, body) {
@@ -79,5 +82,14 @@ function openaiStyle(s, system, question, tools) {
  * settings: { provider, key, model }.
  */
 export function startConversation(settings, system, question, tools) {
+  const provider = PROVIDERS[settings.provider];
+  if (!provider) throw new Error('Choose a supported provider.');
+  if (!question.trim()) throw new Error('Enter a question.');
+  if (question.length > MAX_QUESTION_LENGTH) throw new Error(`Questions can be at most ${MAX_QUESTION_LENGTH} characters.`);
+  if (!settings.model.trim()) throw new Error('Enter a model name.');
+  if (settings.model.length > MAX_MODEL_LENGTH) throw new Error(`Model names can be at most ${MAX_MODEL_LENGTH} characters.`);
+  if (provider.needsKey && !settings.key) throw new Error('Enter an API key.');
+  if (settings.key.length > MAX_KEY_LENGTH) throw new Error(`API keys can be at most ${MAX_KEY_LENGTH} characters.`);
+  if (/\s/u.test(settings.key)) throw new Error('API keys cannot contain whitespace.');
   return settings.provider === 'anthropic' ? anthropic(settings, system, question, tools) : openaiStyle(settings, system, question, tools);
 }

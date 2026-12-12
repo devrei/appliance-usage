@@ -110,7 +110,7 @@ GitHub Actions runs these Python and JavaScript tests on pushes and pull request
 
 Every homeowner page has an **Ask about this home** button. It opens a drawer where you can ask questions in plain words, such as "Could the dishwasher run at a cheaper time?". You connect the AI yourself:
 
-- **Your own key** for Anthropic (Claude Haiku 5.5 by default), OpenAI or OpenRouter. The browser sends the request straight to that provider, so nothing is hosted. The key stays in the tab unless you tick "Remember on this device".
+- **Your own key** for Anthropic (Claude Haiku 5.5 by default), OpenAI or OpenRouter. The browser sends the request straight to that provider, so nothing is hosted. The key stays only in memory while the page is open and is never persisted.
 - **Ollama on your own computer** (`gpt-oss:20b` by default), with no key. Nothing leaves your machine.
 
 The model can only act through seven tools (`web/js/lib/ask/tools.js`) that read the same JSON files as the pages: appliance costs at your price, when an appliance runs, the same appliance in other homes, a home over any dates, one day (with every use on replay days), and all 20 homes compared. It is told to take every number from a tool, and each answer lists what it looked up. Nothing is sent until you connect an AI and ask.

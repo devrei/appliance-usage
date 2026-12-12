@@ -51,8 +51,6 @@ dialog.ask::backdrop { background: rgba(0, 0, 0, 0.35); }
   border: 1px solid var(--border); border-radius: var(--radius-sm); padding: var(--space-2);
 }
 .ask-field input, .ask-field select { min-height: var(--tap); }
-.ask-check { display: flex; align-items: center; gap: var(--space-2); min-height: var(--tap); margin-bottom: var(--space-2); font-size: var(--text-sm); }
-.ask-check input { width: 18px; height: 18px; }
 
 /* Questions to start from. */
 .ask-suggest { display: flex; flex-wrap: wrap; gap: var(--space-2); }

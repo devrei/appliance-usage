@@ -11,22 +11,14 @@ import { price } from '../lib/price.js';
 import { PROVIDERS } from '../lib/ask/providers.js';
 import { askAgent, describePlace } from '../lib/ask/agent.js';
 
-const STORE = 'appliance-usage.ask';
+const LEGACY_STORE = 'appliance-usage.ask';
 
-// The settings live in this tab only, unless the visitor ticks "remember".
+// Settings live only in memory. Remove credentials saved by older versions.
 function loadSettings() {
   try {
-    const s = JSON.parse(localStorage.getItem(STORE) ?? 'null');
-    if (s && PROVIDERS[s.provider]) return { ...s, remember: true };
-  } catch { /* storage blocked or unreadable */ }
-  return { provider: 'anthropic', key: '', model: PROVIDERS.anthropic.model, remember: false };
-}
-
-function saveSettings(s) {
-  try {
-    if (s.remember) localStorage.setItem(STORE, JSON.stringify({ provider: s.provider, key: s.key, model: s.model }));
-    else localStorage.removeItem(STORE);
-  } catch { /* storage blocked: the settings still last until the tab closes */ }
+    localStorage.removeItem(LEGACY_STORE);
+  } catch { /* storage may be blocked */ }
+  return { provider: 'anthropic', key: '', model: PROVIDERS.anthropic.model };
 }
 
 
@@ -98,8 +90,6 @@ class AskDrawer extends HTMLElement {
     key.value = s.key;
     const model = h('input', { id: 'ask-model', type: 'text', autocomplete: 'off', spellcheck: 'false', placeholder: 'Model name' });
     model.value = s.model;
-    const remember = h('input', { id: 'ask-remember', type: 'checkbox' });
-    remember.checked = s.remember;
     const keyRow = h('label', { class: 'ask-field' }, 'API key', key);
     const privacy = h('p', { class: 'ask-privacy' });
 
@@ -107,22 +97,20 @@ class AskDrawer extends HTMLElement {
       const p = PROVIDERS[s.provider];
       keyRow.hidden = !p.needsKey;
       privacy.textContent = p.needsKey
-        ? `Your question and the figures the tools look up go to ${p.name}, using your key and billed to you. The key goes only there, and is kept in this tab unless you tick "remember".`
+        ? `Your question and the figures the tools look up go to ${p.name}, using your key and billed to you. The key goes only there and stays only in memory while this page is open.`
         : 'Start Ollama on this computer first. Your question and the figures stay on this computer.';
       this.settingsBox.open = !this.ready();
       this.status();
     };
-    provider.addEventListener('change', () => { s.provider = provider.value; s.model = model.value = PROVIDERS[s.provider].model; s.key = key.value = ''; saveSettings(s); sync(); });
-    key.addEventListener('input', () => { s.key = key.value.trim(); saveSettings(s); this.status(); });
-    model.addEventListener('input', () => { s.model = model.value.trim(); saveSettings(s); this.status(); });
-    remember.addEventListener('change', () => { s.remember = remember.checked; saveSettings(s); });
+    provider.addEventListener('change', () => { s.provider = provider.value; s.model = model.value = PROVIDERS[s.provider].model; s.key = key.value = ''; sync(); });
+    key.addEventListener('input', () => { s.key = key.value.trim(); this.status(); });
+    model.addEventListener('input', () => { s.model = model.value.trim(); this.status(); });
 
     this.settingsBox = h('details', { class: 'ask-settings' },
       h('summary', {}, 'Your AI ', h('span', { id: 'ask-status' })),
       h('label', { class: 'ask-field' }, 'Provider', provider),
       keyRow,
       h('label', { class: 'ask-field' }, 'Model', model),
-      h('label', { class: 'ask-check' }, remember, 'Remember on this device'),
       privacy);
 
     const q = h('textarea', { id: 'ask-q', rows: 2, placeholder: 'Ask about this home…', 'aria-label': 'Your question' });

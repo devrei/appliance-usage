@@ -16,8 +16,21 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: "22"
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
       - run: python -m unittest discover -s tests -t .
       - run: node --test 'tests/js/*.test.mjs'
       # The files marked // @ts-check; TypeScript is fetched here only, the site itself installs nothing.
       - name: Types
         run: npx --yes --package typescript@5.9.3 tsc -p web/js/jsconfig.json
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 30

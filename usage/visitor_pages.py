@@ -26,8 +26,7 @@ PAGE = """<!DOCTYPE html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- Made by python3 -m usage.visitor_pages from docs/visitors/{name}.md: edit that file, not this one. -->
-  <!-- A portfolio demo, not a public service: keep it out of search results. -->
-  <meta name="robots" content="noindex, nofollow">
+  <link rel="canonical" href="{site}{name}.html">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <title>{title} · Appliance Usage</title>
   <meta name="description" content="{description}">

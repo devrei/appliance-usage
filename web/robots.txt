@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /appliance-usage/design.html
+Disallow: /appliance-usage/og-card.html
+
+Sitemap: https://devrei.github.io/appliance-usage/sitemap.xml

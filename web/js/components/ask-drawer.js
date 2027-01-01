@@ -52,11 +52,12 @@ function explain(err, s) {
 const describeArgs = args => Object.entries(args ?? {}).map(([k, v]) => `${k} ${v}`).join(', ');
 
 class AskDrawer extends HTMLElement {
+  settings = loadSettings();
+
   connectedCallback() {
     if (this.drawn) return;
     this.drawn = true;
     this.page = this.getAttribute('page');
-    this.settings = loadSettings();
     this.busy = false;
 
     const open = h('button', { type: 'button', class: 'ask-open', 'aria-haspopup': 'dialog' }, h('span', { 'aria-hidden': 'true' }, '✦'), 'Ask about this home');
